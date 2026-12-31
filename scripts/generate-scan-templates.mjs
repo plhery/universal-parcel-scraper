@@ -19,11 +19,14 @@
  * by none. So are two entries of one wording whose codes give it two templates.
  *
  * A template says no more than its wording does, so a wording one carrier's entry templates is the same scan
- * with any other carrier: those are the shared wordings. A wording whose entries disagree, on the template,
- * its language or the stage, stays with the carriers that name one, unless two name the same template and
- * nine carriers in ten give its stage. So does a single word only one carrier's entry templates, and
- * "Arrival" or "Departure" alone, whose entries can agree and still not say what arrives, and "Payment required", which
- * does not say for what.
+ * with any other carrier: those are the shared wordings. Four carriers in five settle a template, of five or more that
+ * name one. A wording whose entries disagree otherwise, on the template, its language or the stage, stays with the carriers
+ * that name one, unless two name the same template and nine carriers in ten give its stage. So does a single word only one
+ * carrier's entry templates, and "Arrival" or "Departure" alone, whose entries can agree and still not say what arrives, and
+ * "Payment required", which does not say for what.
+ *
+ * Such a wording can still mean one thing at each stage, as "Shipment arrived at facility" is the parcel's acceptance or an arrival
+ * on its way: at a stage whose entries agree so, it is shared there alone (`STAGED_SCAN_TEMPLATES`).
  *
  * A shared wording that any carrier's entry gives another template or stage, or templates at other stages, is also listed as one
  * whose carrier must be known: read with any carrier but told to no reader while nobody knows whose scan it is.
@@ -85,9 +88,10 @@ const given = (wording, language, stage) => {
 const oneWord = /^[\p{Script=Latin}\p{Script=Cyrillic}]+$/u;
 /**
  * The wordings that stay with the carriers that template them, however many do: a facility's scan or a flight's, import
- * charges or cash on delivery, a posting or its data alone, customs clearance done or begun, papers customs or the delivery company misses, a parcel
- * collected from its sender, for the round or by its recipient, or goods at the airport, a branch or a collection point where
- * it starts, passes or waits. "Shipment loaded" may name a vehicle or a ship.
+ * charges or cash on delivery, a posting or its data alone, customs clearance done or begun, of a parcel that leaves or comes in, papers
+ * customs or the delivery company misses, a parcel collected from its sender, for the round or by its recipient, or goods at the airport,
+ * a branch or a collection point where it starts, passes or waits. "Shipment loaded" may name a vehicle or a ship, and a destination the
+ * country or a depot.
  */
 const eitherWay = new Set(['arrival', 'departure', '抵达', 'payment required', 'despacho aduaneiro', 'incomplete documentation',
   'shipment arrived at an air hub', 'shipment loaded',
@@ -97,7 +101,8 @@ const eitherWay = new Set(['arrival', 'departure', '抵达', 'payment required',
   'package has been picked up',
   'packet has arrived at the final destination', 'arrival at the collection center', 'arrival processing center',
   'arrived at transit logistics facility', 'domestic sorting center inbound', 'the package has arrived at the operation center',
-  'item created', 'arriving at the terminal', 'shipping by courier', 'customs declaration completed']);
+  'item created', 'arriving at the terminal', 'shipping by courier', 'customs declaration completed', 'import customs clearance',
+  'clearance in progress', 'arrived at destination', 'international transit', '已提货', '已收取']);
 
 const { languages, templates } = read('data/scan-templates.json');
 const stages = new Set(read('data/stages.json'));
@@ -120,7 +125,12 @@ const says = (template, stage) => template?.stage === null || stage === template
 const keyOf = ({ template, templateAt }, language) => (templateAt ? [template, language, templateAt] : [template, language]);
 
 const carriers = {};
-/** Every wording of an entry, in `shared` form: its template keys, the carriers that name one, and each carrier's stage. */
+/** Adds a carrier to those that name a template key. */
+const vote = (keys, key, folder) => keys.set(key, (keys.get(key) ?? new Set()).add(folder));
+/**
+ * Every wording of an entry, in `shared` form: its template keys with the carriers that name each, the carriers that name one, each
+ * carrier's stage, and its template keys at each stage.
+ */
 const wordingUse = new Map();
 /** What each entry says of a wording, in `shared` form. */
 const entriesOf = new Map();
@@ -153,11 +163,14 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
       const bare = wording && (placeholder.test(wording) || wording.includes('【】')) ? withoutNames(wording) : undefined;
       if (!wording || (placeholder.test(wording) && !bare)) continue;
       for (const [key, spoken] of bare ? [[bare, language]] : new Map(given(wording, language, entry.stage).map(([words, spoken]) => [shared(words), spoken]))) {
-        const use = wordingUse.get(key) ?? { keys: new Set(), named: new Set(), stages: new Set() };
+        const use = wordingUse.get(key) ?? { keys: new Map(), named: new Set(), stages: new Set(), at: new Map() };
         // Words this carrier's codes give two meanings say nothing of what they mean with another.
         if (entry.template && !toldByCode(entry)) {
-          use.keys.add(JSON.stringify([entry.template, spoken]));
+          const told = JSON.stringify([entry.template, spoken]);
+          vote(use.keys, told, folder);
           use.named.add(folder);
+          const stage = templates[entry.template]?.stage ?? entry.stage;
+          if (stage) vote(use.at.get(stage) ?? use.at.set(stage, new Map()).get(stage), told, folder);
         }
         if (entry.stage) use.stages.add(`${entry.stage} ${folder}`);
         wordingUse.set(key, use);
@@ -229,13 +242,19 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
 }
 /** Clearance done, of a parcel that came in or went out: words some carriers write for one side alone say no more than that elsewhere. */
 const eitherSide = { import_customs_cleared: 'customs_cleared', export_customs_cleared: 'customs_cleared' };
+/** The template key a wording's carriers agree on: all of them, or four in five where five or more name one. */
 const oneKey = (keys) => {
-  if (keys.size === 1) return JSON.parse([...keys][0]);
-  const sides = new Set([...keys].map((key) => JSON.parse(key)).map(([template, ...rest]) => JSON.stringify([eitherSide[template] ?? template, ...rest])));
-  return sides.size === 1 && keys.has([...sides][0]) ? JSON.parse([...sides][0]) : undefined;
+  if (!keys.size) return undefined;
+  if (keys.size === 1) return JSON.parse([...keys.keys()][0]);
+  const sides = new Set([...keys.keys()].map((key) => JSON.parse(key)).map(([template, ...rest]) => JSON.stringify([eitherSide[template] ?? template, ...rest])));
+  if (sides.size === 1 && keys.has([...sides][0])) return JSON.parse([...sides][0]);
+  const [most, by] = [...keys].reduce((best, next) => (next[1].size > best[1].size ? next : best));
+  const named = new Set([...keys.values()].flatMap((folders) => [...folders])).size;
+  return named >= 5 && by.size >= named * 0.8 ? JSON.parse(most) : undefined;
 };
 const sharedKeys = [...wordingUse].flatMap(([wording, { keys, named, stages: stated }]) => {
-  const key = oneKey(keys);
+  // A word alone that one carrier means otherwise is shared by its stage at most.
+  const key = keys.size > 1 && oneWord.test(wording) ? undefined : oneKey(keys);
   if (!wording || !key || eitherWay.has(wording) || (named.size < 2 && oneWord.test(wording))) return [];
   const [template] = key;
   // A carrier that also gives the wording another stage by a code of its own, as on the way back, still agrees.
@@ -243,6 +262,16 @@ const sharedKeys = [...wordingUse].flatMap(([wording, { keys, named, stages: sta
   const agreeing = [...stated].filter((stage) => agree.has(stage.split(' ')[1])).length;
   const settled = agreeing === stated.size || (named.size > 1 && agreeing >= stated.size * 0.9);
   return settled ? [[wording, key]] : [];
+}).sort(([a], [b]) => a.localeCompare(b));
+const sharedAnywhere = new Set(sharedKeys.map(([wording]) => wording));
+/** The wordings that aren't shared, by the stage at which they mean one thing. */
+const stagedKeys = [...wordingUse].flatMap(([wording, { at }]) => {
+  if (!wording || sharedAnywhere.has(wording) || eitherWay.has(wording)) return [];
+  const told = [...at].flatMap(([stage, keys]) => {
+    const key = oneKey(keys);
+    return key && ([...keys.values()].flatMap((folders) => [...folders]).length > 1 || !oneWord.test(wording)) ? [[stage, key]] : [];
+  });
+  return told.length ? [[wording, Object.fromEntries(told.sort(([a], [b]) => a.localeCompare(b)))]] : [];
 }).sort(([a], [b]) => a.localeCompare(b));
 
 // A carrier that files a shared wording under another step may mean something else by it, as the South African Post Office by
@@ -318,7 +347,12 @@ const content = [
   ...sharedKeys.map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)},`),
   '};',
   '',
-  '/** Those of them that name a site in 【】, as results show them, with … for the name. */',
+  '/** By stage, the templates of wordings that mean the same with any carrier at that stage alone, by `sharedWording` form. */',
+  'export const STAGED_SCAN_TEMPLATES: Readonly<Record<string, Readonly<Record<string, ScanTemplateKey>>>> = {',
+  ...stagedKeys.map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)},`),
+  '};',
+  '',
+  '/** Those shared at any stage that name a site in 【】, as results show them, with … for the name. */',
   'export const SITE_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = {',
   ...siteKeys.map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)},`),
   '};',
@@ -337,5 +371,5 @@ if (process.argv.includes('--check')) {
   console.log('Scan templates are current.');
 } else {
   writeFileSync(outputPath, content);
-  console.log(`Wrote ${outputPath}: ${Object.keys(carriers).length} carriers, ${sharedKeys.length} shared wordings.`);
+  console.log(`Wrote ${outputPath}: ${Object.keys(carriers).length} carriers, ${sharedKeys.length} shared wordings, ${stagedKeys.length} at a stage alone.`);
 }

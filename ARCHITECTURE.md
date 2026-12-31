@@ -947,7 +947,10 @@ another language and the carrier's own words to the rest. It looks at the entrie
 `statuses.json` that name one, by provider code, wording and then the words around a place, and
 last at the wordings that name the same template with other carriers, a Chinese one also without
 the offices it names in 【】, and one in another language at any site it names, with the 【】 or, as
-results show it, without them. An entry that another entry's code or words around a place would tell
+results show it, without them. Where one carrier in five or fewer names another template for a wording,
+the rest settle it; a wording that means one step at one stage and another at the next, as "Shipment
+arrived at facility" accepted or in transit, takes the template carriers agree on at the scan's stage.
+An entry that another entry's code or words around a place would tell
 as another scan comes first with both its code and its wording, and gets no template where it names
 none. The scan's stage, which the call can leave out, then settles what words alone leave open: a
 parcel only announced takes no template that has it received or moving, and on its way back to the

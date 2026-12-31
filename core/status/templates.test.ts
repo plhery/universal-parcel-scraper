@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import vocabulary from '../../data/scan-templates.json' with { type: 'json' };
-import { CARRIER_BOUND_WORDINGS, SCAN_TEMPLATE_KEYS, SHARED_SCAN_TEMPLATES, SITE_SCAN_TEMPLATES } from '../../generated/scanTemplates.js';
+import { CARRIER_BOUND_WORDINGS, SCAN_TEMPLATE_KEYS, SHARED_SCAN_TEMPLATES, SITE_SCAN_TEMPLATES, STAGED_SCAN_TEMPLATES } from '../../generated/scanTemplates.js';
 import { plainWords, scanWords } from '../result/plainWords.js';
 import { normalizeStatusWording } from './statusMap.js';
 import { scanTemplate, sharedWording } from './templates.js';
@@ -24,7 +24,7 @@ describe('scan templates', () => {
     for (const keys of Object.values(SCAN_TEMPLATE_KEYS)) {
       for (const wording of Object.keys(keys.wordings ?? {})) expect(normalizeStatusWording(wording)).toBe(wording);
     }
-    for (const wording of Object.keys(SHARED_SCAN_TEMPLATES)) expect(sharedWording(wording)).toBe(wording);
+    for (const wording of [SHARED_SCAN_TEMPLATES, STAGED_SCAN_TEMPLATES].flatMap(Object.keys)) expect(sharedWording(wording)).toBe(wording);
   });
 
   it('names only templates the vocabulary holds', () => {
@@ -346,6 +346,37 @@ describe('scan templates', () => {
     // Papers customs misses at one, a run that left the parcel at another.
     expect(scanTemplate('emirates-courier-express', { description: 'Incomplete documentation' })?.id).toBe('customs_documents_missing');
     expect(scanTemplate('tci-express', { description: 'Incomplete Documentation' })).toBeUndefined();
+  });
+
+  it('settles a wording by most of the carriers that name a text for it, and leaves each other one its own', () => {
+    expect(scanTemplate('not-a-carrier', { description: 'Shipment information received' })?.id).toBe('shipment_info_received');
+    expect(scanTemplate('shengao', { description: 'Shipment information received' })?.id).toBe('shipment_data_received');
+    expect(scanTemplate('topyou', { providerCode: '20', description: 'Shipment is out for delivery', stage: 'in_transit' })?.id).toBe('handed_to_local_carrier');
+    expect(scanTemplate('not-a-carrier', { description: 'Shipment is out for delivery', stage: 'out_for_delivery' })?.id).toBe('out_for_delivery');
+  });
+
+  it("takes the text carriers agree on at the scan's stage where a wording means another step at another", () => {
+    const at = (stage: string | undefined, description: string, carrier: string | null = 'not-a-carrier') => scanTemplate(carrier, { description, stage })?.id;
+    expect(at('accepted', 'Shipment arrived at facility')).toBe('received_by_carrier');
+    expect(at('in_transit', 'Shipment arrived at facility.')).toBe('arrived_facility');
+    expect(at('accepted', '到达收货点')).toBe('received_by_carrier');
+    // Handed to the round, or collected from the sender: carriers in transit don't agree, nor does a stage none of them names.
+    expect(at('accepted', 'Picked up')).toBe('picked_up');
+    for (const stage of ['in_transit', 'ready_for_pickup', undefined]) expect(at(stage, 'Picked up'), stage).toBeUndefined();
+    // A carrier's own entry goes first, and a parcel whose carrier nobody knows takes none.
+    expect(at('in_transit', 'Picked up', 'emile')).toBe('handed_to_local_carrier');
+    expect(at('accepted', 'Shipment arrived at facility', null)).toBeUndefined();
+    // A destination can be the country or a depot.
+    expect(at('in_transit', 'Arrived at destination')).toBeUndefined();
+    for (const [wording, stages] of Object.entries(STAGED_SCAN_TEMPLATES)) {
+      expect(Object.hasOwn(SHARED_SCAN_TEMPLATES, wording), wording).toBe(false);
+      for (const [stage, [id, language]] of Object.entries(stages)) {
+        // A delivery's words can say to whom.
+        expect(scanTemplate('not-a-carrier', { description: wording, stage }), `${wording} at ${stage}`)
+          .toEqual({ id: id === 'delivered' ? expect.stringMatching(/^delivered/) : id, language });
+        expect([null, stage], `${wording} at ${stage}`).toContain(templates[id]!.stage);
+      }
+    }
   });
 
   it('keeps a shared text from a carrier that means another step by the wording', () => {

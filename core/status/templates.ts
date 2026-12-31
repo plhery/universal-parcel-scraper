@@ -6,7 +6,7 @@
  * language and keep the carrier's own words for a reader of that one.
  */
 import type { CarrierId } from '../../generated/catalog.js';
-import { CARRIER_BOUND_WORDINGS, SCAN_TEMPLATE_KEYS, SCAN_TEMPLATE_STAGES, SHARED_SCAN_TEMPLATES, SITE_SCAN_TEMPLATES, type ScanTemplateKey } from '../../generated/scanTemplates.js';
+import { CARRIER_BOUND_WORDINGS, SCAN_TEMPLATE_KEYS, SCAN_TEMPLATE_STAGES, SHARED_SCAN_TEMPLATES, SITE_SCAN_TEMPLATES, STAGED_SCAN_TEMPLATES, type ScanTemplateKey } from '../../generated/scanTemplates.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { handoverTemplate } from './deliveredTo.js';
 import { normalizeStatusWording } from './statusMap.js';
@@ -128,7 +128,8 @@ function atStage([template, , at]: ScanTemplateKey, stage: string): string | und
  * The template of a carrier's scan, by its provider code and then its wording, or undefined when no
  * `statuses.json` names one or none fits its stage. A carrier that another folder's adapter serves reads that folder's entries
  * after its own. A wording none of them templates takes the template another carrier's entry gives the same
- * words, unless carriers mean different things by them. Null is a carrier nobody knows yet: its scan takes the template of a
+ * words, unless carriers mean different things by them: then the one they agree on at the scan's stage, if any ("Shipment arrived
+ * at facility", accepted or in transit). Null is a carrier nobody knows yet: its scan takes the template of a
  * wording every carrier means alike, whatever its code, and none where one means another step by it, as LEX does by "Out for
  * delivery" to a collection point.
  */
@@ -139,10 +140,11 @@ export function scanTemplate(carrier: string | null, scan: TemplatedScan): ScanT
   const own = keys.map((entries) => ownTemplate(entries, code, wording)).find((key) => key !== undefined);
   if (own === null) return undefined;
   const shared = sharedWording(scan.description);
-  const words = own ? '' : [shared, wordingWithoutNames(scan.description), ...wordingsAtSites(scan.description)]
-    .find((key) => key && Object.hasOwn(SHARED_SCAN_TEMPLATES, key)) ?? sentenceAtSite(shared) ?? '';
+  const forms = own ? [] : [shared, wordingWithoutNames(scan.description), ...wordingsAtSites(scan.description)];
+  const words = own ? '' : forms.find((key) => key && Object.hasOwn(SHARED_SCAN_TEMPLATES, key)) ?? sentenceAtSite(shared) ?? '';
   if (carrier === null && CARRIER_BOUND_WORDINGS.has(words)) return undefined;
-  const found = own ?? keyed(SHARED_SCAN_TEMPLATES, words) ?? keyed(SITE_SCAN_TEMPLATES, words);
+  const found = own ?? keyed(SHARED_SCAN_TEMPLATES, words) ?? keyed(SITE_SCAN_TEMPLATES, words)
+    ?? (carrier === null ? undefined : forms.map((key) => keyed(keyed(STAGED_SCAN_TEMPLATES, key ?? ''), scan.stage ?? '')).find(Boolean));
   const id = found && atStage(found, scan.stage ?? '');
   return handoverTemplate(scan, id ? { id, language: found[1] } : undefined);
 }
