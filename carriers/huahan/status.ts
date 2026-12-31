@@ -326,6 +326,8 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^the parcel has arrived at (?!(?:the|a|an|our|your)\b)\S.{0,80}\.$/, 'ready_for_pickup'],
   // The Hungarian last mile's central warehouse and the depot the round leaves from, the town after the country.
   [/^(?:központi raktárba érkezett|központi raktárat elhagyta|depóba érkezett) ?\(hu - [^()]{1,60}\)$/, 'in_transit'],
+  // A sort facility in China after HuaHan's own departure, the city after the wording: "Arrived at Sort Facility SHENZHEN".
+  [/^(?:arrived at sort facility|departed facility in) [a-z][a-z .-]{1,40}$/, 'in_transit'],
   // DHL's facilities in Mexico, the town before the country: "Processed at … - Mexico".
   [/^(?:shipment has departed from a dhl facility|processed at|arrived at dhl (?:sort|delivery) facility) \S.{0,60} - mexico$/, 'in_transit'],
 ];

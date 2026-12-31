@@ -887,11 +887,14 @@ describe('HuaHan status map', () => {
     expect(huahanStage('', 'Processed')).toBeNull();
   });
 
-  it("reads the goods' data, the exchange office in China and an American partner's first hub by their words", () => {
+  it("reads the goods' data, the exchange office and the sort facility in China and an American partner's first hub by their words", () => {
     for (const [code, description, stage] of [
       [null, 'The electronic information of the goods has been received', 'registered'],
       [null, 'parcel arrived at exchange office', 'in_transit'],
       ['CA', 'Arrived at Origin Hub', 'in_transit'],
+      // A sort facility in China after HuaHan's own departure, its city after the wording.
+      [null, 'Arrived at Sort Facility SHENZHEN', 'in_transit'],
+      [null, 'Departed Facility in SHENZHEN', 'in_transit'],
     ] as const) {
       expect(statusMapAnswer({ carrier: 'huahan', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage });
       expect(huahanStage(code ?? '', description), description).toEqual({ stage, source: 'carrier_map' });

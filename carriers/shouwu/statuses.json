@@ -248,7 +248,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-17",
-      "note": "The partner's sort in China after its collection. Its pattern covers any facility's town."
+      "note": "The partner's sort in China after its collection. Its pattern covers any facility's town.",
+      "template": "arrived_sorting_center"
     },
     {
       "wording": "Departed Facility in SHENZHEN",

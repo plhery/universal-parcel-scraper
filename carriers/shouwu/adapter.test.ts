@@ -141,6 +141,7 @@ it("reads a milestone's description after a carrier note as it does behind the m
     ['Departed from transit country/region, Carrier note: Depart from transit country or district', 'in_transit', 'departed_transit_country'],
     ['Awaiting for transit to final delivery office, Carrier note: Package arrived at facility of the local delivery company', 'in_transit', 'arrived_facility'],
     ['Parcel departed from the transit facility', 'in_transit', 'departed_facility'],
+    ['Arrived at Sort Facility SHENZHEN', 'in_transit', 'arrived_sorting_center'],
     ['Package delivered,In person (Jane Example), Carrier note: Package delivered', 'delivered', 'delivered_to_recipient'],
   ] as const) {
     const event = parseShouwu(changed((rows) => rows.splice(0, rows.length, trace(1775990469, wording))), DELIVERED).events![0]!;
