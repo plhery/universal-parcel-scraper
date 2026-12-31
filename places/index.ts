@@ -1029,6 +1029,17 @@ function locateGlossed(location: string | null | undefined, hints: PlaceHints): 
   return locate(gloss, hints);
 }
 
+// Hong Kong or Macao, with which a place in it opens.
+const CHINESE_REGION = /^(?:hong\s?kong|maca[uo]|香港|澳门|澳門)(?!\p{Script=Latin})/iu;
+
+/** Whether the text is a place in Hong Kong or Macao, with no city of China after it: "Hong Kong/Shenzhen" is either. */
+function inChineseRegion(text: string): boolean {
+  const region = CHINESE_REGION.exec(text)?.[0];
+  if (!region) return false;
+  const after = locate(text.slice(region.length).replace(/^[^\p{L}\d]+|^\s*to\b/iu, ''), { countries: ['CN'] });
+  return !(after?.place.country === 'CN' && after.place.precision === 'city' && (after.thousands ?? 0) >= NAMESAKE_THOUSANDS);
+}
+
 // "CEIBA, PR 00735": ZIP codes in 006, 007 and 009 are Puerto Rico's, in 008 the Virgin Islands'.
 const ISLAND_ZIP = /^(\p{L}[^,]*?),?\s+(?:(PR)\s+00[679]\d{2}|(VI)\s+008\d{2})(?:-\d{4})?$/u;
 const STATE_FIRST = /^([A-Z]{2}),\s*(\p{L}[^,]*)$/u;
@@ -1234,6 +1245,12 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
     return { text: true, place: { latitude: round(ownSite.latitude!), longitude: round(ownSite.longitude!), precision: 'city',
       country: ownSite.country, name: ownSite.town!, ...(ownSite.site ? { site: ownSite.site } : {}) } };
   }
+  // China after a place in Hong Kong or Macao: "Hongkong International Airport - China".
+  if (split && country === 'CN' && inChineseRegion(rest)) return locate(rest, hints);
+  // A country named after its only city, and the words of an airport: "Hong Kong International Airport".
+  const cityAirport = split && country ? countryAirport(data, country, rest) : null;
+  const atCityAirport = cityAirport && atAirport(cityAirport, carriers);
+  if (atCityAirport) return atCityAirport;
   // A carrier's hub it names alone by a country's name, on a parcel nothing puts in that country:
   // USPS's "JAMAICA" is its international service centre at JFK, in Jamaica, New York. A carrier
   // that delivers only in the hub's country names the same hub: it does not go to the other.
@@ -1302,6 +1319,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
     if (end![1] && !/,|;/.test(before) && !ambiguousAddressCodes.has(trailing) && !writtenStateCountry(data, trailing, context)) {
       country = trailing;
       looseCountry = true;
+      if (split && country === 'CN' && inChineseRegion(rest)) return locate(rest, hints);
     }
   }
   // The country a code after the town names, though some country has a state or an airport of these letters: "ROTTERDAM, NL"
@@ -1983,6 +2001,14 @@ function airportByName(data: Gazetteer, field: string, country: string | null): 
   }
   const named = data.keys.has(name) ? [] : (data.airportNames.get(name) ?? []).filter((airport) => !country || airport.country === country);
   return named.length === 1 ? named[0]! : null;
+}
+
+/** The one airport of a town with its country's name, where the text has only the words of an airport beside that name. */
+function countryAirport(data: Gazetteer, country: string, rest: string): Airport | null {
+  const keys = tokens(rest).map((token) => token.key);
+  if (!keys.some((key) => AIRPORT_WORDS.has(key)) || !keys.every((key) => AIRPORT_WORDS.has(key) || AIRPORT_NAME_WORDS.has(key))) return null;
+  const airports = [...data.airports.values()].filter((airport) => airport.country === country && trackingPlace(airport.town).country === country);
+  return airports.length === 1 ? airports[0]! : null;
 }
 
 /**

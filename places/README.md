@@ -199,6 +199,7 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   Express's warehouses on a parcel to the United States are no China in Maine. A state written
   after the name keeps the town ("China, ME"). A part of China by a point of the compass, or its
   mainland, is China too ("South China Transit Center"), except before a state ("East China, MI").
+  China after a place in Hong Kong or Macao leaves it there ("Hongkong International Airport - China").
 - A country before the postcode that closes the text is the text's country, as one that ends it is:
   "Example Town, Bulgaria, 0000" is in Bulgaria. A code that is a state's or a province's too
   ("CA", "NL") is not read so, nor "Georgia".
@@ -420,7 +421,8 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   ("Chicago O Hare"), by a part of the text that is its name and no town's
   ("LONDON - GATWICK"), or as the town's one airport when the text says airport ("LIEGE AIRPORT"). The
   city an airport serves is no word of its name ("Seoul Gimpo" is Gimpo), and an airport
-  named after its town alone has none. A part with an airport word that names an airport or
+  named after its town alone has none. A country's name beside an airport's words is the airport of the one city
+  that has the country's name ("Hong Kong International Airport"). A part with an airport word that names an airport or
   its town places the scan there up to 150 km out ("Narita Airport, Tokyo"). With an airport
   word, the words of one airport's name that no town has place it alone ("O Hare Airport"),
   when they are two words or six letters. The place keeps the town as its name and returns

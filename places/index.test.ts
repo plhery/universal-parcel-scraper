@@ -319,6 +319,16 @@ describe('locatePlace', () => {
     expectPlace('LONDON - CANADA', { country: 'CA', name: 'London', latitude: 42.98, longitude: -81.23 });
     expectPlace('AMSTERDAM - NETHERLANDS, THE', { country: 'NL', name: 'Amsterdam', latitude: 52.37, longitude: 4.89 });
     expectPlace('HONG KONG - HONG KONG SAR, CHINA', { country: 'HK', name: 'Hong Kong', latitude: 22.28, longitude: 114.18 });
+    // China's name after it, and its airport's, which has the country's name, are Hong Kong's too.
+    expectPlace('Hong Kong, 999077, CN', { country: 'HK', name: 'Hong Kong', latitude: 22.28, longitude: 114.18 });
+    for (const [text, carriers] of [['Hongkong International Airport - China', []], ['Hong Kong International Airport', ['sf-express']]] as const) {
+      expect(locatePlace(text, { carriers: [...carriers] }), text).toMatchObject({ country: 'HK', precision: 'city', site: 'Hong Kong International Airport' });
+    }
+    expect(['HONGKONG CN', '香港 CN', '澳门 CN', 'HONGKONG AIRPORT CN'].map((text) => place(text)?.country)).toEqual(['HK', 'HK', 'MO', 'HK']);
+    // A city of China beside them is where the parcel is or goes.
+    expect(['Hong Kong/Shenzhen, China', 'Hong Kong to Guangzhou, China', 'Macao Zhuhai, CN'].map((text) => place(text)?.name)).toEqual(['Shenzhen', 'Guangzhou', 'Zhuhai']);
+    // A country whose airport the table lacks stays the country.
+    expect(place('Sint Maarten International Airport')).toMatchObject({ country: 'SX', precision: 'country' });
     // A Brazilian state, not Puerto Rico.
     expectPlace('CURITIBA - PR', { country: 'BR', name: 'Curitiba', latitude: -25.43, longitude: -49.27 });
     expectPlace('PANAMA CITY PA', { country: 'PA', name: 'Panama City', latitude: 8.99, longitude: -79.52 });
