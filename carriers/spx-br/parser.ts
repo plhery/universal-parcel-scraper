@@ -380,9 +380,11 @@ function projectFleetRow(row: Record<string, unknown>): Scan {
   const line = worded;
   // The hub leaves the wording, so it reads the same from hub to hub, and is the place of
   // the hub taking the parcel in. A pickup or a delivery names the hub that made it, not
-  // where it happened. A delivery round keeps its hub, which tells it from the bare
-  // "Delivering" of the order's creation, as stored rows are read again.
-  const hub = /^delivering$/i.test(code) ? null : HUB.exec(line);
+  // where it happened. A delivery round leaves from its hub and keeps it in the wording,
+  // which tells it from the bare "Delivering" of the order's creation, as stored rows are
+  // read again.
+  const round = /^delivering$/i.test(code) ? clean(ROUND_HUB.exec(line)?.[1], 120) : null;
+  const hub = round === null ? HUB.exec(line) : null;
   // A line haul's unloading keeps its verb, at the hub it names; the transfer and trip ids
   // leave, as does the transfer id of a line haul leaving for a hub.
   const haul = LINE_HAUL.exec(line);
@@ -392,7 +394,7 @@ function projectFleetRow(row: Record<string, unknown>): Scan {
       : /^3PL_/i.test(code) ? line.replace(PARTNER_CODE, '')
         : /_LHTransporting$/i.test(code) ? line.replace(TRANSFER_ID, '$1 ').replace(NEXT_HUB, '$1') : line);
   if (!description) throw new SchemaError(PROVIDER, 'SPX Express Brazil returned a scan without wording');
-  const location = spxBrHubPlace(haul ? clean(haul[2], 120) : hub && /_Received$/i.test(code) ? clean(hub[1], 120) : '');
+  const location = spxBrHubPlace(haul ? clean(haul[2], 120) : hub && /_Received$/i.test(code) ? clean(hub[1], 120) : round && HUB_CODE.test(round) ? round : '');
   const clock = row.timestamp;
   const time = typeof clock === 'number' && Number.isSafeInteger(clock) && clock >= 1_000_000_000 && clock < 10_000_000_000
     ? epochSecondsTime(clock)?.iso : undefined;

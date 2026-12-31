@@ -455,8 +455,8 @@ describe('SPX Express Brazil HTTP adapter', () => {
         receiver_name: 'Destinatária Sintética', signed_by: 'Destinatária Sintética' });
       expect(result.events!.map((event) => [event.time, event.provider_code, event.stage, event.location ?? null, event.description])).toEqual([
         ['2026-05-19T12:53:20Z', 'Delivered', 'delivered', null, 'Seu pacote foi entregue a [Destinatária Sintética]'],
-        // A round keeps the hub that sends the courier out, which tells it from the bare line of the order's creation.
-        ['2026-05-19T08:26:40Z', 'Delivering', 'out_for_delivery', null, '[Porto Modelo, RJ] Seu pacote está sendo entregue pelo entregador'],
+        // A round is at the hub that sends the courier out, and keeps it in its wording, which tells it from the bare line of the order's creation.
+        ['2026-05-19T08:26:40Z', 'Delivering', 'out_for_delivery', 'Porto Modelo, RJ', '[Porto Modelo, RJ] Seu pacote está sendo entregue pelo entregador'],
         // A hub taking the parcel in is the scan's place, read from its code; the hub leaves the wording.
         // A hub's own scan stands for the line haul's unloading there, which leaves.
         ['2026-05-19T03:43:20Z', 'LMHub_Received', 'in_transit', 'Porto Modelo, RJ', 'Seu pacote foi recebido pelo centro de distribuição'],
@@ -554,6 +554,8 @@ describe('SPX Express Brazil HTTP adapter', () => {
     const round = { stage: 'out_for_delivery', description: '[Porto Modelo, RJ] Seu pacote está sendo entregue pelo entregador', location: '', providerCode: 'Delivering' };
     expect(policy?.matches?.(round, { ...round, description: '[LM Hub_RJ_Porto Modelo] Seu pacote está sendo entregue pelo entregador' })).toBe(true);
     expect(policy?.matches?.(round, { ...round, description: '[LM Hub_SP_Porto Modelo] Seu pacote está sendo entregue pelo entregador' })).toBe(false);
+    // A round stored before it had a place takes its hub's.
+    expect(policy?.matches?.({ ...round, location: 'Porto Modelo, RJ' }, round)).toBe(true);
     expect(statusMapAnswer({ carrier: 'spx-br', providerCode: 'Delivering', description: round.description })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
   });
 
@@ -566,10 +568,11 @@ describe('SPX Express Brazil HTTP adapter', () => {
     ];
     expect(parseSpxBrFleet(fleet, FLEET)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       events: [{ provider_code: 'Delivering', stage: 'in_transit', description: line }, { provider_code: 'Created', stage: 'registered' }] });
+    expect(parseSpxBrFleet(fleet, FLEET).events!.some((event) => event.location)).toBe(false);
     for (const [hub, place] of [['OF Hub_SP_Exemplo', 'Exemplo, SP'], ['XPT_SP_Exemplo', 'Exemplo, SP'], ['LM Hub_RJ_Porto Modelo', 'Porto Modelo, RJ']]) {
       fleet.data.tracking_list = [{ timestamp: 1_779_140_000, status: 'Delivering', message: `[${hub}] ${line}` }, ...fleet.data.tracking_list.slice(-2)];
       expect(parseSpxBrFleet(fleet, FLEET), hub).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery',
-        events: [{ provider_code: 'Delivering', stage: 'out_for_delivery', description: `[${place}] ${line}` }, { stage: 'in_transit' }, { stage: 'registered' }] });
+        events: [{ provider_code: 'Delivering', stage: 'out_for_delivery', location: place, description: `[${place}] ${line}` }, { stage: 'in_transit' }, { stage: 'registered' }] });
     }
     // Stored rows read again the same way.
     expect(statusMapAnswer({ carrier: 'spx-br', providerCode: 'Delivering', description: line })).toEqual({ kind: 'mapped', stage: 'in_transit' });

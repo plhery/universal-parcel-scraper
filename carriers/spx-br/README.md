@@ -95,15 +95,16 @@ label's first fifteen characters.
   release, so that scan is in transit.
 - The reply can list a customs check filed late among later scans; the history is ordered by
   the clocks.
-- A fleet line opens with its hub in brackets. The hub leaves the wording and is the place of
-  the hub taking the parcel in; a pickup or a delivery keeps none. A delivery round keeps its
-  hub in the wording. A drop-off point's line opens with the point's name in brackets and keeps
-  it. A partner carrier's delivery opens with the partner's code, which is dropped. Neither gives a
-  place. Line-haul
-  lines name internal transfer and trip ids, which are dropped. An unloading, in English in
-  every language, reads "Unloading" or "Unloaded" at the hub it names. When that hub's own scan
-  takes the parcel in within a day after it, the unloading is left out, since that scan stands
-  for the arrival. A line haul leaving names its next hub, which is not its place.
+- A fleet line opens with its hub in brackets. The hub leaves the wording and is the
+  place of the hub taking the parcel in; a pickup or a delivery keeps none. A delivery
+  round leaves from its hub, which is its place and stays in the wording. A drop-off
+  point's line opens with the point's name in brackets and keeps it. A partner carrier's
+  delivery opens with the partner's code, which is dropped. Neither gives a place.
+  Line-haul lines name internal transfer and trip ids, which are dropped. An unloading,
+  in English in every language, reads "Unloading" or "Unloaded" at the hub it names. When
+  that hub's own scan takes the parcel in within a day after it, the unloading is left
+  out, since that scan stands for the arrival. A line haul leaving names its next hub,
+  which is not its place.
 - A hub's code gives its kind, sometimes a third party's mark, its state and its name, and
   sometimes a site number: "SoC_SP_Cidade Exemplo_02". In places and wordings alike, a hub reads
   as its name, then its state, "Cidade Exemplo, SP", with the parts of a longer name joined by
