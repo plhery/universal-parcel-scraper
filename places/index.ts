@@ -991,6 +991,8 @@ interface Located {
   shop?: boolean;
   /** The text writes the town's own state, province or postcode after it: "HOUSTON, TX 77002". */
   region?: boolean;
+  /** The text calls the town by another of its names, an old or a translated one, with other words beside it, and nothing confirms it. */
+  renamed?: boolean;
 }
 
 /**
@@ -1418,7 +1420,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   const inChina = PART_OF_CHINA.test(nameKey(rest));
   // "ITA" alone is Italy's code more often than Itá: a town of a country's three letters needs confirming.
   const countryCoded = COUNTRY_CODES.has(text);
-  let best: { place: Candidate; score: number; text: string; key: string; field: number; start: number; end: number; backed: boolean; region: boolean; shared: boolean; partOf: boolean } | null = null;
+  let best: { place: Candidate; score: number; text: string; key: string; field: number; start: number; end: number; backed: boolean; region: boolean; shared: boolean; partOf: boolean; renamed: boolean } | null = null;
   const scored: { place: Candidate; score: number; key: string; text: string; field: number; start: number; end: number }[] = [];
   // The words before a shop's name that say what kind it is. With no name after them they are no shop's: "BAR, ME" is in Montenegro.
   const shopWords = country === 'IT' || (!country && hinted.includes('IT')) ? SHOP_NAME.IT!.exec(fields[0] ?? '')?.[0].length ?? 0 : 0;
@@ -1599,7 +1601,9 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
           - phrase.rank * .3 - fieldIndex * .5;
         scored.push({ place, score, key: phrase.key, text: phrase.text, field: fieldIndex, start: phrase.start, end: phrase.end });
         if (!best || score > best.score) {
-          best = { place, score, text: phrase.text, key: phrase.key, field: fieldIndex, start: phrase.start, end: phrase.end, backed: inCountry || place.country === codeNames || (end?.[1] !== undefined && place.country === trailing && place.thousands >= NAMESAKE_THOUSANDS) || adminMatch || postcodeMatch || pairMatch || Boolean(place.own), region: adminMatch || postcodeMatch, shared: towns.length > 1 && !pairMatch,
+          best = { place, score, text: phrase.text, key: phrase.key, field: fieldIndex, start: phrase.start, end: phrase.end, backed: inCountry || place.country === codeNames || (end?.[1] !== undefined && place.country === trailing && place.thousands >= NAMESAKE_THOUSANDS) || adminMatch || postcodeMatch || pairMatch || Boolean(place.own), region: adminMatch || postcodeMatch, shared: towns.length > 1 && !pairMatch, renamed: !confirmed && place.alternate
+              && fieldTokens[fieldIndex]!.some((token) => namesMore(token) && (token.end <= phrase.start || token.start >= phrase.end)),
+
             partOf: !confirmed && !place.hub && fieldTokens[fieldIndex]!.some((token) => token.key.length > 3 && namesMore(token)
               && (token.end <= phrase.start || token.start >= phrase.end) && trackingPlace(fields[fieldIndex]!.slice(token.start, token.end)).country !== place.country) };
         }
@@ -1656,6 +1660,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
       shared: best.shared,
       // The other words can be its airport's name: "Doha Hamad International Airport".
       ...(best.partOf && !airport ? { partOf: true } : {}),
+      ...(best.renamed ? { renamed: true } : {}),
       ...(best.region ? { region: true } : {}),
       ...(!best.region && !postcodePlace && !place.hub && SHOP_NAME[place.country]?.test(rest)
         && fieldTokens[best.field]!.some((token) => namesMore(token) && (token.end <= best.start || token.start >= best.end)) ? { shop: true } : {}),
@@ -1716,7 +1721,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
     // "Castle Example DO" is not in Castle, in the United States, though the parcel came from there.
     const abroad = royalMail && (context.includes('GB') || carriers.includes('royal-mail'))
       && town !== null && town.place.country !== country && town.place.country !== 'GB';
-    if (town?.place.precision === 'city' && !abroad && (looseCountry || context.includes(town.place.country))) return town;
+    // Nor one abroad that only another of its names finds, among other words: FedEx's "SANBU-GUN SHIBAYAMA-MACHI JP" is in Japan, not in China.
+    if (town?.place.precision === 'city' && !abroad && !town.renamed && (looseCountry || context.includes(town.place.country))) return town;
     if (royalMail) return regions.some((region) => region.country === 'GB') ? countryPlace(data, 'GB', true) : null;
     if ((looseCountry || bracketed) && context.length) return null;
   }

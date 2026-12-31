@@ -1619,6 +1619,11 @@ describe('placesForEvents', () => {
     // Nor a Royal Mail office the gazetteer lacks, on a parcel from the United States, where Castle is a town.
     expect(route(['Bell, CA', 'Birmingham MC', 'Castle Example DO'], { destinationCountry: 'GB', carriers: ['royal-mail', 'apc-postal-logistics'] }))
       .toEqual(['Bell, US', 'Birmingham, GB', null]);
+    // Nor FedEx's Japanese station by Narita, which another name of a town in China resembles.
+    expect(route(['SANBU-GUN SHIBAYAMA-MACHI JP', 'MEMPHIS, TN'], { destinationCountry: 'US', carriers: ['fedex'] })).toEqual([null, 'Memphis, US']);
+    expect(place('SANBU-GUN SHIBAYAMA-MACHI JP')).toMatchObject({ country: 'JP', precision: 'country' });
+    // An old name that is all of the text, before its state's letters, is the town's: Haryana's are Croatia's.
+    expect(route(['GURGAON HR', 'BOMBAY MH', 'PEKING BJ', 'PRISHTINA RS'], { destinationCountry: 'GB' })).toEqual(['Gurugram, IN', 'Mumbai, IN', 'Beijing, CN', 'Pristina, XK']);
     // Its own text, the destination or a scan nearby keeps the town.
     expect(route(['Plymouth MC', 'Cornwall, ON'], royalMail)).toEqual(['Plymouth, GB', 'Cornwall, CA']);
     expect(route(['Plymouth MC', 'Cornwall'], { ...royalMail, destinationCountry: 'CA' })).toEqual(['Plymouth, GB', 'Cornwall, CA']);
