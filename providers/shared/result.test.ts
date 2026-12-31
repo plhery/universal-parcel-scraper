@@ -744,6 +744,11 @@ describe('shared provider result', () => {
     expect(event('2026-01-07T12:45:00Z', 'Andere Gründe / Zustellung an andere anwesende Person')).toMatchObject({ stage: 'delivered', stage_source: 'wording:language' });
   });
 
+  it("leaves out TForce Logistics' estimate of the delivery, relayed as a scan at that hour, as its own adapter does", () => {
+    expect(event('2026-01-08T01:00:00Z', 'Expected By')).toBeNull();
+    expect(event('2026-01-07T18:16:00Z', 'Expected by the recipient at the depot')).not.toBeNull();
+  });
+
   it("leaves out DPD Portugal's note of an expected delivery day it set, as its own adapter does", () => {
     expect(event('2026-01-07T18:16:00Z', 'DATA PREVISTA DE ENTREGA')).toBeNull();
     expect(event('2026-01-07T18:16:00Z', 'ESTIMATED DELIVERY DATE')).toBeNull();

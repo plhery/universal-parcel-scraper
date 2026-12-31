@@ -3902,6 +3902,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "the package has been cleared through customs": ["customs_cleared","en"],
       "the package has been transferred to the service provider": ["handed_to_local_carrier","en"],
       "the package is being submitted for customs clearance": ["in_customs","en"],
+      "the package is in transit": ["on_the_way","en"],
       "warehouse inbound": ["received_by_carrier","en"],
       "warehouse ontbound": ["departed_facility","en"],
     },

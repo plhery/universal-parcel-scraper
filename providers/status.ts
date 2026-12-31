@@ -160,6 +160,7 @@ const NO_STEP: ReadonlyArray<readonly [wording: string, note: string]> = [
   ['your parcel will be delivered to your chosen inpost locker. we will send you a collection code when your parcel can be collected',
     "InPost's notice of the locker the recipient chose, before the parcel's first scan: a delivery to come, not a scan."],
   ['estimated delivery date', "A delivery estimate without its date, as a provider relays it between a DPD parcel's warehouse and its hub: not a scan, and the providers leave it out."],
+  ['expected by', "TForce Logistics' estimate of the delivery, relayed as a scan at the hour estimated: not a scan, and the providers leave it out."],
   ['estimated pickup', 'A forecast of the collection, relayed without its date: not a scan.'],
   ['delivery expected today', "A delivery forecast for the day, before the round: not a scan."],
   ['delivery postponed, delivery date changed', "DHL's note that the delivery day moved, as Track123 relays it in the minute the hub plans the delivery: not a scan."],
