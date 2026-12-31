@@ -544,6 +544,8 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   the name. China Post's exchange offices go by the initials of their Chinese names
   ("BJGJHHJ" is Beijing's 国际互换局, its international exchange office), placed at their city, and Argentina's
   by Buenos Aires' code and the mail they take ("BUE AVION", not Avion in France).
+  Where a line's scans name both a site known only by its town and that town, the row holds the gazetteer's point of the
+  town, so both draw one stop.
   A carrier's site named after the country it serves, without a town, is in that country on
   that carrier's parcels: Mondial Relay's "MR Pays Bas" is its Dutch network. Where that country keeps
   several clocks, `zone` holds the site's.

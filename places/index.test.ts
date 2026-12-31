@@ -1073,6 +1073,11 @@ describe('locatePlace', () => {
     expect(locatePlace('Logistikzentrum Niederösterreich', { carriers: ['austrian-post'] })).toMatchObject({ country: 'AT', name: 'Hagenbrunn' });
     // China Post's international exchange offices by the initials of their Chinese names, on any parcel.
     expect(locatePlace('GZSGJHHJ')).toMatchObject({ country: 'CN', name: 'Guangzhou', site: 'Guangzhou International Exchange Office' });
+    // One whose address nothing public gives is at its city's own point: a map has one stop there, not one for each scan.
+    for (const [office, city] of [['SHSGJHHJ', 'Shanghai'], ['NBSGJHHJ', 'Ningbo'], ['QDSGJHHJ', 'Qingdao'], ['SDSYTSGJHHJ', 'Yantai']] as const) {
+      const { latitude, longitude } = locatePlace(city, { countries: ['CN'] })!;
+      expect(locatePlace(office, { carriers: ['china-post'] }), office).toMatchObject({ name: city, latitude, longitude });
+    }
     // Royal Mail's mail centres named after an area, not a town: Valley is on Anglesey, East London in South Africa.
     const royalMail = { carriers: ['royal-mail'], countries: ['GB'] };
     for (const [location, name, site] of [['Home Counties North MC', 'Hemel Hempstead', 'Home Counties North Mail Centre'],
