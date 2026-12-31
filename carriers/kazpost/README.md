@@ -27,7 +27,9 @@ Tracks Kazpost items through the tracking API its page on post.kz reads.
   that code, on the same `_I` or `_O` leg when the correction names one, then drops both.
 - `Delivered` means the item reached the pickup point, not that the recipient has it.
 - An item whose history holds no scan the page shows answers with its summary's status and code
-  alone, marked `summary_only`.
+  alone, marked `summary_only`. One the sender announced and Kazpost doesn't have yet (`RCV_INFO`) answers
+  that way too, with no date and no one's name, and reads as registered. Recognition takes it for Kazpost's,
+  since a number Kazpost doesn't hold gets the notice above.
 - The summary gives the weight in kilograms and the receiver's name (`receiver_name`), address with
   its postcode (`receiver_address`) and country, and the sender's name (`sender_name`). A lone "1" or
   "Не указан" in place of one is no name. The sender's address and the receiver's phone number, also at

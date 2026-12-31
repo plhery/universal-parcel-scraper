@@ -10,6 +10,9 @@ type Entry = readonly [wording: string, stage?: Stage];
  * outbound international leg; the E codes are the UPU's.
  */
 export const KAZPOST_CODES: Readonly<Record<string, Entry>> = {
+  // Announced by the sender, before Kazpost has it: the summary's code while the history is empty.
+  RCV_INFO: ['Пост офис получил электронную информацию', 'registered'],
+
   Registered: ['Принято почтовое отправление', 'accepted'],
   BAT: ['Принято почтовое отправление', 'accepted'],
   RCPOPS: ['Принято почтовое отправление для отправки', 'accepted'],
@@ -131,6 +134,29 @@ export const KAZPOST_CODES: Readonly<Record<string, Entry>> = {
 
   EXX: ['Экспорт почтового отправления отменен в стране отправления', 'exception'],
   EDX: ['Импорт отправления отменен в стране назначения', 'exception'],
+
+  // Codes the dictionary does not have, which the page's own translations word.
+  CUSTSTR_RET: ['Возвращено с таможни', 'in_transit'],
+  DELAY_RET: ['Возвращено с таможни', 'in_transit'],
+  SNDZONE: ['Прибыло в центр сортировки', 'in_transit'],
+  SRTSNDIM: ['Отправлено из центра сортировки', 'in_transit'],
+  EMB_I: ['Прибыло в центр сортировки', 'in_transit'],
+  EMB_O: ['Прибыло в центр сортировки', 'in_transit'],
+  EMC_I: ['Отправлено из центра сортировки', 'in_transit'],
+  EMC_O: ['Отправлено из центра сортировки', 'in_transit'],
+  EMD_I: ['Прибыло в центр сортировки', 'in_transit'],
+  EMD_O: ['Прибыло в центр сортировки', 'in_transit'],
+  EMF_I: ['Отправлено из центра сортировки', 'in_transit'],
+  EMF_O: ['Отправлено из центра сортировки', 'in_transit'],
+  ZASYL: ['Перенаправлено', 'in_transit'],
+  ZASYLSC: ['Перенаправлено', 'in_transit'],
+  DLV_NON_HAND: ['Выдача не состоялась', 'failed_attempt'],
+  EMH_O: ['Доставка почтальоном/курьером не состоялась', 'failed_attempt'],
+  NON: ['Ожидает получателя в пункте выдачи', 'ready_for_pickup'],
+  NONDLV_S: ['Ожидает получателя в пункте выдачи', 'ready_for_pickup'],
+  NONDLV_Z: ['Ожидает получателя в пункте выдачи', 'ready_for_pickup'],
+  STRPST: ['Ожидает получателя в пункте выдачи', 'ready_for_pickup'],
+  EMI_O: ['Успешно вручено адресату', 'delivered'],
 
   // Codes from the earlier dictionary at track.kazpost.kz, worded as it words them.
   SRTSND: ['Отправка из участка сортировки', 'in_transit'],

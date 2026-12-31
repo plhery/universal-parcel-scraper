@@ -291,6 +291,17 @@ describe('Kazpost tracking adapter', () => {
       .toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
   });
 
+  it('answers an item the sender announced, which has no scan yet, as registered', async () => {
+    const announced = { status_code: 'RCV_INFO', trackid: SUMMARY_ONLY, timestamp: '12:07:41 10.02.2026', status: 'Пост офис получил электронную информацию' };
+    const registered = { status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map', provider_code: 'RCV_INFO',
+      last_status_text: 'Пост офис получил электронную информацию', last_update: null, summary_only: true, events: [] };
+    expect(parseKazpost(announced, history(SUMMARY_ONLY, []), SUMMARY_ONLY)).toEqual({ ...registered, expected_delivery: null });
+    const fetcher = vi.fn<typeof fetch>(async (input) => reply(JSON.stringify(String(input).endsWith('/events') ? history(SUMMARY_ONLY, []) : announced)));
+    await expect(createTracker({ fetcher, providers: [], env: {} }).track({ number: SUMMARY_ONLY, carrier: 'kazpost' }, { budgetMs: 3000 }))
+      .resolves.toMatchObject({ carrier: 'kazpost', source: 'kazpost', result: registered });
+    await expect(carrier(fetcher).recognize!(SUMMARY_ONLY, {})).resolves.toEqual({ known: true, lastActivityAt: null });
+  });
+
   it('reads the tracker’s notice for this number as a missing item, and any other notice as inconclusive', async () => {
     const notFound = json('not-found');
     expect(() => parseKazpost(notFound, notFound, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
@@ -447,6 +458,8 @@ describe('Kazpost status vocabulary', () => {
         expect(isHiddenKazpostCode(entry.code), entry.code).toBe(true);
       }
     }
+    // A code only the page's translations word.
+    expect([kazpostWording('NONDLV_S'), kazpostStage('NONDLV_S'), kazpostStage('EMI_O')]).toEqual(['Ожидает получателя в пункте выдачи', 'ready_for_pickup', 'delivered']);
     // Delivered to the pickup point is not a delivery.
     expect(kazpostStage('Delivered')).toBe('ready_for_pickup');
     for (const code of ['constructor', 'toString', '__proto__', 'dpay', 'SAMPLE']) {

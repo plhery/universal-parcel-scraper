@@ -100,7 +100,15 @@ export const adapter: AdapterFactory = (environment) => {
   return {
     id: 'kazpost', recordsSteps: true, steps: ['direct', 'retry'],
     track: (input, context) => tracker.fetch(input.number, context),
-    recognize: (number, context) => recognizeFromLookup(() => tracker.history(number, context),
-      () => accepted(() => normalizeKazpostNumber(number))),
+    recognize: async (number, context) => {
+      let announced = false;
+      const answer = await recognizeFromLookup(async () => {
+        const result = await tracker.history(number, context);
+        announced = result.current_stage === 'registered';
+        return result;
+      }, () => accepted(() => normalizeKazpostNumber(number)));
+      // An item its sender announced has no scan yet. Kazpost holds it all the same: it says so of a number it doesn't know.
+      return announced && !answer.known ? { known: true, lastActivityAt: null } : answer;
+    },
   };
 };
