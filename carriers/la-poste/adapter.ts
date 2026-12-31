@@ -8,8 +8,10 @@ import { s10CheckDigit } from '../../core/detection/s10CheckDigit.js';
 import { CarrierError, InvalidInputError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
 import { isFinalStage } from '../../core/result/final.js';
 import type { CarrierEvent, CarrierResult, ImportCharges, PickupHours } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { daysAfterScan } from '../../core/result/waiting.js';
 import { runSteps, type StepSpec } from '../../core/runner/index.js';
+import { broughtToAddress } from '../../core/status/deliveredTo.js';
 import type { Stage } from '../../core/status/index.js';
 import { onReturnLeg } from '../../core/status/returnLeg.js';
 import { firstAttemptMs, isNetworkFailure } from '../../core/runner/networkRetry.js';
@@ -536,9 +538,10 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
   const recipient = isRecord(shipment.recipient) ? shipment.recipient : {};
   const receiverAddress = clean(recipient.address, 300)
     || rawEvents.map((event) => clean(event.recipientAddress, 300)).find(Boolean) || '';
-  // The post office, locker or shop holding the parcel: its name, and its id
+  // The post office, locker or shop holding the parcel, or that it was collected from: its name, and its id
   // on La Poste's locator, which gives its address.
-  const pickupPoint = latest?.stage === 'ready_for_pickup' && clean(removal.type, 20) ? clean(removal.name, 200) : '';
+  const collected = latest?.stage === 'delivered' && !broughtToAddress(latest.description) && lastMovement(events.slice(current + 1)) === 'ready_for_pickup';
+  const pickupPoint = (latest?.stage === 'ready_for_pickup' || collected) && clean(removal.type, 20) ? clean(removal.name, 200) : '';
   const point = clean(removal.idPoint, 40);
   // A post office's last day to collect: a midnight without a clock, which stays after the parcel left. A shop's or a
   // locker's comes without one, so its notice's days count.
@@ -648,7 +651,7 @@ export class LaPosteTracker {
         throw new UpstreamHttpError('La Poste tracking', 400);
       }
       const { result, point, owed, page } = parseShipment(parseJsonBytes(bytes, 'La Poste'), normalized);
-      // The feed names the point holding the parcel without its address, which the locator adds, and an import's duties
+      // The feed names the point without its address, which the locator adds, and an import's duties
       // without what they are made of, which the page where they are paid lists.
       const left = deadline - performance.now();
       const [located, duties] = await Promise.all([
@@ -657,7 +660,7 @@ export class LaPosteTracker {
       ]);
       if (located) {
         result.pickup_point = `${result.pickup_point}\n${located.address}`;
-        if (located.hours) result.pickup_hours = located.hours;
+        if (located.hours && result.current_stage === 'ready_for_pickup') result.pickup_hours = located.hours;
       }
       // The feed names an import's destination, unless it repeats the country the parcel came from.
       return { ...result, ...duties, ...(result.destination_country ? { destination_country: result.destination_country } : {}) };

@@ -212,17 +212,24 @@ describe('La Poste tracking input', () => {
 
 describe('La Poste pickup point address', () => {
   const LOCATOR_PAGE = readFileSync(new URL('./fixtures/locator.html', import.meta.url), 'utf8');
-  const feed = (waiting = true) => {
+  const removalPoint = { idPoint: '000001', type: 'LP', isPickUp: false, name: 'EXEMPLEVILLE BP', endDepositDate: '2026-01-23T01:00:00.000' };
+  const feed = () => {
     const data = deliveredFixture();
-    Object.assign(data[0]!.shipment, { isFinal: !waiting, contextData: {
-      removalPoint: { idPoint: '000001', type: 'LP', isPickUp: false, name: 'EXEMPLEVILLE BP' },
-    } });
-    if (waiting) {
-      data[0]!.shipment.event[1] = { ...data[0]!.shipment.event[1]!, group: 'DISINS', code: 'AG1',
-        label: 'Votre colis est disponible dans votre point de retrait.' };
-    }
+    Object.assign(data[0]!.shipment, { isFinal: false, contextData: { removalPoint } });
+    data[0]!.shipment.event[1] = { ...data[0]!.shipment.event[1]!, group: 'DISINS', code: 'AG1',
+      label: 'Votre colis est disponible dans votre point de retrait.' };
     return data;
   };
+  /** The parcel delivered after these scans, given oldest first. */
+  const finished = (...scans: Array<[group: string, code: string, label: string]>) => {
+    const data = feed();
+    const [first, last] = [data[0]!.shipment.event[0]!, deliveredFixture()[0]!.shipment.event[1]!];
+    Object.assign(data[0]!.shipment, { isFinal: true, event: [first,
+      ...scans.map(([group, code, label], index) => ({ ...first, group, code, label, date: `2026-01-07T1${index + 2}:00:00+01:00`, order: first.order + index + 1 })),
+      { ...last, order: first.order + scans.length + 1 }] });
+    return data;
+  };
+  const WAIT: [string, string, string] = ['DISINS', 'AG1', 'Votre colis est disponible dans votre point de retrait.'];
   const lookup = (data: LaPosteResponse[], page?: () => Response | Promise<Response>, signal?: AbortSignal) => {
     const fetcher = vi.fn<typeof fetch>(async (url) => (String(url).startsWith('https://localiser.laposte.fr/')
       ? (page ?? (() => new Response(LOCATOR_PAGE)))()
@@ -231,7 +238,7 @@ describe('La Poste pickup point address', () => {
     return { fetcher, tracker, result: tracker.fetch(TRACKING_NUMBER, { signal }) };
   };
 
-  it('follows the point name with its street and town while the parcel waits there', async () => {
+  it('follows the point name with its street and town while the parcel waits there and once it was collected', async () => {
     const waiting = lookup(feed());
     const result = await waiting.result;
     expect(result).toMatchObject({ current_stage: 'ready_for_pickup',
@@ -243,9 +250,27 @@ describe('La Poste pickup point address', () => {
     expect(init).toMatchObject({ redirect: 'follow' });
     const plain = lookup(feed(), () => new Response(LOCATOR_PAGE.replace('"line2":"CENTRE EXEMPLE"', '"line2":null')));
     expect((await plain.result).pickup_point).toBe('EXEMPLEVILLE BP\n1 RUE EXEMPLE\n00000 EXEMPLEVILLE');
-    const collected = lookup(feed(false));
-    expect((await collected.result).pickup_point).toBeUndefined();
-    expect(collected.fetcher).toHaveBeenCalledOnce();
+    const collected = await lookup(finished(WAIT)).result;
+    expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: result.pickup_point });
+    expect(collected).not.toHaveProperty('pickup_hours');
+    expect(collected).not.toHaveProperty('pickup_deadline');
+  });
+
+  it.each([
+    ['delivered straight to the door', 'delivered', finished()],
+    ['left in the letterbox after it waited there', 'delivered', (() => {
+      const data = finished(WAIT);
+      data[0]!.shipment.event.at(-1)!.label = 'Votre colis est livré dans votre boite aux lettres.';
+      return data;
+    })()],
+    ['taken out again after it waited there', 'delivered', finished(WAIT, ['DISTOU', 'MD1', 'Votre colis est en cours de livraison.'])],
+    ['sent back after it waited there', 'returned', finished(WAIT, ['AARIREXP', 'RE1', "Votre colis n'a pas pu être livré, il va être retourné à l'expéditeur."],
+      ['DESLREXP', 'DI2', 'Votre envoi a été distribué à son expéditeur suite à un retour.'])],
+  ])('names and asks for no point on a parcel %s', async (_, stage, data) => {
+    const { fetcher, result } = lookup(data);
+    expect(await result).toMatchObject({ current_stage: stage });
+    expect((await result).pickup_point).toBeUndefined();
+    expect(fetcher).toHaveBeenCalledOnce();
   });
 
   it('reads the page of a point again after half a day, and keeps what it knew when that fails', async () => {

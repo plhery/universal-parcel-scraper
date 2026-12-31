@@ -202,7 +202,7 @@ its identity by its instant and code.
   carries the point's record as JSON in `Yext["profile"]`. When its `meta.id` is
   that id, the record's street (`address.line1`, with the building or shopping centre
   of `line2` after it) and its postcode and town follow the name on their own lines. The point's phone and
-  coordinates are not read. A delivered parcel has none, collected there or not.
+  coordinates are not read. A parcel collected there keeps the point; one brought to the door has none.
   A post office also gives the last day to collect (`endDepositDate`), which
   the feed keeps after the parcel left. A shop or locker gives none: there it is
   the day the notice's delay ends, counted from its scan, 5 days in a locker
