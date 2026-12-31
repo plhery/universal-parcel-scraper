@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { CHECKSUMS } from '../../core/detection/checksums.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { withReturnStates } from '../../core/status/returnState.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, RUSSIAN_POST_ENDPOINT, RussianPostTracker } from './adapter.js';
 import { parseRussianPost, russianPostNumber } from './parser.js';
@@ -272,6 +273,27 @@ describe('Russian Post anonymous tracking', () => {
     expect(russianPostEnglish('Arrived at the Post office')).toBeUndefined();
   });
 
+  it('ends the way back where the item goes to the store for unclaimed mail, and keeps it a problem', () => {
+    const body = fixture();
+    const history = [row(7, 2, 'Unclaimed', '2026-03-13T13:20:00.000+03:00'), row(23, 2, 'Accepted for temporary storage', '2026-03-13T13:10:00.000+03:00'),
+      row(8, 20, 'Departed from the place of return or redelivery', '2026-03-12T08:00:00.000+03:00'), row(4, 5, 'Handed over for temporary storage', '2026-03-10T12:00:04.000+03:00'),
+      row(3, 1, 'Returned to the sender', '2026-03-10T12:00:00.000+03:00')];
+    Object.assign(body[0]!.trackingItem, { globalStatus: 'RETURNED', isReturned: true, trackingHistoryItemList: history });
+    const read = () => withReturnStates(parseRussianPost(body, NUMBER));
+    expect(read()).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(read().events!.map((event) => [event.stage, event.return_state])).toEqual([['exception', undefined], ['exception', undefined],
+      ['exception', undefined], ['exception', 'called_off'], ['exception', 'under_way']]);
+    // A return started again from the store goes to the sender.
+    history.unshift(row(8, 4, 'Departed from local distribution center', '2026-03-15T09:00:00.000+03:00'), row(3, 1, 'Returned to the sender', '2026-03-14T09:00:00.000+03:00'));
+    expect(read().events!.slice(0, 2).map((event) => [event.stage, event.return_state])).toEqual(Array(2).fill(['exception', 'under_way']));
+    // Storage without a return before it says nothing of one, whichever attribute its operations carry.
+    Object.assign(body[0]!.trackingItem, { globalStatus: 'IN_PROGRESS', isReturned: false, trackingHistoryItemList: [row(23, 2, 'Accepted for temporary storage')] });
+    expect(read().events![0]).not.toHaveProperty('return_state');
+    for (const code of ['4.5', '7.2', '23.0', '23.2']) {
+      expect(statusMapAnswer({ carrier: 'russian-post', providerCode: code, description: 'Accepted for temporary storage' }), code).toEqual({ kind: 'mapped', stage: 'exception' });
+    }
+  });
+
   it('reads the moves, the round and the wait after a return operation as the way back to the sender', () => {
     const body = fixture(); Object.assign(body[0]!.trackingItem, { globalStatus: 'RETURNED', isReturned: true,
       trackingHistoryItemList: [row(8, 4, 'Departed from local distribution center'), row(3, 1, 'Returned to the sender', '2026-03-10T12:00:00.000+03:00')] });
@@ -287,10 +309,6 @@ describe('Russian Post anonymous tracking', () => {
     expect(waiting).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(waiting).not.toHaveProperty('pickup_deadline');
     expect(waiting.events!.map((event) => [event.stage, event.return_state])).toEqual(Array(4).fill(['exception', 'under_way']));
-    // An item nobody collected taken into temporary storage, whichever attribute the operation carries.
-    for (const code of ['23.0', '23.2']) {
-      expect(statusMapAnswer({ carrier: 'russian-post', providerCode: code, description: 'Accepted for temporary storage' }), code).toEqual({ kind: 'mapped', stage: 'exception' });
-    }
     body[0]!.trackingItem.trackingHistoryItemList.unshift(row(2, 25, 'Delivered', '2026-03-13T10:00:00.000+03:00'));
     expect(parseRussianPost(body, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(parseRussianPost(body, NUMBER).delivered_at).toBeUndefined();

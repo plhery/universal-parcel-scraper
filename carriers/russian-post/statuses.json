@@ -125,7 +125,8 @@
       "wording": "Departed from the place of return or redelivery",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_facility"
     },
     {
       "code": "8.5",

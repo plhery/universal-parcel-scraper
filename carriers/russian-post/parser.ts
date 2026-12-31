@@ -63,6 +63,12 @@ function estimatedDay(item: Record<string, unknown>, stage: string | undefined, 
   return day >= newest.slice(0, 10) ? day : null;
 }
 
+/**
+ * An operation that hands an item to the store for unclaimed mail, or one of the store's own: forwarding to storage (4.5,
+ * 4.6), temporary storage (type 7), the hand-over to it (15) and its intake (23).
+ */
+const TO_STORAGE = /^(?:4\.[56]|(?:7|15|23)\.\d+)$/;
+
 /** The anonymous detailed read returns one whole trackingItem and its real scan history. */
 export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
   const number = russianPostNumber(raw);
@@ -82,6 +88,8 @@ export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
   // Each scan's place without its postcode, by which its copies are told.
   const places = new Map<CarrierEvent, string>();
   let returnLeg = false;
+  // Whether that return ended in the store for unclaimed mail: the item stays a problem, but no longer goes to its sender.
+  let stored = false;
   // Whether a delivery was attempted, after which an item can wait at an office abroad.
   let attempted = false;
   // The stage of the scan before, which an operation that is no movement keeps (`russianPostKeepsStage`).
@@ -93,7 +101,7 @@ export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
       || row.operationType < 0 || row.operationType > 9999 || row.operationAttr < 0 || row.operationAttr > 9999) {
       throw new SchemaError(PROVIDER, 'Russian Post returned an invalid operation code');
     }
-    if (row.operationType === 3) returnLeg = true;
+    if (row.operationType === 3) [returnLeg, stored] = [true, false];
     const code = `${row.operationType}.${row.operationAttr}`;
     const wording = text(row.humanStatus || row.humanOperationStatus);
     const description = russianPostEnglish(wording) ?? wording;
@@ -117,7 +125,10 @@ export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
     const held = !staged && russianPostKeepsStage(code) ? previous : undefined;
     const event: CarrierEvent = { time, description, provider_code: code, ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : held ? { stage: held, stage_source: 'none' as const } : {}) };
-    if (read && returnLeg) Object.assign(event, onReturnLeg(read.stage));
+    if (returnLeg && !stored && TO_STORAGE.test(code)) {
+      stored = true;
+      event.return_state = 'called_off';
+    } else if (read && returnLeg && !stored) Object.assign(event, onReturnLeg(read.stage));
     if (row.operationType === 3 && event.stage === 'exception') event.return_state = 'under_way';
     if (event.stage) previous = event.stage;
     const key = JSON.stringify({ ...event, location: place });

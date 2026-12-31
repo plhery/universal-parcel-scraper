@@ -28,7 +28,9 @@ country.
 
 A return operation starts the return leg. Later sorting, transport, a round or a wait at a post
 office is the return under way, an exception; a delivery operation completes a return only with
-that leg's context or the carrier's return flag. A forwarded item (type 4) stays active. The
+that leg's context or the carrier's return flag. A return that reaches the store for unclaimed
+mail (forwarding to storage, types 7, 15 and 23) is called off: the item no longer goes to its
+sender, and it and its later scans stay an exception. A forwarded item (type 4) stays active. The
 single-scan status map leaves delivery codes for the adapter to interpret with that context.
 
 Operations are staged by their type and attribute codes. Every type 1 operation is the acceptance,
