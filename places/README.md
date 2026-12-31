@@ -67,8 +67,9 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   a province followed by a city, and a county-level city after its prefecture's city, in
   the same province, is where the scan is: "浙江省金华市义乌市" is Yiwu, and so is a town
   (镇, 乡) after its city. The province and the city can go without their words
-  ("福建泉州晋江市" is Jinjiang). China's counties, county-level cities, districts and prefectures go by
-  the Chinese names GeoNames gives the division, at its seat ("肃宁县", "黔南布依族苗族自治州"), and all but
+  ("福建泉州晋江市" is Jinjiang), and Ürümqi and Qiqihar by their first character at a site's start
+  ("乌市转运中心"). China's counties, county-level cities, districts and prefectures go by the Chinese
+  names GeoNames gives the division, at its seat ("肃宁县", "黔南布依族苗族自治州"), and all but
   the districts without the word too: "和平" begins shops' names everywhere. A town's name can
   start a facility's ("义乌转运中心"), also when GeoNames names the city with its word for
   city alone ("安阳市"), and can follow "中国" before Hong Kong, Macau or Taiwan, a store

@@ -710,6 +710,10 @@ describe('locatePlace', () => {
     expectPlace('Zhejiang Province Jinhua City', { country: 'CN', name: 'Jinhua', latitude: 29.11, longitude: 119.64 });
     expectPlace('東京都', { country: 'JP', name: 'Tokyo', latitude: 35.69, longitude: 139.69 });
     expectPlace('서울', { country: 'KR', name: 'Seoul', latitude: 37.57, longitude: 126.98 });
+    // Ürümqi and Qiqihar shortened to their first character at a site's start, not Shashi; Yiwu keeps its own.
+    for (const [site, name] of [['乌市沙区长江路网点', 'Ürümqi'], ['乌市转运中心', 'Ürümqi'], ['齐市龙沙', 'Qiqihar'], ['义乌市', 'Yiwu']] as const) {
+      expect(place(site), site).toMatchObject({ precision: 'city', country: 'CN', name });
+    }
     // Korea Post's letters for the city an office is in, on its parcels: Seoul, not Sierra Leone.
     for (const [office, name] of [['SL.SANGROK W.C', 'Seoul'], ['BS YEONG-DO', 'Busan'], ['IC.SONGDODONG', 'Incheon']] as const) {
       expect(locatePlace(office, { carriers: ['korea-post'], countries: ['CN'] }), office).toMatchObject({ precision: 'city', country: 'KR', name });

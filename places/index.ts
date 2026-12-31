@@ -1176,7 +1176,7 @@ function countryLast(text: string): string {
 /** `split` reads a country the text names apart from its town; without it the whole text is the town's. */
 function locate(location: string | null | undefined, hints: PlaceHints, split = true): Located | null {
   // Chinese feeds part a place with a full-width comma ("，China"): read as a comma, not as a town's name (China, Maine).
-  const text = countryLast(location?.replace(/，/gu, ',').trim() ?? '');
+  const text = countryLast(shortCity(location?.replace(/，/gu, ',').trim() ?? ''));
   // A military post office's base can be anywhere in its region (`militaryPostOffice`).
   // USPS also writes "APO" alone, the code of Apartadó's airport, which only a parcel of Colombia's can mean.
   if (!text || militaryPostOffice(text) || (text === 'APO' && !hints.countries?.includes('CO'))) return null;
@@ -1798,6 +1798,15 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   const inState = region && countryPlace(data, region.country, true);
   if (inState) return { ...inState, place: { ...inState.place, region: region.code } };
   return country ? countryPlace(data, country, !guessed) : null;
+}
+
+// Cities that Chinese carriers shorten to their first character and 市 (city) at the start of a site's name: "乌市" is Ürümqi.
+const SHORT_CITIES: Readonly<Record<string, string>> = { 乌市: '乌鲁木齐市', 齐市: '齐齐哈尔市' };
+
+/** The text with a shortened city at its start written whole: "乌市沙区…" is in Ürümqi, not in Shashi. "乌市场" is a market. */
+function shortCity(text: string): string {
+  const city = SHORT_CITIES[text.slice(0, 2)];
+  return city && /^(?!场)\p{Script=Han}/u.test(text.slice(2)) ? city + text.slice(2) : text;
 }
 
 // Korea Post opens an office's name with its city's letters: "SL." Seoul, "BS." Busan, "IC." Incheon, never a country's code.
