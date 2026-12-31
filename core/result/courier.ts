@@ -4,7 +4,7 @@ import { newestFirst } from './pickup.js';
 /** The person on a parcel's round, and the phone the carrier gives for them. */
 export interface NamedCourier { readonly name?: string; readonly phone?: string }
 
-const ROLE = '(?:快递|派件|派送|配送|业务|投递|揽投|收派|送货|揽收)员|(?:快递|配送|京东|派件|日日顺)小哥|配送人员|派送人员|派件人员|派件人|派送人|司机';
+export const ROLE = '(?:快递|派件|派送|配送|业务|投递|揽投|收派|送货|揽收)员|(?:快递|配送|京东|派件|日日顺)小哥|配送人员|派送人员|派件人员|派件人|派送人|司机';
 const MOBILE = String.raw`(?<![\dA-Za-z])(?:\+?86[\s-]?)?1[3-9]\d(?:\d|\*){8}(?!\d)`;
 const PHONE = new RegExp(String.raw`${MOBILE}|(?<![\dA-Za-z-])0\d{2,3}-?\d{7,8}(?!\d)`, 'u');
 // A Chinese name, a minority's with its dot, or one in Latin letters.

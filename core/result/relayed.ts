@@ -1,4 +1,4 @@
-import { roundCourierFields, sinceLastRound } from './courier.js';
+import { ROLE, roundCourierFields, sinceLastRound } from './courier.js';
 import type { CarrierEvent, CarrierResult } from './index.js';
 
 /** The fields that the sentences of couriers in China name people and places for. */
@@ -70,6 +70,8 @@ const POINTS = [
 const ADDRESS = /地址\s*(?:[:：]\s*【?|【)\s*([^，,。；;【】（）()]{2,160})/u;
 // What a courier calls any point, which names none.
 const UNNAMED = /^(?:快递)?(?:代收点|自提点|快递柜|智能柜|驿站|寄存点|合作点|柜)$/u;
+// "由兔兔快递员<name>送达代收点暂存" tells who brought it there and names no point, nor does "已存放至收件人家中".
+const BROUGHT = new RegExp(`${ROLE}|送[达至到]|收件人|本人`, 'u');
 /** The recipient's own door, room, or shoe, meter or fire cabinet (鞋柜, 表柜, 消防柜) is no point: "快件已暂存至<building>501室门口鞋柜". */
 const DOOR = /(?:(?:门口|门前|门外|[鞋表防]柜|门口柜|柜子|[表奶]箱|[0-9A-Z]室|消[防火]栓)[里内上]?)$/u;
 // A station, a shop or a courier's locker can stand in such a room or by such a gate.
@@ -82,7 +84,7 @@ export function holdingPoint(sentence: string): string {
   for (const pattern of POINTS) {
     const match = pattern.exec(text);
     const name = match?.[1]!.replace(/[（(，,]?\s*(?:联系|自提点)?(?:电话|手机).*$/u, '').replace(/\s*如有.*$/u, '').trim();
-    if (!name || UNNAMED.test(name) || atTheDoor(name) || !/\p{L}/u.test(name)) continue;
+    if (!name || UNNAMED.test(name) || BROUGHT.test(name) || atTheDoor(name) || !/\p{L}/u.test(name)) continue;
     const address = [match![2], ADDRESS.exec(text)?.[1]].map((part) => beforeCode(part ?? '')).find((part) => part && !NO_ADDRESS.test(part)) ?? '';
     // Of a name and an address where one only lengthens the other, the longer stands for both.
     return address.startsWith(name) ? address : [name, name.startsWith(address) ? '' : address].filter(Boolean).join('\n');

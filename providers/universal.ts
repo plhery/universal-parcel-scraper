@@ -38,6 +38,7 @@ import { readAnsweredProblems } from '../core/result/answered.js';
 import { readBookedDay } from '../core/result/booked.js';
 import { readRoundHours, readUspsRounds } from '../core/result/round.js';
 import { readWaiting } from '../core/result/waiting.js';
+import { holdingPoint } from '../core/result/relayed.js';
 import { withUspsLabels } from '../core/result/uspsSentence.js';
 import { withPlainWords } from '../core/result/plainWords.js';
 import { withReturnStates } from '../core/status/returnState.js';
@@ -79,8 +80,8 @@ const MIN_SOURCE_BUDGET_MS = 50;
 /** The longest number providers are asked about only for a named carrier. */
 const SHORT_NUMBER_LENGTH = 7;
 
-/** What reads the pickup point from the sentence or the place that providers pass on: carriers' own readers. */
-export const POINT_READERS = [dhlPolandPoint, jAndTCnPickupPoint, ytoPickupPoint, posteItalianePoint];
+/** What reads the pickup point from the sentence or the place that providers pass on: carriers' own readers, then the couriers' in China. */
+export const POINT_READERS = [dhlPolandPoint, jAndTCnPickupPoint, ytoPickupPoint, posteItalianePoint, holdingPoint];
 
 const FACTORIES = {
   'Ship24': ship24Adapter,

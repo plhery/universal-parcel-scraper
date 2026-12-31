@@ -463,6 +463,7 @@ describe('universal discovery chain', () => {
       ['Przesyłka oczekuje na odbiór w Automat DHL BOX 24/7:Przykładowa 1 00-000 Przykładowo Godziny otwarcia: Pon.00:00 - 23:59', 'Automat DHL BOX 24/7\nPrzykładowa 1 00-000 Przykładowo'],
       ['快件已由兔兔快递员示例快递员送达菜鸟驿站暂存,取件地址:示例路1号示例驿站,请及时取件。', '菜鸟驿站\n示例路1号示例驿站'],
       ['您的快件已到达[代收点](示例百货)示例路1号，请及时取件', '示例百货\n示例路1号'],
+      ['快件已暂存至示例小区驿站(示例路1号)，请及时领取', '示例小区驿站\n示例路1号'],
     ]) expect((await waiting(description!)).pickup_point, description).toBe(point);
     // Poste Italiane's point stands in the scan's place.
     expect((await waiting('In consegna, disponibile per il ritiro', "TABACCHERIA N. 1 VIA DELL'ESEMPIO 2, 00000 ESEMPIO (RM)")).pickup_point)
