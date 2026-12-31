@@ -1,9 +1,9 @@
 // TRAWL's tier 2 replays a cached session inside the pool's shared browser
-// context, so every site it replays leaves its cookies there, and every tier
-// returns all the cookies its context holds. A reply could then carry another
-// carrier's cookies, and the session cached from it would replay them. These
-// patches give tier 2 its own context, as it already has through a proxy, and
-// keep only the cookies of the requested or final page's site.
+// context, so every site it replays leaves its cookies there, and tier 3 returns
+// all the cookies its context holds. A reply could then carry another carrier's
+// cookies, and the session cached from it would replay them. These patches give
+// tier 2 its own context, as it already has through a proxy, and keep only the
+// cookies of the requested or final page's site.
 //
 // The pool replaces a browser after BROWSER_RECYCLE_AFTER_CONTEXTS temporary
 // contexts, a count meant for challenge solves. A replay without a proxy only
@@ -39,7 +39,7 @@ const PATCHES = {
       '    {\n      const transportProxy = capture.networkProxy'],
     ['        onCreated: handle.noteTemporaryContext,',
       '        onCreated: proxyUrl || capture.networkProxy ? handle.noteTemporaryContext : undefined,'],
-    ['    const cookies: Cookie[] = toCookies(await activeContext.cookies())',
+    ['    const cookies: Cookie[] = toCookies(await activeContext.cookies(page.url()))',
       '    const cookies: Cookie[] = toCookies(siteCookies(await activeContext.cookies(), [url, page.url()]))'],
   ],
   browser: [

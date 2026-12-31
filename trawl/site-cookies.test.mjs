@@ -34,7 +34,7 @@ const upstream = {
     page = await openingPage
     await activeContext.addCookies(session.cookies)
     await page.goto(url)
-    const cookies: Cookie[] = toCookies(await activeContext.cookies())
+    const cookies: Cookie[] = toCookies(await activeContext.cookies(page.url()))
     return { tier: 2, status: "success", effectiveUrl: page.url(), cookies }
   } finally {
     await close()

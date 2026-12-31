@@ -231,7 +231,7 @@ jobs:
       - name: Include matching TRAWL source
         if: ${{ inputs.publish_trawl }}
         run: |
-          gh api repos/germondai/trawl/tarball/c84dbba907742f0561d3629b0e1f883f6ed9e73b > trawl-upstream-source.tar.gz
+          gh api repos/germondai/trawl/tarball/5d6cdb48411043b9a0065569633d31ff6a808b41 > trawl-upstream-source.tar.gz
           git archive --format=tar.gz --prefix=universal-parcel-scraper/ HEAD trawl > trawl-patch-source.tar.gz
       - name: Tag and publish GitHub release
         run: |

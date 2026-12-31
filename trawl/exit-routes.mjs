@@ -148,6 +148,8 @@ const PATCHES = [
     + '  const expectsReply = Boolean(req.captureResponses?.length)\n'],
   // A session made from the service's own address is no use where that address is turned away.
   ['    if (explicitProxy && entry.proxyId !== proxyId) return { missed: false }\n', '$&    if (exits && !entry.proxyId) return { missed: false }\n'],
+  // That session opens in a browser: sent over plain HTTP first, a refusal would cost seconds and say nothing of the exit.
+  ['    (session?.proxyId ? replayProxy !== undefined : !explicitProxy && !deps.proxyPool) &&\n', '    !exits &&\n$&'],
   ['      emit(crossed2 ? crossedTiming(t2, crossed2) : t2)\n', '      if (sessionProxy) exits?.note(sessionProxy, t2, expectsReply)\n$&'],
   ['        const pool = deps.proxyPool\n        if (t3.status !== "blocked" || callerProxy',
     '        if (proxy3) exits?.note(proxy3, t3, expectsReply)\n        const pool = deps.proxyPool\n'

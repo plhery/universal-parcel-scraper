@@ -153,6 +153,15 @@ const upstream = `async function scrapeWithinBudget(req: any, deps: any, runners
     return { missed: false, session: entry, proxy: entry.proxyId && deps.proxyPool?.resolve(entry.proxyId) }
   }
   const { session, proxy: sessionProxy } = await readSessionForRequest() as any
+  const replayProxy = session?.proxyId ? sessionProxy : undefined
+  const httpSession =
+    (session?.proxyId ? replayProxy !== undefined : !explicitProxy && !deps.proxyPool) &&
+    session
+  if (httpSession) {
+    const t1 = await runners.tier1(replayProxy)
+    emit(t1)
+    if (t1.status === "success") return attempts
+  }
   if (session) {
       const t2 = await runners.tier2(sessionProxy)
       emit(crossed2 ? crossedTiming(t2, crossed2) : t2)
@@ -173,13 +182,13 @@ const upstream = `async function scrapeWithinBudget(req: any, deps: any, runners
   return attempts
 }`;
 
-const scrape = async (siteExits, { request = {}, session, tier2, tier3 }) => {
+const scrape = async (siteExits, { request = {}, session, tier1, tier2, tier3 }) => {
   const source = routeExits(upstream).replace(/^import .*\n/, '');
   const run = new Function('siteExits', 'extractDomain', `${stripTypeScriptTypes(source)}\nreturn scrapeWithinBudget`)(siteExits, url => new URL(url).hostname);
   const asked = [];
   const runner = replies => async proxy => { asked.push(proxy); return replies.shift(); };
   await run({ url: 'https://tracking.example.com/', captureResponses: ['x'], ...request }, { loadSession: async () => session },
-    { tier2: runner(tier2 ?? []), tier3: runner(tier3 ?? []) }, { remaining: () => 60_000 });
+    { tier1: runner(tier1 ?? []), tier2: runner(tier2 ?? []), tier3: runner(tier3 ?? []) }, { remaining: () => 60_000 });
   return asked;
 };
 
@@ -197,4 +206,13 @@ test('a routed site\'s session is used again only through the exit it was made w
   assert.deepEqual(await scrape(routes, { session: { cookies: [] }, tier3: [answered] }), [ONE]);
   assert.deepEqual(await scrape(routes, { session: { proxyId: createHash('sha256').update(TWO).digest('hex') }, tier2: [answered] }), [TWO]);
   assert.throws(() => routeExits(upstream.replace('const domain', 'const site')), /review the exit routes/);
+});
+
+test('a stored session is tried over plain HTTP first, except on a routed site', async () => {
+  const { lines, routes } = setup();
+  const refusal = { status: 'blocked', tier: 1 };
+  assert.deepEqual(await scrape(routes, { session: { proxyId: createHash('sha256').update(TWO).digest('hex') }, tier1: [refusal], tier2: [answered] }), [TWO]);
+  assert.deepEqual(lines.map(line => [line.exit, line.outcome]), [['two', 'answered']]);
+  const request = { url: 'https://other.example.com/' };
+  assert.deepEqual(await scrape(routes, { request, session: { cookies: [] }, tier1: [refusal], tier2: [answered] }), [undefined, undefined]);
 });

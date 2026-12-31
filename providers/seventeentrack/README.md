@@ -45,7 +45,7 @@ One step, `trawl`, with a 30 s budget:
    not as one without history.
 
 This needs the pinned TRAWL compatibility build ([ops/trawl](../../trawl/README.md)).
-TRAWL 1.3.1 ignores capture requests. Stock 2.0.1 refuses compressed bodies and can
+TRAWL 1.3.1 ignores capture requests. Stock 2.1.0 refuses compressed bodies and can
 finish before polling completes. The compatibility build captures the browser-decoded
 JSON and waits through code 100.
 
