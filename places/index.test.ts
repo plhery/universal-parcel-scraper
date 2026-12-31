@@ -876,6 +876,7 @@ describe('locatePlace', () => {
       ['Newcastle (GB)', [], 55, -1.6], ['Halle, Germany', [], 51.5, 12], ['Germany Bernau OT Schönow', [], 52.7, 13.6],
       ['Lauf a d Pegnitz, Germany', [], 49.5, 11.3], ['Rosiori de Vede, Romania', [], 44.1, 25],
       ['Benito Juárez, Ciudad de México', [], 19.4, -99.2], ['Benito Juárez, Mexico', [], 19.4, -99.2],
+      ['Salamanca, ES', ['tipsa'], 41, -5.7],
     ] as const) {
       const found = locatePlace(location, { carriers: [...carriers] });
       expect(found, location).toMatchObject({ precision: 'city', latitude: expect.closeTo(latitude, 0), longitude: expect.closeTo(longitude, 0) });
@@ -1264,6 +1265,13 @@ describe('locatePlace', () => {
       expect(found!.latitude, location).toBeCloseTo(51.5, 0);
       expect(found!.longitude, location).toBeCloseTo(12.2, 0);
     }
+    expect(place('Salamanca / Carbajosa de la Sagrada')).toMatchObject({ country: 'ES', name: 'Carbajosa de la Sagrada' });
+    // The one in Spain by its region on a parcel to Mexico, which has a Salamanca too, and the one a state abroad says.
+    expect(placesForEvents(['Salamanca, Castilla y León', 'Madrid', 'Ciudad de México'], { destinationCountry: 'MX' }).map((found) => found?.country)).toEqual(['ES', 'ES', 'MX']);
+    expect(placesForEvents(['Salamanca', 'Ciudad de México'], { destinationCountry: 'MX' }).map((found) => found?.country)).toEqual(['MX', 'MX']);
+    expect(place('SALAMANCA, NY', ['ES'])).toMatchObject({ country: 'US', name: 'Salamanca' });
+    // The district by its postcode or its word.
+    for (const text of ['28006 Salamanca', 'Salamanca, 28006', 'Barrio Salamanca']) expect(place(text, ['ES'])?.longitude, text).toBeCloseTo(-3.7, 1);
   });
 
   it('reads no town from a three-letter alternate name, a code more often than a name', () => {

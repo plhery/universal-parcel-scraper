@@ -956,11 +956,15 @@ function candidates(data: Gazetteer, key: string, carriers: readonly string[]): 
   // At its airport, or at its own point when its village is too small for the gazetteer.
   const airport = hub?.airport ? data.airports.get(hub.airport) : undefined;
   const point = airport ?? (hub?.latitude !== undefined && hub.longitude !== undefined ? { latitude: hub.latitude, longitude: hub.longitude } : undefined);
+  let people = 0;
   const towns = [data.keys.get(key) ?? []].flat().flatMap((entry): Candidate[] => {
     const index = entry < 0 ? ~entry : entry;
     const country = data.codes[data.country[index]!]!;
     const admin1 = data.codes[data.admin1[index]!] ?? '';
-    if (point && country === hub!.country && !hub!.carriers && (!hub!.admin1 || hub!.admin1 === admin1)) return [];
+    if (point && country === hub!.country && !hub!.carriers && (!hub!.admin1 || hub!.admin1 === admin1)) {
+      people = Math.max(people, data.population[index]!);
+      return [];
+    }
     return [{
       country, admin1, admin2: data.codes[data.admin2[index]!] ?? '',
       latitude: data.latitude[index]!, longitude: data.longitude[index]!, thousands: data.population[index]!,
@@ -970,7 +974,7 @@ function candidates(data: Gazetteer, key: string, carriers: readonly string[]): 
   if (!hub || !point) return towns;
   return [...towns, {
     country: hub.country, admin1: hub.admin1 ?? '', admin2: '', latitude: point.latitude, longitude: point.longitude,
-    thousands: HUB_THOUSANDS, alternate: false, name: hub.town ?? '', hub: true,
+    thousands: hub.main ? Math.max(HUB_THOUSANDS, people) : HUB_THOUSANDS, alternate: false, name: hub.town ?? '', hub: true,
     ...(airport ? { site: airport.name } : hub.site ? { site: hub.site, named: true } : {}),
     ...(hub.carriers ? { own: true } : {}),
     ...(hub.main ? { main: true } : {}),
@@ -1438,14 +1442,14 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
     const slash = field.indexOf('/');
     if (slash < 0) return;
     const side = (before: boolean) => fieldPhrases[index]!.filter((phrase) => (before ? phrase.end <= slash : phrase.start > slash))
-      .flatMap((phrase) => candidates(data, phrase.key, carriers).filter((place) => !place.hub));
+      .flatMap((phrase) => candidates(data, phrase.key, carriers).filter((place) => !place.hub || place.main));
     const right = side(false);
     for (const one of side(true)) {
       for (const other of right) {
         if (one.country !== other.country || townId(one) === townId(other)
           || distanceKm(one.latitude, one.longitude, other.latitude, other.longitude) > SUBURB_MAX_KM) continue;
-        paired.add(townId(one));
-        paired.add(townId(other));
+        if (!one.hub) paired.add(townId(one));
+        if (!other.hub) paired.add(townId(other));
       }
     }
   });
@@ -1541,8 +1545,17 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
           && data.regionNames.has(`${other}.${ADMIN_CODES[other]?.[code] ?? code}`));
         if (!adminMatch && (stateOf(place.country) || hinted.some((other) => other !== place.country && stateOf(other)))) continue;
         if (inChina && place.country !== 'CN' && !adminMatch && /(?:^| )(?:china|mainland)$/u.test(phrase.key)) continue;
+        const postcodeMatch = postcode !== null && postcode.country === place.country
+          && distanceKm(postcode.latitude, postcode.longitude, place.latitude, place.longitude) < 30;
         // A hub in one state, where other states have towns of its name, is written with its state: "Vernon, CA".
         if (place.hub && place.admin1 && !place.own && !place.main && !adminMatch && towns.length > 1) continue;
+        // The town a name alone means is not a namesake of its country: "Salamanca" is no district of Madrid.
+        // Its postcode, or the word for a district, says it is: "28006 Salamanca", "Barrio Salamanca".
+        if (!place.hub && !adminMatch && !postcodeMatch && !paired.has(townId(place)) && !/\b(?:barrio|distrito|28\d{3})\b/i.test(rest)
+          && towns.some((town) => town.main && town.country === place.country)) continue;
+        // Nor the one a name alone means when the text writes the state of another abroad: "SALAMANCA, NY".
+        if (place.main && !adminMatch && towns.some((town) => town.country !== place.country && admin.some((code) => code === town.admin1
+          || ADMIN_CODES[town.country]?.[code] === town.admin1))) continue;
         // Nor is the town a name alone means the one in another state: "Benito Juárez, Zacatecas" is not in Mexico City.
         if (place.main && outer.some((region) => region.field > fieldIndex && region.country === place.country && region.admin1 !== place.admin1)
           && !adminMatch) continue;
@@ -1553,8 +1566,6 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
         if (country && !inCountry && !((looseCountry || coded) && adminMatch)) continue;
         if (served.length && !served.includes(place.country) && !hinted.includes(place.country)) continue;
         const hint = hinted.indexOf(place.country);
-        const postcodeMatch = postcode !== null && postcode.country === place.country
-          && distanceKm(postcode.latitude, postcode.longitude, place.latitude, place.longitude) < 30;
         // A country's name that opens the text before other words is that country, not a small town
         // named after it where the parcel goes: JS Express's "China, Sorting Center" on a parcel to the
         // United States is no China in Maine. A state written after it keeps the town: "China, ME". Nor is a word of its

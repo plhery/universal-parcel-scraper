@@ -381,6 +381,7 @@
   { "country": "PL", "carriers": ["dpd-de", "dpd", "dpd-at", "dpd-be", "dpd-nl", "dpd-pl", "dpd-fr", "chronopost"], "names": ["Dobra"], "town": "Dobra", "latitude": 51.867, "longitude": 19.56, "source": "https://www.openstreetmap.org/relation/12141059" },
   { "country": "PL", "carriers": ["inpost"], "names": ["Zakrzów"], "town": "Zakrzów", "latitude": 50.011, "longitude": 20.146, "source": "https://www.openstreetmap.org/relation/3331732" },
   { "country": "IT", "carriers": ["brt", "dpd-de", "dpd", "dpd-at", "dpd-be", "dpd-nl", "dpd-pl", "dpd-fr", "chronopost", "shouwu"], "names": ["Rivalta"], "town": "Rivalta di Torino", "latitude": 45.034, "longitude": 7.518, "source": "https://www.openstreetmap.org/relation/43959" },
+  { "country": "ES", "admin1": "55", "main": true, "names": ["Salamanca"], "town": "Salamanca", "latitude": 40.965, "longitude": -5.664, "source": "https://www.openstreetmap.org/relation/344342" },
   { "country": "GB", "admin1": "ENG", "main": true, "names": ["Newcastle"], "town": "Newcastle upon Tyne", "latitude": 54.974, "longitude": -1.613, "source": "https://www.openstreetmap.org/relation/142282" },
   { "country": "DE", "admin1": "14", "main": true, "names": ["Halle"], "town": "Halle (Saale)", "latitude": 51.482, "longitude": 11.971, "source": "https://www.openstreetmap.org/relation/62638" },
   { "country": "DE", "admin1": "11", "main": true, "names": ["Bernau", "Bernau OT Schönow"], "town": "Bernau bei Berlin", "latitude": 52.679, "longitude": 13.588, "source": "https://www.openstreetmap.org/relation/1318337" },
