@@ -1736,7 +1736,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
     };
   }
   // "SCSEZA": a UPU office of exchange, in the town of the airport its code names.
-  const office = split ? officePlace(data, rest, context, carriers) : null;
+  const office = split ? officePlace(data, rest, context, carriers, rest !== text) : null;
   if (office) return office;
   // A hub named after a city that shares a country's name: GIG Logistics' "BENIN HUB"
   // is in Benin City. On a parcel in the city's country, and not in the named one, the
@@ -2519,7 +2519,7 @@ const OFFICE_LOCATIONS = new Map([
   ['CAVAN', 'Vancouver'], ['FJSUV', 'Suva'], ['FRPAR', 'Paris'], ['GBLON', 'London'], ['IDJKT', 'Jakarta'], ['ITMIL', 'Milan'], ['ITROM', 'Rome'],
   ['JPTYO', 'Tokyo'], ['KGFRU', 'Bishkek'], ['KHPNH', 'Phnom Penh'], ['KZAST', 'Astana'], ['LIVDZ', 'Vaduz'], ['LYTIP', 'Tripoli'], ['MACAS', 'Casablanca'],
   ['MDKIV', 'Chisinau'], ['MNULN', 'Ulaanbaatar'], ['MWLLW', 'Lilongwe'], ['ROBUH', 'Bucharest'], ['RUMRV', 'Mineralnye Vody'], ['RUYEK', 'Yekaterinburg'],
-  ['SESTO', 'Stockholm'], ['SILJU', 'Ljubljana'], ['SMSAI', 'San Marino'], ['SNDKR', 'Dakar'], ['UGKLA', 'Kampala'], ['USDTT', 'Detroit'],
+  ['SILJU', 'Ljubljana'], ['SMSAI', 'San Marino'], ['SNDKR', 'Dakar'], ['UGKLA', 'Kampala'], ['USDTT', 'Detroit'],
   ['USWAS', 'Washington'], ['UYMVD', 'Montevideo'],
   // The city of an airport that lies in another town.
   ['AREZE', 'Buenos Aires'], ['BELGG', 'Liège'], ['CNPVG', 'Shanghai'], ['CNSHA', 'Shanghai'], ['GRATH', 'Athens'], ['ITLIN', 'Milan'],
@@ -2539,13 +2539,19 @@ const AIRPORT_CITIES: ReadonlyMap<string, string> = new Map([
  * country's name: "BEBRUA Belgium". A code whose location no list holds, or whose letters
  * another country's airport has, is in its country when the parcel is known to be there and
  * no town has its letters for a name: "BEDALE" is a small English town, not a Belgian office.
+ * `stated` says that the text names a country after it.
  */
-function officePlace(data: Gazetteer, text: string, context: readonly string[], carriers: readonly string[]): Located | null {
-  // Also in brackets, and without the office's letter: "(USJFKA)", "INBOM".
-  const [, country, code, letter, named] = /^\(?([A-Z]{2})([A-Z]{3})([A-Z0-9])?\)?(?:\s+(\S.*?)(?:\s+\1)?)?$/.exec(text) ?? [];
+function officePlace(data: Gazetteer, text: string, context: readonly string[], carriers: readonly string[], stated = false): Located | null {
+  // Also in brackets, and without the office's letter: "(USJFKA)", "BELGG".
+  const bracketed = /^\((\w+)\)$/.exec(text)?.[1];
+  const [, country, code, letter, named] = /^([A-Z]{2})([A-Z]{3})([A-Z0-9])?(?:\s+(\S.*?)(?:\s+\1)?)?$/.exec(bracketed ?? text) ?? [];
   if (!country || (named && nameKey(named) !== nameKey(data.countries.get(country)?.name ?? ''))) return null;
-  const airport = airportCode(data, code ?? '');
   const location = OFFICE_LOCATIONS.get(`${country}${code}`);
+  // Any word has five letters: they are an office on a parcel in its country, else by a listed location, a country after them
+  // or the brackets ("RUPEE" is not in Perm), and never when they are a town's name: "CAVAN" is Cavan, not Vancouver.
+  if (!letter && !context.includes(country)
+    && (!(location || bracketed || stated) || data.keys.has(nameKey(`${country}${code}`)))) return null;
+  const airport = airportCode(data, code ?? '');
   const town = (location ? locate(location, { countries: [country], carriers }, false) : null)
     ?? (airport && airport.country === country ? airportTown(airport, carriers) : null);
   if (town) return town.place.country === country ? { ...town, text: true } : null;

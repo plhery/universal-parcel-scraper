@@ -712,9 +712,16 @@ describe('locatePlace', () => {
     expect(place('PTLISL Spain PT, PT')).toMatchObject({ precision: 'country', country: 'PT' });
     expect(place('DEFRAA')?.site).toBeUndefined();
     // Without the office's letter, or in brackets; the country after it is where the parcel went on to.
-    for (const [code, name] of [['BELGG', 'Liège'], ['BELGG, DE', 'Liège'], ['INBOM', 'Mumbai'], ['SESTO', 'Stockholm'], ['(USJFKA)', 'New York']] as const) {
+    for (const [code, name] of [['BELGG', 'Liège'], ['BELGG, DE', 'Liège'], ['INBOM, FR', 'Mumbai'], ['(INBOM)', 'Mumbai'], ['(USJFKA)', 'New York']] as const) {
       expect(place(code), code).toMatchObject({ precision: 'city', name });
     }
+    expect(place('INBOM', ['IN'])).toMatchObject({ precision: 'city', name: 'Mumbai' });
+    // Five letters alone are any word, where nothing puts the parcel in that country.
+    for (const word of ['RUPEE', 'RERUN', 'TRIST', '(USJFKA', 'INBOM']) expect(place(word), word).toBeNull();
+    // Five letters that are a town's name too: an office only on a parcel in its country.
+    expect(place('SESTO', ['SE'])).toMatchObject({ precision: 'city', name: 'Stockholm' });
+    expect(place('CAVAN', ['IE'])).toMatchObject({ precision: 'city', country: 'IE', name: 'Cavan' });
+    for (const town of ['SESTO', 'CAVAN', 'RUOMS']) expect(place(town), town).toBeNull();
     // Five letters no airport or location of that country answers to are no office, even where the parcel is.
     expect(place('DEPOT', ['DE'])).toBeNull();
     // A UN/LOCODE location no airport of the country has.
