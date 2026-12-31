@@ -61,9 +61,12 @@ export function smsaScanStage(wording: string): Stage | undefined {
   return SCANS.get(key) ?? FAMILIES.find(([pattern]) => pattern.test(key))?.[1];
 }
 
-// SMSA's text message to the recipient, between the scans: a notice, not a movement.
-const NOTICES: ReadonlySet<string> = new Set(['sms sent to consignee']);
-const NOTICE_NOTE = "SMSA's text message to the recipient, not a movement: the parcel keeps the stage of the scan before it.";
+// Rows between the scans that are no movement, each with the map's note: SMSA's text message to the recipient, and the
+// other day the recipient chose after a missed delivery.
+const NOTICES: ReadonlyMap<string, string> = new Map([
+  ['sms sent to consignee', "SMSA's text message to the recipient, not a movement: the parcel keeps the stage of the scan before it."],
+  ['customer rescheduled delivery time', 'The other delivery day the recipient chose, not a movement: the parcel keeps the stage of the scan before it.'],
+]);
 
 /**
  * A scan's stage from the map, else from the shared wording rules; wording neither knows, and SMSA's notices,
@@ -85,5 +88,5 @@ export function smsaStage(wording: string): ClassifiedWording | null {
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => smsaScanStage(wording),
   gaps: [],
-  gapNote: (_code, wording) => (NOTICES.has(smsaKey(wording)) ? NOTICE_NOTE : undefined),
+  gapNote: (_code, wording) => NOTICES.get(smsaKey(wording)),
 };

@@ -25,6 +25,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Pick up by local carrier at destination port', { status: 'in_transit', stage: 'in_transit' }],
   // China Post taking the parcel from Yanwen's batch, at the minute of its own acceptance.
   ['China Post has received the mail', { status: 'in_transit', stage: 'in_transit' }],
+  // PDN Express taking the parcel over in the Netherlands after that batch, at the second of its own acceptance.
+  ["We've got your package.", { status: 'in_transit', stage: 'in_transit' }],
   // A forwarder's leg after that hand-over, in its own words: its origin warehouse receives the parcel already on its
   // way, dispatches it, trucks it to the airport and flies it, under Yanwen's LH20 milestone.
   ['Received at Origin Warehouse', { status: 'in_transit', stage: 'in_transit' }],

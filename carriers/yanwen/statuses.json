@@ -2788,6 +2788,15 @@
       "note": "GAASH's arrival at the pickup point in Israel, with the point's name, address and opening hours read as ellipses, a day after it left for the point: ready to collect, as GAASH's map reads its code 15."
     },
     {
+      "wording": "We've got your package.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "PDN Express taking the parcel over in the Netherlands after Yanwen's batch handover, at the second of PDN's own acceptance: a hand-over on the way.",
+      "template": "handed_to_local_carrier"
+    },
+    {
       "wording": "China Post has received the mail",
       "language": "en",
       "stage": "in_transit",

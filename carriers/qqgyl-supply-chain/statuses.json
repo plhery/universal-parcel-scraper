@@ -25,7 +25,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-30",
-      "note": "PDN Express's receipt in the Netherlands, copied by the line: the last mile taking the parcel over."
+      "note": "PDN Express's receipt in the Netherlands, copied by the line: the last mile taking the parcel over.",
+      "template": "handed_to_local_carrier"
     },
     {
       "wording": "Arrived at our facility.",
