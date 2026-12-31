@@ -11,6 +11,7 @@ import { InvalidInputError, NotFoundError } from '../../core/errors/index.js';
 import { normalizeCarrierResult, type CarrierEvent, type CarrierResult } from '../../core/result/index.js';
 import type { PickupHours } from '../../core/result/pickupHours.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
+import { placesForEvents } from '../../places/index.js';
 import type { DpdAppService } from '../dpd-de/service.js';
 import { DpdPlTracker, adapter, type DpdPlFranceLookup, type DpdPlOnwardLookup } from './adapter.js';
 import { normalizeDpdPlNumber, parseDpdPl, validateDpdPlBootstrap } from './parser.js';
@@ -231,6 +232,18 @@ describe('DPD Poland direct tracking', () => {
       ['in_transit', '2026-07-02T21:00:00'], ['in_transit', '2026-07-02T08:00:00'], ['accepted', '2026-07-01T17:00:00'], ['registered', '2026-07-01T09:00:00']]);
     const noticeFirst = parseDpdPl(history(['2026-07-02', '09:00:00', 'Parcel received by DPD depot', 'ZZZ'], ['2026-07-01', '09:00:00', 'SMS notification', 'XX1']), NUMBER);
     expect(noticeFirst.events?.map(event => [event.stage, event.stage_source])).toEqual([['in_transit', 'carrier_map'], ['registered', 'none']]);
+  });
+
+  it("places a depot's scans and its round in its town, when its code is known", () => {
+    const { events } = parseDpdPl(history(['2026-07-04', '12:00:00', 'Parcel delivered', 'WRO'], ['2026-07-04', '07:00:00', 'Parcel dispatched to be delivered', 'WRO'],
+      ['2026-07-03', '10:00:00', 'Parcel collected by pickup point', 'WRO/PL99001'],
+      ['2026-07-03', '08:00:00', 'Parcel received by DPD depot', 'WRO'], ['2026-07-03', '07:00:00', 'Mail notification', 'WA1'],
+      ['2026-07-02', '23:00:00', 'Parcel received by DPD depot', 'NCS'], ['2026-07-02', '21:00:00', 'Parcel received by DPD depot', 'ZZ1'],
+      ['2026-07-02', '20:00:00', 'Parcel received by DPD depot', 'WRS'], ['2026-07-02', '16:00:00', 'Parcel collected by courier', 'WA1'],
+      ['2026-07-02', '09:00:00', 'Registered parcel data, parcel not dispatched yet', '']), NUMBER);
+    // The door and a pickup point can be in another town than the depot, and notices come from the head office.
+    expect(events?.map((event) => event.location)).toEqual([undefined, 'Wrocław, PL', undefined, 'Wrocław, PL', undefined, 'Dobra, PL', undefined, 'Parzniew, PL', undefined, undefined]);
+    expect(placesForEvents((events ?? []).map((event) => event.location), { carriers: ['dpd-pl'] }).flatMap((place) => place?.name ?? [])).toEqual(['Wrocław', 'Wrocław', 'Dobra', 'Parzniew']);
   });
 
   it("reads a pickup point's intake between two depot scans as a passage, not a wait", () => {

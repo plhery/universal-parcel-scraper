@@ -969,6 +969,14 @@ describe('same-instant identity policies', () => {
       }
     }
     expect(policy?.matches?.({ ...english, description: 'Przesyłka doręczona' }, english)).toBe(false);
+    // A row stored before its depot had a town, in either language, but no row of another town and no scan that lost its town.
+    const placed = { ...english, location: 'Warszawa, PL' };
+    for (const stored of [english, { ...english, description: 'Przyjęcie przesyłki w oddziale DPD' }]) {
+      expect(policy?.matches?.(placed, stored)).toBe(true);
+      expect(policy?.matches?.(stored, { ...placed, description: stored.description })).toBe(false);
+    }
+    expect(policy?.matches?.(placed, { ...english, location: 'Wrocław, PL' })).toBe(false);
+    expect(policy?.matches?.(placed, { ...english, description: 'Parcel delivered' })).toBe(false);
     expect(policy?.matches?.(english, english)).toBe(false);
   });
 

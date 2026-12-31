@@ -21,6 +21,10 @@ const PAGES = [
 const ABSENT = [/^There is no trace for this parcel \(([^()]{1,40})\)$/, /^Wprowadzono błędny numer przesyłki \(([^()]{1,40})\)$/];
 // A Polish depot code, alone or with a pickup point, or a pickup point alone.
 const POLISH_DEPOT = /^(?:[A-Z]{2}[A-Z0-9](?:\/PL\d{3,8})?|\/PL\d{3,8})$/;
+// The town of each depot whose code public parcels settle, by the points it serves: Warsaw's first depot, its regional
+// sorting centre in Parzniew, the central one in Dobra by Stryków, and Wrocław's. DPD publishes no list, so any other
+// code gives no place, even one that reads like a city.
+const DEPOT_TOWNS: ReadonlyMap<string, string> = new Map([['NCS', 'Dobra'], ['WA1', 'Warszawa'], ['WRO', 'Wrocław'], ['WRS', 'Parzniew']]);
 // A scan's wording in plain words. A row whose first line reads otherwise,
 // empty or with an email or markup, is left out.
 const WORDING = /^[\p{L}\d][\p{L}\d\s,.;()'’"„”/&+!?%-]{1,149}$/u;
@@ -170,7 +174,7 @@ export function parseDpdPl(html: string, raw: string): CarrierResult {
   const rows = table.find('tbody > tr');
   if (!rows.length) throw new IndeterminateError(PROVIDER, 'DPD Poland returned empty parcel history');
   if (rows.length > 500) throw new SchemaError(PROVIDER, 'DPD Poland returned too many scans');
-  const scans: (Omit<Described, 'line'> & { event: CarrierEvent })[] = [];
+  const scans: (Omit<Described, 'line'> & { event: CarrierEvent; depot: string })[] = [];
   const seen = new Set<string>();
   for (const row of rows.toArray()) {
     const cells = $(row).children('td');
@@ -185,7 +189,8 @@ export function parseDpdPl(html: string, raw: string): CarrierResult {
     // A Polish depot or pickup point keeps Polish time. Rows without one, as
     // the parcel's registration and another country's scans, have no
     // established zone.
-    const polish = POLISH_DEPOT.test(text(cells.eq(3).text(), 40));
+    const depot = text(cells.eq(3).text(), 40);
+    const polish = POLISH_DEPOT.test(depot);
     const clock = zonedTime(`${day} ${time}`, 'yyyy-MM-dd HH:mm:ss', polish ? 'Europe/Warsaw' : 'UTC');
     if (!clock) throw new SchemaError(PROVIDER, 'DPD Poland returned an invalid scan time');
     const event: CarrierEvent = {
@@ -195,7 +200,7 @@ export function parseDpdPl(html: string, raw: string): CarrierResult {
     const identity = JSON.stringify(event);
     if (seen.has(identity)) continue;
     seen.add(identity);
-    scans.push({ ...scan, event });
+    scans.push({ ...scan, event, depot });
   }
   // Oldest first: a collection accepts the parcel unless an earlier scan
   // already moved it, and a notice keeps the stage of the scan before it.
@@ -224,6 +229,10 @@ export function parseDpdPl(html: string, raw: string): CarrierResult {
     returning ||= isDpdPlReturnStart(wording);
     if (!stage) continue;
     Object.assign(event, { stage, stage_source: 'carrier_map' });
+    // A depot's own scans and the start of its round are in its town. The courier's others name the depot they work
+    // from, not the door, and a pickup point can be in another town than its depot.
+    const town = DEPOT_TOWNS.get(scan.depot);
+    if (town && !isDpdPlCollection(wording) && (stage === 'in_transit' || stage === 'out_for_delivery')) event.location = `${town}, PL`;
     previous = stage;
     moved ||= stage !== 'registered';
   }

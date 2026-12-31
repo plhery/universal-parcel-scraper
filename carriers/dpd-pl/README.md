@@ -110,6 +110,13 @@ new number's page can't be read, the history is marked `history_truncated`.
   depot or pickup point is read in Polish time. Registration, collections
   without a depot and other countries' scans keep their local clock, and
   `delivered_at` needs a delivery row in Polish time.
+- A depot's scan and the start of its round are placed in the depot's town, by
+  the code the row shows. DPD publishes no list of these codes, so
+  `DEPOT_TOWNS` holds the ones public parcels settle, and any other gives no
+  place. A courier's collection, attempt or delivery names the depot they work
+  from, which can be far from the door, and a pickup point can be in another
+  town than its depot: those rows get no place. Nor do the notices, which show
+  the head office.
 - Only the page's no-trace answer naming the requested number, in English or
   in Polish, makes a parcel unknown, and for a waybill the guest service's
   not-found as well: its other failures leave the lookup inconclusive. A page
@@ -135,12 +142,11 @@ new number's page can't be read, the history is marked `history_truncated`.
 
 ## Limitations
 
-Reference, dispatch code and order number searches are not supported. Depot
-codes are not places, so events carry no location. The page shows no estimate,
-sender or weight. It shows more of the parcel for the recipient's postcode and
-a CAPTCHA, which are not sent. Apart from Chronopost and DPD France, the
-destination country's own DPD tracker is named only for a parcel given a new
-number there.
+Reference, dispatch code and order number searches are not supported. The page
+shows no estimate, sender or weight. It shows more of the parcel for the
+recipient's postcode and a CAPTCHA, which are not sent. Apart from Chronopost
+and DPD France, the destination country's own DPD tracker is named only for a
+parcel given a new number there.
 
 ## Testing
 
