@@ -191,6 +191,9 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   bound there: its mail centre or a British town of that name, else the United Kingdom for a name with a British region in it
   ("Mid Wales MC"), else no place. On a parcel in Britain or carried by Royal Mail, such a name is not placed in a
   third country either: "Castle Example DO" on a parcel from the United States is not in Castle there.
+  A delivery office is in a town its name holds whole, or opens before a part of the town ("Bradford South DO"),
+  not in one word of a longer name ("Wear Valley DO" is not in Valley) nor in a country it opens with ("Ireland
+  Wood DO"). `hubs.json` holds the offices the gazetteer misses or misplaces, by their whole names.
 - A field with only facility words and a country's name ("DPD GERMANY DE"), or its "-ian"
   word ("Latvian sorting center"), places that country, when the text's code or the parcel
   puts the parcel there. A country's name with a depot's number in brackets, as BRT names a

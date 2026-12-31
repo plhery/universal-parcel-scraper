@@ -1200,7 +1200,9 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
     const town = locate(`${townAfter}, ${stateFirst}`, hints);
     if (town?.place.country === 'US' && (town.place.precision === 'city' || town.place.region === stateFirst)) return town;
   }
-  const explicit = split ? trackingPlace(text) : { country: null, place: text };
+  const read = split ? trackingPlace(text) : { country: null, place: text };
+  // A country's name that opens a Royal Mail office's names no country: "Ireland Wood DO" is in Leeds.
+  const explicit = read.country && read.country !== 'GB' && ROYAL_MAIL_OFFICE.test(read.place) ? { country: null, place: text } : read;
   // A state's official name no country is read from ("Paris, French Republic") names a state, not the
   // town that shares one of its words ("Republic", Missouri): the place is what comes before it.
   const last = split && !explicit.country ? [...text.matchAll(/[^,;|()]+/g)].filter((match) => match[0].trim()).at(-1) : undefined;
@@ -1250,8 +1252,10 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   }
   // A carrier's own site by its whole name, whatever its words name elsewhere: Mondial Relay's "Palau - solità i
   // Plegamans" is not in Palau.
+  // Royal Mail's delivery offices are its own on any carrier's parcel, as its mail centres are: "Stoke Newington DO".
+  const siteCarriers = ROYAL_MAIL_OFFICE.test(text) ? [...carriers, 'royal-mail'] : carriers;
   const ownSite = HUBS.get(nameKey(text))?.find((hub) => hub.town && hub.latitude !== undefined && hub.longitude !== undefined
-    && hub.carriers?.some((carrier) => carriers.includes(carrier)));
+    && hub.carriers?.some((carrier) => siteCarriers.includes(carrier)));
   if (ownSite) {
     return { text: true, place: { latitude: round(ownSite.latitude!), longitude: round(ownSite.longitude!), precision: 'city',
       country: ownSite.country, name: ownSite.town!, ...(ownSite.site ? { site: ownSite.site } : {}) } };
@@ -1735,7 +1739,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   const ownTown = royalMail && context.includes(country!) ? locate(rest, { countries: [country!], carriers }) : null;
   const british = royalMail && !(ownTown?.place.precision === 'city' && ownTown.place.country === country)
     ? locate(rest, { countries: ['GB', ...context], carriers: [...carriers, 'royal-mail'] }) : null;
-  if (british?.place.precision === 'city' && british.place.country === 'GB') return british;
+  if (british?.place.precision === 'city' && british.place.country === 'GB' && (country === 'MC' || namesOffice(rest, british))) return british;
   if (rest && (looseCountry || coded) && !context.includes(country!) && !worded) {
     // Past a comma or a bracket, only a town known on its own: no hamlet where the parcel is.
     const town = locate(rest, looseCountry ? hints : { carriers });
@@ -1744,7 +1748,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
     const abroad = royalMail && (context.includes('GB') || carriers.includes('royal-mail'))
       && town !== null && town.place.country !== country && town.place.country !== 'GB';
     // Nor one abroad that only another of its names finds, among other words: FedEx's "SANBU-GUN SHIBAYAMA-MACHI JP" is in Japan, not in China.
-    if (town?.place.precision === 'city' && !abroad && !town.renamed && (looseCountry || context.includes(town.place.country))) return town;
+    if (town?.place.precision === 'city' && !abroad && !town.renamed && (looseCountry || context.includes(town.place.country))
+      && !(royalMail && country === 'DO' && town.place.country === 'GB' && !namesOffice(rest, town))) return town;
     if (royalMail) return regions.some((region) => region.country === 'GB') ? countryPlace(data, 'GB', true) : null;
     if ((looseCountry || bracketed) && context.length) return null;
   }
@@ -1791,6 +1796,24 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   const inState = region && countryPlace(data, region.country, true);
   if (inState) return { ...inState, place: { ...inState.place, region: region.code } };
   return country ? countryPlace(data, country, !guessed) : null;
+}
+
+// A Royal Mail delivery office: "Stoke Newington DO".
+const ROYAL_MAIL_OFFICE = /^\S.*\sDO$/;
+// What a Royal Mail office's name adds after its town's: "Bradford South DO", "Exeter Rurals DO", "Hockley B DO", "Bedford MK40 DO".
+const OFFICE_PART = /^(?:(?:north|south|east|west|central|city|rurals|vale|[a-z]|\S*\d\S*)(?: |$))+$/;
+
+/**
+ * Whether a town found in a Royal Mail office's name is the office's town: the name whole, or its start before a part of
+ * the town, or before any words after a city's name ("Milton Keynes Kiln Farm DO"). One word of a longer name is not:
+ * "Wear Valley DO" is not in Valley, nor "The Hyde DO" in Hyde.
+ */
+function namesOffice(office: string, found: Located): boolean {
+  if (found.place.site) return true;
+  const town = nameKey(found.place.name);
+  const words = nameKey(office).replace(/^gb /, '');
+  if (words === town) return true;
+  return words.startsWith(`${town} `) && (OFFICE_PART.test(words.slice(town.length + 1)) || (found.thousands ?? 0) >= NAMESAKE_THOUSANDS);
 }
 
 /**

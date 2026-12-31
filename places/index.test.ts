@@ -292,6 +292,20 @@ describe('locatePlace', () => {
     expect(locatePlace('Coventry South DO', { countries: ['DO'] })).toMatchObject({ country: 'GB', name: 'Coventry' });
     expect(locatePlace('MONTE CARLO MC', { countries: ['MC'] })).toMatchObject({ country: 'MC', name: 'Monte-Carlo' });
     expect(locatePlace('SANTO DOMINGO DO', { countries: ['DO'] })).toMatchObject({ country: 'DO', name: 'Santo Domingo' });
+    // Its delivery offices by their whole names, on any carrier's parcel: not Stoke, Valley on Anglesey, nor Ireland.
+    for (const [office, carrier, name, latitude] of [['Stoke Newington DO', 'royal-mail', 'London', 51.57], ['Wear Valley DO', 'royal-mail', 'Bishop Auckland', 54.657],
+      ['Ireland Wood DO', 'royal-mail', 'Leeds', 53.846], ['The Hyde DO', 'yunexpress', 'London', 51.583], ['Brinklow DO', 'royal-mail', 'Milton Keynes', 52.031]] as const) {
+      expect(locatePlace(office, { carriers: [carrier] }), office).toMatchObject({ precision: 'city', country: 'GB', name, latitude });
+    }
+    // An office it does not know is in no town that is one word of its name, nor in a country that opens it.
+    for (const office of ['Example Valley DO', 'The Example DO', 'Tong Lane DO', 'Ireland Example DO']) {
+      expect(locatePlace(office, { countries: ['GB'], carriers: ['royal-mail'] }), office).toBeNull();
+    }
+    // A town's name before a part of the town, a postcode district, a letter, or before anything after a city's name, is the town.
+    for (const [office, name] of [['Aylesbury Vale DO', 'Aylesbury'], ['Bedford MK40 DO', 'Bedford'], ['Exeter Rurals DO', 'Exeter'],
+      ['Milton Keynes Example Farm DO', 'Milton Keynes'], ['GB ROCHDALE DO', 'Rochdale']] as const) {
+      expect(locatePlace(office, { countries: ['GB'], carriers: ['royal-mail'] }), office).toMatchObject({ country: 'GB', name });
+    }
     // Turin's province in brackets, not Tonga; the state of Bahia, not the Bahamas.
     expectPlace('PINEROLO (TO)', { country: 'IT', name: 'Pinerolo', latitude: 44.89, longitude: 7.33 });
     expectPlace('SALVADOR, BA', { country: 'BR', name: 'Salvador', latitude: -12.98, longitude: -38.49 });
