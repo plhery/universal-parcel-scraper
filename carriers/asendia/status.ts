@@ -123,8 +123,9 @@ export function classifyAsendiaStatus(description: string): ClassifiedAsendiaSta
     'customs',
   ])) return {
     status: 'in_transit',
-    // A customs line the shared rules read as cleared ("Cleared customs") is a step in transit.
-    stage: value.includes('customs') && trackingLanguageStage(description) !== 'in_transit' ? 'customs' : 'in_transit',
+    // A customs line the shared rules read as cleared ("Cleared customs") is a step in transit, and so is the portal's
+    // "Out customs authorities", the harmonized codes EXPCUSTOUT and IMPCUSTOUT.
+    stage: value.includes('customs') && value !== 'out customs authorities' && trackingLanguageStage(description) !== 'in_transit' ? 'customs' : 'in_transit',
   };
   return { status: 'unknown', stage: 'in_transit' };
 }
