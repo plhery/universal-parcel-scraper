@@ -625,6 +625,8 @@ describe('locatePlace', () => {
     // On a line's parcel that iMile delivers too, and on no other carrier's.
     expect(mexico(['VER-Bruno Pagliai.HUB'], 'MX', 'yunexpress')).toEqual([['Veracruz', 'city']]);
     expect(mexico(['VER-Bruno Pagliai.HUB'], 'MX', 'estafeta')).not.toEqual([['Veracruz', 'city']]);
+    // Its "CJS Zaragoza Station" is in Ciudad Juárez, whose airport is CJS, not in the Zaragoza of Tijuana.
+    expect(mexico(['CJS Zaragoza Station'])).toEqual([['Ciudad Juárez', 'city']]);
   });
 
   it("puts iMile Australia's partner depots in the town of the airport their code names", () => {
