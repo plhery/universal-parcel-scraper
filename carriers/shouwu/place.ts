@@ -134,9 +134,16 @@ export const zipCodeApart = (location: string): string => location.replace(POST_
 // "null" where it has none: "FR, Votre envoi a été distribué.,签收成功". The code is the scan's place.
 const RELAYED_LABEL = /^[A-Z]{2}, (.+?\S),(?:null|[^,]*\p{Script=Han}[^,]*)$/u;
 
+// The label after a sentence that no code opens: "In transit, it's progressing through post network ,运输途中". Only
+// the labels seen there, as other Chinese after a comma can name a place.
+const LABEL_AFTER = /^([^\p{Script=Han}]*[^\p{Script=Han}\s,]) ?,(?:运输途中|签收成功)$/u;
+
+/** A relayed last mile's sentence without Shouwu's label after it, where no country's code opens it. */
+export const withoutLabelAfter = (description: string): string => LABEL_AFTER.exec(description.trim())?.[1] ?? description;
+
 /** A relayed last mile's sentence without the country's code before it and Shouwu's label after it. */
 export function withoutRelayedLabel(description: string): string {
-  return RELAYED_LABEL.exec(description.trim())?.[1] ?? description;
+  return RELAYED_LABEL.exec(description.trim())?.[1] ?? withoutLabelAfter(description);
 }
 
 // The last mile's note after a scan, which can repeat it: "Delivery failed, Carrier note: Delivery failed".

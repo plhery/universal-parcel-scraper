@@ -238,6 +238,32 @@ it('shows a relayed sentence without the country before it and Shouwu’s label 
   }
 });
 
+it('shows a sentence without the label after it where no country opens it, and keeps other Chinese after a comma', () => {
+  for (const [relayed, sentence, stage, template] of [
+    ["In transit, it's progressing through post network ,运输途中", "In transit, it's progressing through post network", 'in_transit', 'on_the_way'],
+    ['PACKAGE RECEIVED AT DHL ECOMMERCE DISTRIBUTION CENTER,运输途中', 'PACKAGE RECEIVED AT DHL ECOMMERCE DISTRIBUTION CENTER', 'in_transit', 'arrived_facility'],
+    ['The shipment has been successfully delivered,签收成功', 'The shipment has been successfully delivered', 'delivered', 'delivered'],
+  ] as const) {
+    const payload = changed((rows) => rows.splice(0, rows.length, trace(1775990469, relayed, 'Sample Town')));
+    expect(parseShouwu(payload, DELIVERED).events?.[0], relayed).toMatchObject({ description: sentence, stage, stage_source: 'carrier_map' });
+    expect(scanTemplate('shouwu', { providerCode: null, description: sentence, stage })?.id).toBe(template);
+    // The row stored with the label has the stage of its sentence, and the scan takes it over.
+    expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description: relayed })).toEqual({ kind: 'mapped', stage });
+    const scan = { stage, description: sentence, location: 'Sample Town', providerCode: '' };
+    expect(sameInstantIdentityPolicy('shouwu', { supportsScanMatching: true })?.matches?.(scan, { ...scan, description: relayed })).toBe(true);
+  }
+  for (const wording of ['Arrived at facility,示例中心', 'Example note, 运输途中的包裹']) {
+    const payload = changed((rows) => rows.splice(0, rows.length, trace(1775990469, wording)));
+    expect(parseShouwu(payload, DELIVERED).events?.[0]?.description).toBe(wording);
+  }
+});
+
+it("reads CTT Express's row in Spain without the comma after its title too", () => {
+  const description = 'Enviado Te entregaremos tu envío lo antes posible.';
+  expect(statusMapAnswer({ carrier: 'shouwu', providerCode: null, description })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+  expect(scanTemplate('shouwu', { providerCode: null, description, stage: 'in_transit' })?.id).toBe('on_the_way');
+});
+
 it('leaves a relayed sentence the map has not seen to the shared wording rules', () => {
   const wording = 'FR, Votre envoi est en attente de dédouanement.,运输中';
   const payload = changed((rows) => rows.splice(0, rows.length, trace(1775990469, wording)));

@@ -308,6 +308,8 @@ describe('Equick status vocabulary', () => {
   it('reads a site by any code and leaves an unknown scan to the shared rules', () => {
     expect(equickStage('Departed from CAN hub')).toBe('in_transit');
     expect(equickStage('ARRIVED AT LHR AIRPORT')).toBe('in_transit');
+    expect(equickStage('Arrived at Shenzhen depot')).toBe('in_transit');
+    expect(equickStage('Arrived at Guangzhou depot')).toBe('in_transit');
     expect(equickStage('Arrived at depot')).toBeUndefined();
     expect(equickScanStage('Synthetic scan')).toBeNull();
     expect(statusMap.stage(null, 'synthetic scan')).toBeUndefined();

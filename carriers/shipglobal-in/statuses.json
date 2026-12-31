@@ -97,7 +97,8 @@
       "wording": "PACKAGE RECEIVED AT DHL ECOMMERCE DISTRIBUTION CENTER",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "wording": "PROCESSED",

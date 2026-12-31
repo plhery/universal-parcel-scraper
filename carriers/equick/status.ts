@@ -8,8 +8,8 @@ const ENTRIES = statuses.entries as readonly Entry[];
 /** The scan wordings seen on Equick's trackers, in `normalizeStatusWording` form. */
 const WORDINGS = new Map<string, Stage>(ENTRIES.filter((entry) => !entry.code && entry.stage)
   .map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
-// A depot, hub, operation centre or airport named by its three-letter code, which changes with the route.
-const SITE_SCAN = /^(?:arrived at|departed from) [a-z]{3} (?:depot|hub|operation center|airport)$/;
+// A depot, hub, operation centre or airport named by its three-letter code, or a depot by its town, which changes with the route.
+const SITE_SCAN = /^(?:arrived at|departed from) (?:[a-z]{3} (?:depot|hub|operation center|airport)|[a-z]{4,20} depot)$/;
 
 /** The rows recorded without a stage: notices, each with the note that says why. */
 const GAPS: readonly IntentionalStatusGap[] = ENTRIES.filter((entry) => !entry.code && !entry.stage)

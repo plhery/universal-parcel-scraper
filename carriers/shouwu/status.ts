@@ -4,6 +4,7 @@ import { SUB_STAGES } from '../../providers/seventeentrack/status.js';
 import { withoutPartnerLink } from '../dhl/identity.js';
 import { imileLabelledStage, imileRelayedReturn, imileRelayedStage } from '../imile/status.js';
 import { yweRelayedStage } from '../ywe/status.js';
+import { withoutLabelAfter } from './place.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 interface Entry { readonly code?: string; readonly wording?: string; readonly stage?: string | null }
@@ -192,7 +193,13 @@ function mappedStage(wording: string): Stage | undefined {
   return WORDINGS.get(unstopped(FEDEX_PLACE.exec(wording)?.[1] ?? withoutPartnerLink(wording))) ?? pipedDetail(wording) ?? PATTERNS.find(([pattern]) => pattern.test(wording))?.[1] ?? SUB_STATUS_NAMES.get(wording)
     ?? imileRelayedStage(wording) ?? relayedSentence(wording) ?? withoutCarrierNote(wording) ?? imileLabelledStage(wording)
     ?? WORDINGS.get(unstopped(USPS_PLACE.exec(wording)?.[1] ?? '')) ?? (USPS_ON_THE_WAY.test(wording) ? 'in_transit' : undefined)
-    ?? yweRelayedStage(wording);
+    ?? yweRelayedStage(wording) ?? labelledStage(wording);
+}
+
+// A row stored with Shouwu's label after its sentence: the sentence decides.
+function labelledStage(wording: string): Stage | undefined {
+  const sentence = withoutLabelAfter(wording);
+  return sentence === wording ? undefined : mappedStage(sentence);
 }
 
 // The line's milestone, a pipe, then the scan it stands for in the delivering carrier's words: "Shipment is out for

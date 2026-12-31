@@ -45,8 +45,8 @@ numbers `shouwu-1` offers.
   the warehouse's intake and processing as accepted, and the shared rules stage the rest.
   A last mile's sentence that Shouwu relays between the country's code and its own Chinese label,
   or "null", as "FR, Votre envoi a été distribué.,签收成功", is shown and staged as the sentence
-  alone; the code is the scan's place. So is one with either, or with Shouwu's delivery label 签收
-  before it. A sentence one line cuts at its start, "ms and is en route to the airport", is shown
+  alone; the code is the scan's place. So is one with only that label after it, 运输途中 or 签收成功,
+  or with Shouwu's delivery label 签收 before it. A sentence one line cuts at its start, "ms and is en route to the airport", is shown
   whole, as other lines give it, and a depot whose name is the template's own placeholder,
   "到达【地区 城市】", is left out.
   Colis Privé's relayed notices that its partner has the parcel, or carries it there, come beside
