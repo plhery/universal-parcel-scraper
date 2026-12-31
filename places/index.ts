@@ -9,6 +9,7 @@ import { ambiguousAddressCodes, militaryPostOffice, stateFormName, trackingPlace
 import facilityList from './facilities.json' with { type: 'json' };
 import hubList from './hubs.json' with { type: 'json' };
 import imileBrazil from './imile-brazil.json' with { type: 'json' };
+import subdivisionData from './subdivisions.json' with { type: 'json' };
 import { CHINESE_CITY_CODES } from './chineseCityCodes.js';
 import { nameKey, nameKeys } from './names.mjs';
 import { COUNTRY_CODES } from './alpha3.js';
@@ -1305,9 +1306,9 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   if (station) return station;
   // iMile's other Italian stations, whose letters fit several towns ("MON 02"), are in Italy.
   if (carriers.includes('imile') && context.includes('IT') && IMILE_ITALY_STATION.test(text)) return countryPlace(data, 'IT', true);
-  // A station code no airport places names no town either: iMile's Italian "CAN 01" is not Çan, in Turkey.
-  const depot = germanDepotPlace(data, text, context);
+  const depot = germanDepotPlace(data, text, context) ?? gofoDepotPlace(data, text, context);
   if (depot) return depot;
+  // A station code no airport places names no town either: iMile's Italian "CAN 01" is not Çan, in Turkey.
   if (STATION.test(text) || GERMAN_DEPOT.test(text)) return null;
   // "CAN" on a parcel to Canada: a country's three-letter code, where the parcel is, is that country.
   const countryCode = split ? countryCodePlace(data, text, context) : null;
@@ -2251,6 +2252,20 @@ function airportOwnWords(airport: Airport, townWords: ReadonlySet<string>): stri
   const words = nameKey(airport.name).split(' ').filter((word) => word && !AIRPORT_NAME_WORDS.has(word));
   while (words.length > 1 && served.has(words[0]!)) words.shift();
   return words.every((word) => served.has(word)) ? [] : words.filter((word) => !townWords.has(word));
+}
+
+// GOFO's Italian depots by their province, "GOFO-MI", and its French partners' by department and letters, "75-ABC".
+const GOFO_ITALY_DEPOT = /^GOFO-([A-Z]{2})$/;
+const GOFO_FRANCE_DEPOT = /^(0[1-9]|1\d|2[1-9AB]|[3-8]\d|9[0-5])-[A-Z]{3}$/;
+const ITALIAN_PROVINCES: ReadonlySet<string> = new Set(subdivisionData.regions.IT.split(' '));
+
+/** A GOFO depot on a parcel in its country: Italy or France, with the province or department in `region`. */
+function gofoDepotPlace(data: Gazetteer, text: string, countries: readonly string[]): Located | null {
+  const province = countries.includes('IT') ? GOFO_ITALY_DEPOT.exec(text)?.[1] : undefined;
+  const department = !province && countries.includes('FR') ? GOFO_FRANCE_DEPOT.exec(text)?.[1] : undefined;
+  const region = province && ITALIAN_PROVINCES.has(province) ? province : department;
+  const country = region ? countryPlace(data, province ? 'IT' : 'FR', true) : null;
+  return country && { ...country, place: { ...country.place, region } };
 }
 
 const round = (value: number) => Math.round(value * 1000) / 1000;

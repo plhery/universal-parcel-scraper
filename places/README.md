@@ -503,7 +503,9 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   town, also on the lines whose parcels it delivers there, and its others are Italy on its parcels in Italy. A depot
   code of J&T Express Germany's, a state's usual letters and a number with or without "C." ("C.BAY018", "BAY018",
   Bavaria's), is Germany, with the state in `region`, on a parcel in Germany, and nothing elsewhere. Its hubs whose
-  town its job posts give are rows of `hubs.json` ("Dusseldorf HUB" is in Langenfeld).
+  town its job posts give are rows of `hubs.json` ("Dusseldorf HUB" is in Langenfeld). GOFO's depots by their Italian
+  province ("GOFO-MI") and its French partners' by department and letters ("75-ABC") are Italy or France with that code in
+  `region`, on any carrier's parcel there.
 - A parcel's scans give a town one name, since a map would draw it twice under two. Of the spellings of a name within 50 km
   ("Bogota" and "Bogotá") and of the names of one point ("Warszawa" and "Warsaw"), it is the gazetteer's own, then the one with
   its accents and capitals, then the one more scans have.

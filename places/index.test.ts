@@ -575,6 +575,13 @@ describe('locatePlace', () => {
     expect(place('C.NRW004', ['DE'])).toMatchObject({ country: 'DE', region: 'NW' });
     expect(place('C.BAY018', ['FR'])).toBeNull();
     expect(place('C.XYZ001', ['DE'])).toBeNull();
+    // GOFO's depot by its Italian province, and its French partners' by department, are that country with it in `region`.
+    expect(place('GOFO-MI', ['IT'])).toMatchObject({ country: 'IT', precision: 'country', region: 'MI' });
+    expect(place('75-ABC', ['FR'])).toMatchObject({ country: 'FR', precision: 'country', region: '75' });
+    expect(place('2A-ABC', ['FR'])).toMatchObject({ country: 'FR', region: '2A' });
+    for (const [code, countries] of [['GOFO-XX', ['IT']], ['GOFO-MI', ['FR']], ['75-ABC', ['IT']], ['96-ABC', ['FR']], ['75-AB', ['FR']]] as const) {
+      expect(place(code, [...countries]), code).toBeNull();
+    }
     expect(placesForEvents(['Milan center', 'Milan center', 'BLQ 01', 'BLQ 01'], { destinationCountry: 'IT', carriers: ['imile'] })
       .map((found) => found?.name)).toEqual(['Milan', 'Milan', 'Bologna', 'Bologna']);
   });
