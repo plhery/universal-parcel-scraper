@@ -36,6 +36,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Sendung aus Postempfangsbox entnommen', 'delivered'],
   ['Sendung zugestellt', 'delivered'],
   ['Sendung an Empfänger übergeben', 'delivered'],
+  // Left at the place the recipient allowed.
+  ['Sendung laut Abstellgenehmigung zugestellt', 'delivered'],
   ['Sendung an Angestellten/Kollegen des Empfängers übergeben', 'delivered'],
   ['Sendung im Rückversand', 'exception'],
   ['Rücksendung - Sendung beschädigt', 'exception'],

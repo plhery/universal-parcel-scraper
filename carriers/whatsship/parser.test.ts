@@ -509,7 +509,9 @@ describe('WhatsShip public order-reference parser', () => {
       ['accepted', 'Item has been collected'], ['customs', 'Inbound to customs temporary warehouse', 'The cargo is being counted in the customs warehouse.'],
       ['in_transit', 'Item inbound in sorting center.', 'Arrive at international airport to abroad', 'Connecting flights flight takeoff',
         'NOA-Notification of arrival from GHA', 'Released From Import Customs', 'Prepared for last mile handover', 'Delivery to local courier',
-        'Arrived at sorting center', 'Arrived at the sorting center', 'Departed from the sorting center', 'Arrived in your region', 'Preparing for delivery'],
+        'Arrived at sorting center', 'Arrived at the sorting center', 'Departed from the sorting center', 'Arrived in your region', 'Preparing for delivery',
+        // SwiftX's scans in the United States, then iMile's in Italy.
+        'Arrived at Origin Hub', 'Departed Destination Hub', 'Arrived At Warehouse', 'Received.', 'Arrived.'],
       ['out_for_delivery', 'Out for delivery with the courier']] as const) {
       for (const description of wordings) {
         expect(statusMapAnswer({ carrier: 'whatsship', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });

@@ -39,6 +39,7 @@ const STATUSES: Record<string, ClassifiedStatus> = {
   'delivered': { status: 'delivered', stage: 'delivered' },
   // The delivering post's return, announced: a round or a delivery can still follow.
   'return to sender': { status: 'exception', stage: 'exception' },
+  'return to sender due to error': { status: 'exception', stage: 'exception' },
   // Only seen in the Current Status field, for that return.
   'return in transit': { status: 'exception', stage: 'exception' },
   'returned to sender': { status: 'exception', stage: 'returned' },

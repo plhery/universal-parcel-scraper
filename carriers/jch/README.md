@@ -1,7 +1,7 @@
 # JCH
 
 Tracks shipments of JCH (浙江金岂供应链管理有限公司, Zhejiang JCH Supply Chain Management), a
-Zhejiang forwarder whose site is jch-exp.com, on its lines to the United States and Canada.
+Zhejiang forwarder whose site is jch-exp.com, on its lines to the United States, Canada and France.
 
 ## How it works
 

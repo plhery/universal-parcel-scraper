@@ -75,6 +75,13 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['destination country customs clearance completed', 'in_transit'],
   ['arrived at gofo regional hub', 'in_transit'],
   ['loaded on vehicle', 'in_transit'],
+  // SwiftX's there: the hub that takes the parcel over, the one that sends it on, and the warehouse the round leaves from.
+  ['arrived at origin hub', 'in_transit'],
+  ['departed destination hub', 'in_transit'],
+  ['arrived at warehouse', 'in_transit'],
+  // iMile's receipt at its first centre in the destination country and its arrival scan there, copied without the centre's name.
+  ['received.', 'in_transit'],
+  ['arrived.', 'in_transit'],
   // Another line's rows, in the words JCH's tracker gives the same steps: the order, the collection, the sorting centre in
   // China, the way to the airport, the export release, a flight with a landing on the way, the cargo handler's notice, the
   // customs warehouse with the import clearance, and the hand-over to come.

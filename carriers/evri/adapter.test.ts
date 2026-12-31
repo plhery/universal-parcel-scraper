@@ -118,6 +118,7 @@ describe('Evri International parser', () => {
     ['Ready for collection', 'in_transit', 'ready_for_pickup'],
     ['Returned to sender', 'exception', 'returned'],
     ['Return to sender', 'exception', 'exception'],
+    ['Return to sender due to error', 'exception', 'exception'],
     ['Carrier label error', 'exception', 'exception'],
     ['Delivery Attempted', 'exception', 'failed_attempt'],
     ['Delivery awaiting collection', 'in_transit', 'ready_for_pickup'],
