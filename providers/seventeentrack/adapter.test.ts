@@ -2403,13 +2403,13 @@ describe('17TRACK result parsing', () => {
       row('2026-11-01', '10:00:00', '中国邮政已收取邮件'),
     ])).toEqual([
       ['Out for delivery', '2026-11-12T09:06:00.000Z'],
-      ['境外投递点留存', '2026-11-12T08:14:00.000Z'],
+      ['Held at the delivery office abroad', '2026-11-12T08:14:00.000Z'],
       ['Presented to import customs abroad', '2026-11-07T14:04:00.000Z'],
       ['China Post has received the mail', '2026-11-01T02:00:00.000Z'],
     ]);
     // Before any destination scan, it is no copy of the destination post's.
     expect(read([row('2026-11-12', '09:14:00', '境外投递点留存'), row('2026-11-01', '10:00:00', '中国邮政已收取邮件')])?.[0])
-      .toEqual(['境外投递点留存', '2026-11-12T01:14:00.000Z']);
+      .toEqual(['Held at the delivery office abroad', '2026-11-12T01:14:00.000Z']);
   });
 
   it("stages China Post's final and import customs labels that 17TRACK files under generic transit, on its leg and on XC's", () => {

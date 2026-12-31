@@ -418,7 +418,9 @@ describe('China Post adapter', () => {
     expect(chinaPostEnglish('根据欧盟海关的要求，您的邮件正在预报关（2023年10月2日起，所有入境欧盟的航空物品类邮件需进行预报关）')).toBe("Being declared in advance to the EU's customs");
     expect(chinaPostEnglish('您的邮件已通过欧盟海关的审核，发往下环节处理')).toBe("Passed the EU customs' review, sent on");
     expect(chinaPostEnglish('到达境外经转局')).toBe('Arrived at a transit office abroad');
-    for (const wording of ['到达境外经转局', '离开境外经转局']) expect(chinaPostRelayedStage(wording), wording).toBe('in_transit');
+    // The destination post's delivery office, as Track123 and 17TRACK relay it without China Post's code.
+    expect(chinaPostEnglish('境外投递点留存')).toBe('Held at the delivery office abroad');
+    for (const wording of ['到达境外经转局', '离开境外经转局', '境外投递点留存']) expect(chinaPostRelayedStage(wording), wording).toBe('in_transit');
   });
 
   it('shows the hand-over to the carrier and the ports in English, all in transit', () => {

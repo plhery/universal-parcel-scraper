@@ -57,6 +57,8 @@ const CODES: Readonly<Record<string, ClassifiedStatus>> = {
   // Arrived at and left a transit office abroad (到达境外经转局, 离开境外经转局).
   '488': IN_TRANSIT,
   '489': IN_TRANSIT,
+  // Held at the delivery office abroad (境外投递点留存), under the state label 运送中: a round can follow.
+  '490': IN_TRANSIT,
   // Arrived at a pickup point abroad (到达境外自提点): the destination post's own ready-for-pickup scan.
   '491': { status: 'in_transit', stage: 'ready_for_pickup' },
   // Domestic flight legs: departed (已起飞) and landed (已落地).
@@ -251,6 +253,7 @@ const LABELS: ReadonlyArray<readonly [label: string, english: string]> = [
   ['境外进口海关批准，需支付税款和/或关税', 'Approved by import customs abroad, taxes or duties to pay'],
   ['需支付税款和/或关税', 'Taxes or duties to pay'],
   ['境外进口互换局留存', 'Held at the import office of exchange abroad'],
+  ['境外投递点留存', 'Held at the delivery office abroad'],
   ['寄达地海关允许进口', 'Import allowed by destination customs'],
   // The declaration the EU's customs ask for before the item reaches it, and their approval.
   ['根据欧盟海关的要求，您的邮件正在预报关', "Being declared in advance to the EU's customs"],
@@ -377,7 +380,7 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^航空公司(?:接收|启运)$/u, 'in_transit'],
   // Track123 can give the landing twice, the second time with where it landed: "飞机进港，飞机进港（到达中转地）".
   [/^飞机进港(?:，飞机进港[（(][^()（）]{1,20}[)）])?$/u, 'in_transit'],
-  [/^(?:到达(?:寄达地|境外经转局)|离开境外经转局)$/u, 'in_transit'],
+  [/^(?:到达(?:寄达地|境外经转局)|离开境外经转局|境外投递点留存)$/u, 'in_transit'],
   // A transfer on the way, which China Post's own English gives as In transit: on the trunk route, at a transit
   // station, within the country, or at the destination with where ("目的地转运【…】", as Track123 relays it), or with
   // the destination courier's own scan, its centre in 【】 within ("目的地转运【Received， 【… center】Your order has been
@@ -538,6 +541,7 @@ const DESTINATION_STAGES: ReadonlyMap<string, Stage> = new Map([
   ['离开…处理中心', 'in_transit'],
   ['到达境外经转局', 'in_transit'],
   ['到达境外自提点', 'ready_for_pickup'],
+  ['境外投递点留存', 'in_transit'],
   ['已到达…投递局', 'in_transit'],
   ['…安排投递', 'out_for_delivery'],
   ['…已妥投', 'delivered'],

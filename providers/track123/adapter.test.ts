@@ -246,6 +246,9 @@ describe('Track123 public courier history', () => {
       { time: '2026-01-08T07:47:00.000Z', local_time: '2026-01-08T08:47:00', time_zone: 'Europe/Paris', time_zone_basis: 'neighbour' },
       { time: '2026-01-05T06:16:00.000Z', local_time: '2026-01-05T14:16:00' },
     ]);
+    // The hold at the delivery office names no place: that post's step on the way, on its clock.
+    expect(parseTrack123Response(china(['2026-01-10 08:12:00', '2026-01-10 00:12:00', '境外投递点留存'], departed), NUMBER, 'china-post').events?.[0]).toMatchObject({
+      time: '2026-01-10T07:12:00.000Z', description: 'Held at the delivery office abroad', stage: 'in_transit', time_zone: 'Europe/Paris' });
     // With no country named, the destination post's scan keeps its wall clock; China Post's own keeps the label.
     const [unplaced, origin] = parseTrack123Response(china(arrived, exported), NUMBER, 'china-post').events!;
     expect(unplaced).toMatchObject({ local_time: '2026-01-08T08:47:00' }); expect(unplaced).not.toHaveProperty('time');

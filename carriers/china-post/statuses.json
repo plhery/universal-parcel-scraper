@@ -148,6 +148,17 @@
       "note": "Scan code (operationCode). 离开境外经转局 (left a foreign transit office)."
     },
     {
+      "code": "490",
+      "wording": "境外投递点留存",
+      "english": "Held at the delivery office abroad",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "Scan code (operationCode), on the destination post's clock, under the state label 运送中: that post's delivery office has the item, and a round can follow.",
+      "template": "held_at_depot"
+    },
+    {
       "code": "491",
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
