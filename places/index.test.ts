@@ -1869,6 +1869,17 @@ describe('placesForEvents', () => {
     expect(scans([['Los Angeles, CA', 'in_transit', '2026-01-05T08:00:00Z'], ['Los Angeles, CA', 'in_transit', '2026-01-05T08:30:00Z'],
       ['Shenzhen, China', 'accepted', '2026-01-05T09:00:00Z'], ['Los Angeles, CA', 'in_transit', '2026-01-08T09:00:00Z']], 'US'))
       .toEqual([null, null, 'Shenzhen, CN', 'Los Angeles, US']);
+    // The delivery is assigned to the depot in Montreal before the parcel is sorted in Toronto and sent there.
+    const assigned = (sorted: string, last = 'Montreal', stage = 'in_transit') => scans([['Toronto', 'in_transit', '2026-01-05T21:00:00Z'],
+      ['Montreal', stage, '2026-01-06T01:00:00Z'], ['Toronto', 'in_transit', sorted], [last, 'in_transit', '2026-01-08T03:00:00Z']], 'CA').map((found) => found?.split(',')[0]);
+    expect(assigned('2026-01-06T03:00:00Z')).toEqual(['Toronto', undefined, 'Toronto', 'Montreal']);
+    // With the time for a lorry to go there and back, or no later scan there, it can have been sent astray.
+    expect(assigned('2026-01-06T22:00:00Z')).toEqual(['Toronto', 'Montreal', 'Toronto', 'Montreal']);
+    expect(assigned('2026-01-06T03:00:00Z', 'Ottawa')).toEqual(['Toronto', 'Montreal', 'Toronto', 'Ottawa']);
+    // Nor what a courier does there, nor scans that only have their day.
+    expect(assigned('2026-01-06T03:00:00Z', 'Montreal', 'ready_for_pickup')).toEqual(['Toronto', 'Montreal', 'Toronto', 'Montreal']);
+    expect(scans([['Toronto', 'in_transit', '2026-01-06T00:00:00Z'], ['Montreal', 'in_transit', '2026-01-06T00:00:00Z'], ['Toronto', 'in_transit', '2026-01-06T00:00:00Z'],
+      ['Montreal', 'in_transit', '2026-01-08T00:00:00Z']], 'CA')).toEqual(['Toronto, CA', 'Montreal, CA', 'Toronto, CA', 'Montreal, CA']);
     // A scan on the way stays: its clock is wrong, not its place. So does the last one.
     expect(scans([['Shenzhen, China', 'accepted', '2026-01-05T09:00:00Z'], ['Leipzig, Germany', 'in_transit', '2026-01-05T10:00:00Z'],
       ['Paris, France', 'in_transit', '2026-01-07T10:00:00Z']], 'FR')).toEqual(['Shenzhen, CN', 'Leipzig, DE', 'Paris, FR']);

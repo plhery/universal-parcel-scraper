@@ -212,6 +212,11 @@ const FILED_AHEAD_MS = 72 * 3_600_000;
 const NOTED_AHEAD_MS = 7 * 24 * 3_600_000;
 // It takes more scans than this elsewhere to believe a parcel left its destination's country, when the times do not fit.
 const RETURN_SCANS = 5;
+// A town named once between two scans of another, to which the parcel comes later, was named ahead of it when the way there and
+// back takes a lorry longer than the time between the two. A nearer town is seen twice by the rounds of its area, and to one
+// farther than `FLIGHT_KM` a parcel sent astray is flown.
+const ROUND_TRIP_KMH = 80;
+const ROUND_TRIP_MIN_KM = 80;
 // A county-level city lies this close to the city of its prefecture.
 const COUNTY_MAX_KM = 150;
 // A town a carrier names after the city it serves is this close to it.
@@ -609,7 +614,9 @@ function notedAhead(places: readonly (EventPlace | null)[], handled: readonly nu
  * Before that, one between two scans of a town that no plane could have reached and come back from
  * in the time between them was filed elsewhere too, and so was a lone one far abroad between two scans
  * of a town within three days, when the parcel comes to that country later: DHL's "Customs clearance status
- * updated" in Paris and SkyPostal's customs entry in São Paulo, before the flight there.
+ * updated" in Paris and SkyPostal's customs entry in São Paulo, before the flight there. So was one at the depot that will
+ * deliver, between two scans of the one the parcel is at, sooner than a lorry goes there and back: a delivery assigned
+ * to Montreal before the parcel is sorted in Toronto.
  */
 function detours(places: readonly (EventPlace | null)[], handled: readonly number[], stages: readonly (string | null | undefined)[],
   times: readonly (string | null | undefined)[], destination: string | null | undefined): number[] {
@@ -662,6 +669,16 @@ function detours(places: readonly (EventPlace | null)[], handled: readonly numbe
     if (before === undefined || after === undefined || at[before] === null || at[after] === null || !sameTown(before, after)) return;
     const time = at[after]! - at[before]!;
     if (apart(before, index) + apart(index, after) > PLANE_KMH * (time / 3_600_000 + CLOCK_SLACK_HOURS)) back.add(index);
+  });
+  handled.forEach((scan, index) => {
+    if (index === 0 || index === handled.length - 1 || back.has(index) || back.has(index - 1) || at[index - 1] === null || at[index + 1] === null) return;
+    // What the courier does there, the parcel is there for. Scans of one time, a day's midnight, say nothing about the way.
+    if (COURIER_STAGES.has(stages[scan] ?? '') || at[index - 1] === at[index + 1]) return;
+    const [before, here, after] = [handled[index - 1]!, handled[index]!, handled[index + 1]!].map((scan) => places[scan]!.precision);
+    if (before !== 'city' || here !== 'city' || after !== 'city' || !sameTown(index - 1, index + 1)) return;
+    const [there, home] = [apart(index - 1, index), apart(index, index + 1)];
+    if (Math.min(there, home) > ROUND_TRIP_MIN_KM && Math.max(there, home) <= FLIGHT_KM && there + home > ROUND_TRIP_KMH * ((at[index + 1]! - at[index - 1]!) / 3_600_000)
+      && handled.some((scan, other) => other > index + 1 && places[scan]!.precision === 'city' && apart(index, other) <= SAME_TOWN_KM)) back.add(index);
   });
   if (back.size) return detours(places, handled.filter((_, index) => !back.has(index)), stages, times, destination).concat([...back].map((index) => handled[index]!));
   if (handled.every((_, index) => index === 0 || flies(index - 1, index))) return [];
