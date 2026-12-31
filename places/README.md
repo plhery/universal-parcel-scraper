@@ -475,6 +475,9 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   known to be there and no town has its letters for a name. A result shows the town instead of
   the code (`nameExchangeOffices`), "Frankfurt am Main, DE", once its clocks are dated; a code no
   list holds stays, since other words of six letters start with a country's two ("INPOST").
+  The code can come in brackets, or without the office's letter ("BELGG, DE" is Liège's office,
+  on a parcel bound for Germany); five letters are an office only where an airport or a listed
+  location of that country answers to them.
 - A station named by an airport's code and a number, as iMile names its Italian ones ("BLQ
   01"), is in that airport's town, when the parcel is in the airport's country. Elsewhere the
   code places nothing, not even a town whose name is its letters ("CAN 01" is not Çan). Nor does

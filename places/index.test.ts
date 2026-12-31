@@ -601,6 +601,12 @@ describe('locatePlace', () => {
     expect(place('PTLISL Portugal PT, PT')).toMatchObject({ precision: 'city', country: 'PT', name: 'Lisbon' });
     expect(place('PTLISL Spain PT, PT')).toMatchObject({ precision: 'country', country: 'PT' });
     expect(place('DEFRAA')?.site).toBeUndefined();
+    // Without the office's letter, or in brackets; the country after it is where the parcel went on to.
+    for (const [code, name] of [['BELGG', 'Liège'], ['BELGG, DE', 'Liège'], ['INBOM', 'Mumbai'], ['SESTO', 'Stockholm'], ['(USJFKA)', 'New York']] as const) {
+      expect(place(code), code).toMatchObject({ precision: 'city', name });
+    }
+    // Five letters no airport or location of that country answers to are no office, even where the parcel is.
+    expect(place('DEPOT', ['DE'])).toBeNull();
     // A UN/LOCODE location no airport of the country has.
     expect(place('FRROIC, FR')).toMatchObject({ precision: 'city', country: 'FR', name: 'Roissy-en-France' });
     expect(place('DEROUA')).toMatchObject({ precision: 'city', country: 'DE', name: 'Rodgau' });

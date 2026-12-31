@@ -2292,7 +2292,7 @@ const OFFICE_LOCATIONS = new Map([
   ['FRROI', 'Roissy-en-France'], ['DEROU', 'Rodgau'], ['GBLAL', 'Langley'], ['PTRDM', 'Rio de Mouro'],
   ['JEJER', 'Saint Helier'], ['USCHI', 'Chicago'], ['USNYC', 'New York'], ['BRSAO', 'São Paulo'], ['RUMOW', 'Moscow'],
   ['ARBUE', 'Buenos Aires'], ['CAYTO', 'Toronto'], ['CNBJS', 'Beijing'], ['JPOSA', 'Osaka'], ['KRSEL', 'Seoul'], ['NLHAG', 'The Hague'],
-  ['NLHFD', 'Hoofddorp'], ['UAIEV', 'Kyiv'], ['USJEC', 'Jersey City'],
+  ['NLHFD', 'Hoofddorp'], ['UAIEV', 'Kyiv'], ['USJEC', 'Jersey City'], ['SESTO', 'Stockholm'],
   ['ADALV', 'Andorra la Vella'], ['ALTIA', 'Tirana'], ['AZBAK', 'Baku'], ['BABNX', 'Banja Luka'], ['BRRIO', 'Rio de Janeiro'], ['CAMTR', 'Montréal'],
   ['CAVAN', 'Vancouver'], ['FJSUV', 'Suva'], ['FRPAR', 'Paris'], ['GBLON', 'London'], ['IDJKT', 'Jakarta'], ['ITMIL', 'Milan'], ['ITROM', 'Rome'],
   ['JPTYO', 'Tokyo'], ['KGFRU', 'Bishkek'], ['KHPNH', 'Phnom Penh'], ['KZAST', 'Astana'], ['LIVDZ', 'Vaduz'], ['LYTIP', 'Tripoli'], ['MACAS', 'Casablanca'],
@@ -2319,14 +2319,15 @@ const AIRPORT_CITIES: ReadonlyMap<string, string> = new Map([
  * no town has its letters for a name: "BEDALE" is a small English town, not a Belgian office.
  */
 function officePlace(data: Gazetteer, text: string, context: readonly string[], carriers: readonly string[]): Located | null {
-  const [, country, code, named] = /^([A-Z]{2})([A-Z]{3})[A-Z0-9](?:\s+(\S.*?)(?:\s+\1)?)?$/.exec(text) ?? [];
+  // Also in brackets, and without the office's letter: "(USJFKA)", "INBOM".
+  const [, country, code, letter, named] = /^\(?([A-Z]{2})([A-Z]{3})([A-Z0-9])?\)?(?:\s+(\S.*?)(?:\s+\1)?)?$/.exec(text) ?? [];
   if (!country || (named && nameKey(named) !== nameKey(data.countries.get(country)?.name ?? ''))) return null;
   const airport = airportCode(data, code ?? '');
   const location = OFFICE_LOCATIONS.get(`${country}${code}`);
   const town = (location ? locate(location, { countries: [country], carriers }, false) : null)
     ?? (airport && airport.country === country ? airportTown(airport, carriers) : null);
   if (town) return town.place.country === country ? { ...town, text: true } : null;
-  return context.includes(country) && !data.keys.has(nameKey(text)) ? countryPlace(data, country, true) : null;
+  return letter && context.includes(country) && !data.keys.has(nameKey(text)) ? countryPlace(data, country, true) : null;
 }
 
 /**
