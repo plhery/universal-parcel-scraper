@@ -711,22 +711,6 @@
       "template": "customs_cleared"
     },
     {
-      "wording": "Envoyer vers le prochain point de traitement (outbound)",
-      "language": "fr",
-      "stage": "in_transit",
-      "confirmedBy": "live",
-      "firstSeen": "2026-12-31",
-      "template": "to_next_facility"
-    },
-    {
-      "wording": "Inserer envoi dans le sac (outbound)",
-      "language": "fr",
-      "stage": "in_transit",
-      "confirmedBy": "live",
-      "firstSeen": "2026-12-31",
-      "template": "packed_for_transport"
-    },
-    {
       "wording": "Inserer envoi dans un sac domestique",
       "language": "fr",
       "stage": "in_transit",
@@ -735,28 +719,12 @@
       "template": "packed_for_transport"
     },
     {
-      "wording": "Recevoir les envois du client (outbound)",
-      "language": "fr",
-      "stage": "accepted",
-      "confirmedBy": "live",
-      "firstSeen": "2026-12-31",
-      "template": "received_by_carrier"
-    },
-    {
       "wording": "Shipment arrived at incorrect facility. It will be sent to the correct destination for delivery",
       "language": "en",
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-12-31",
       "template": "rerouted"
-    },
-    {
-      "wording": "recevoir envoi au bureau echange (inbound)",
-      "language": "fr",
-      "stage": "in_transit",
-      "confirmedBy": "live",
-      "firstSeen": "2026-12-31",
-      "template": "arrived_facility"
     }
   ]
 }

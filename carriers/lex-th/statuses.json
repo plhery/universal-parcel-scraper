@@ -18,6 +18,7 @@
       "note": "The Thai guest reply uses the shared LEX status key, whose English title comes from the platform map."
     },
     {
+      "code": "domestic_package_stationed_in",
       "wording": "Arrived at the logistics hub",
       "language": "en",
       "stage": "in_transit",
@@ -26,6 +27,7 @@
       "template": "arrived_facility"
     },
     {
+      "code": "package_ready_to_be_shipped",
       "wording": "Ready for pick-up",
       "language": "en",
       "stage": "registered",
