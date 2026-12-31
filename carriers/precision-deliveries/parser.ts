@@ -99,6 +99,21 @@ function courier(row: Record<string, unknown>, stage: Stage | undefined): string
   return /^\p{L}[\p{L}\p{M}'’. -]+$/u.test(name) && !/^driver$|\b(?:scanner|api|login|dispatch|precision)\b/i.test(name) ? name : '';
 }
 
+// Precision's hubs by their code. The scanner's name opens with the town: https://track.precisiondeliveries.com
+const HUBS: Readonly<Record<string, string>> = { SLMT: 'Montréal, QC, CA', SLOK: 'Oakville, ON, CA', SLPK: 'Pickering, ON, CA' };
+const SCANNERS: Readonly<Record<string, string>> = { montreal: HUBS.SLMT!, oakville: HUBS.SLOK!, pickering: HUBS.SLPK! };
+
+/**
+ * The town of the hub a scan is made at, by the town its scanner's name opens with ("Oakville Inbound Scanner 1"), else by
+ * the hub's code. A first-mile scan carries the code of the hub that will deliver. A label's row and a delivery stand at no hub.
+ */
+function hubTown(row: Record<string, unknown>, code: string, stage: Stage | undefined): string {
+  if (stage !== 'accepted' && stage !== 'in_transit' && stage !== 'out_for_delivery') return '';
+  const scanner = /^(\p{L}+) inbound\b/iu.exec(text(row, 'deldriver', 120))?.[1]?.toLowerCase() ?? '';
+  const hub = cleanScalar(row.hubcd, 16).toUpperCase();
+  return (Object.hasOwn(SCANNERS, scanner) && SCANNERS[scanner]) || (code !== 'INBOUND_RCVD' && Object.hasOwn(HUBS, hub) && HUBS[hub]) || '';
+}
+
 /** The parcel's weight in kilograms, which the manifest gives in pounds (`L`). */
 function kilograms(row: Record<string, unknown>): number | null {
   const factor = KILOGRAMS[cleanScalar(row.wghtunit, 8).toUpperCase()];
@@ -122,8 +137,10 @@ function projectRow(row: Record<string, unknown>): Scan {
   const staged = precisionStage(code, description);
   // The driver's note, such as where the parcel was left, is a field of its own.
   const note = text(row, 'dvrcomments', 300);
+  const location = hubTown(row, code, staged?.stage);
   const event: CarrierEvent = {
     ...clock,
+    ...(location ? { location } : {}),
     description: note ? `${description} (${note})` : description,
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),

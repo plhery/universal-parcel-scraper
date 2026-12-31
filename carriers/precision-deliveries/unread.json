@@ -2,7 +2,6 @@
   "scanevents[].billtoacct": "The account that pays.",
   "scanevents[].deliveryimages[]": "A picture of the delivery.",
   "scanevents[].signatureimage": "The picture of the signature.",
-  "scanevents[].hubcd": "The code of the hub, without its town.",
   "scanevents[].rtcd": "The code of the delivery route.",
   "scanevents[].itemdesc": "What the parcel holds, for which a result has no field.",
   "scanevents[].latitude": "The position of the scan, which at a delivery is the recipient's door.",

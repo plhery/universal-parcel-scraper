@@ -47,8 +47,11 @@ parcels to Precision's tracker. Tracked through the lookup its tracking page mak
   left: it follows the scan's wording in brackets and is the `delivery_note`. The driver's name comes
   from the out-for-delivery and delivered scans; the others name a scanner or an account.
   The shipper's address, phones and email, signature and delivery images, coordinates, which end
-  at the recipient's door, route, hub, account, service code, which the page does not show, and
+  at the recipient's door, route, account, service code, which the page does not show, and
   piece count are not kept.
+- A hub's scan is placed in its town, which the scanner's name opens with ("Oakville Inbound Scanner
+  1"), else by the hub's code (`hubcd`): `SLMT` is Montréal, `SLOK` Oakville and `SLPK` Pickering, as
+  the scanners that carry them are named. The first-mile scan has the code of the hub that will deliver.
 - `tracknum` is the shipper's own reference, such as a shipping platform's number or an Amazon
   reference, not another carrier's tracking number, so it is not a hand-off. The page fetches
   the proof of delivery of some parcels from GLS by Precision's parcel id; the reply names no
@@ -61,7 +64,7 @@ parcels to Precision's tracker. Tracked through the lookup its tracking page mak
   files its return codes under returns, but they are not mapped: a return to the terminal may
   only be a parcel brought back after a missed delivery. Their wording goes through the shared
   rules.
-- Scans have no place, and the page shows no service.
+- A manifest and a delivery have no place, and the page shows no service.
 
 ## Numbers
 

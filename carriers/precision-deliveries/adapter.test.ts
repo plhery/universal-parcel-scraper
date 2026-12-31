@@ -44,6 +44,20 @@ function precision(...replies: (() => Response | Promise<Response>)[]) {
 }
 
 describe('Precision Deliveries HTTP adapter', () => {
+  it("places a hub's scan in the town its scanner is named after, else in its code's", () => {
+    const placed = (status: string, publicstatus: string, hubcd: string, deldriver: string) => parsePrecision(changed('in-transit', (parcel) => {
+      parcel.scanevents = [{ ...parcel.scanevents[1]!, status, publicstatus, hubcd, deldriver }];
+    }), IN_TRANSIT).events?.[0]?.location;
+    // The first mile carries the code of the hub that will deliver.
+    expect(placed('INBOUND_RCVD', 'First Mile Inbound', 'SLPK', 'Oakville Inbound Scanner 1')).toBe('Oakville, ON, CA');
+    expect(placed('INBOUND_RCVD', 'First Mile Inbound', 'SLPK', 'Sample Driver')).toBeUndefined();
+    expect(placed('AMZ_INBOUND_X4_NS', 'Received at Terminal', 'SLMT', 'Montreal Inbound Mail')).toBe('Montréal, QC, CA');
+    expect(placed('LINEHAUL_OUT', 'Your Shipment is on its way !', 'SLOK', 'Sample Driver')).toBe('Oakville, ON, CA');
+    expect(placed('AMNS1', 'Out for Delivery', 'SLPK', 'Sample Driver')).toBe('Pickering, ON, CA');
+    expect(placed('AMNS1', 'Out for Delivery', 'SLZZ', 'Sample Driver')).toBeUndefined();
+    expect(placed('AMZ_DELIVERY_D1_SP', 'Delivered - Safe location', 'SLPK', 'Sample Driver')).toBeUndefined();
+  });
+
   it('opens the tracking page’s session once and asks its parcel lookup for the whole number, through the supplied transport', async () => {
     const fetcher = precision(() => json(text('in-transit')));
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
