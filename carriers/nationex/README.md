@@ -73,6 +73,10 @@ parcel in it and a parcel number only that parcel.
 
 ## Limitations
 
+Nationex's firewall refuses addresses in many countries with an HTTP 403 page, `Request Blocked:
+Policy Violation`, whatever the client, while Canada and the United States get in. The refusal
+reads as a challenge.
+
 Delivery-notice numbers and sender references are not tracked. Public replies list state changes,
 not depot scans, so events carry no place unless a state row names one. Nationex purges older
 shipments, which then read as not found.
