@@ -4,6 +4,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
+import { TRAWL_RELEASES, trawlReply } from '../../testing/trawlReply.js';
 import { adapter, EUROPOCHTA_API, EuropochtaTracker } from './adapter.js';
 import { europochtaJson, normalizeEuropochtaNumber, parseEuropochta } from './parser.js';
 import { europochtaStage, statusMap } from './status.js';
@@ -123,6 +124,13 @@ describe('Europochta native adapter', () => {
     expect(recorder.step.mock.calls.map(([step]) => [step.step, step.outcome, step.fallbackFrom])).toEqual([
       ['direct', 'challenge', null], ['trawl', 'ok', 'direct'],
     ]);
+  });
+
+  it.each(TRAWL_RELEASES)('reads the reply’s own bytes from TRAWL %s, not the page drawn from them', async release => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(CHALLENGE, 403))
+      .mockImplementationOnce(async (_url, init) => trawlReply(release, init, { url: URL, html: '<html><body>DOM is not the JSON response</body></html>',
+        body: JSON.stringify(fixture()) }));
+    await expect(new EuropochtaTracker({ fetcher, trawl: new TrawlClient(SERVICE) }).fetch(NUMBER)).resolves.toEqual(parseEuropochta(fixture(), NUMBER));
   });
 
   it.each([

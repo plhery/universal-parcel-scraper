@@ -36,7 +36,7 @@ export class EuropochtaTracker {
         run: async ({ signal, remainingMs }) => {
           const timeoutMs = Math.floor(Math.min(30_000, remainingMs - TRAWL_TRANSPORT_ALLOWANCE_MS));
           if (timeoutMs < 1) throw new BudgetExceededError(PROVIDER, remainingMs);
-          const page = await this.options.trawl!.scrape({ url, skipHttp: true, maxTier: 3, maxTimeout: timeoutMs }, {
+          const page = await this.options.trawl!.scrape({ url, skipHttp: true, maxTier: 3, maxTimeout: timeoutMs, responseBody: 'raw' }, {
             provider: PROVIDER, signal, timeoutMs, fetcher: this.options.fetcher, maxBytes: EUROPOCHTA_MAX_BYTES * 8 + 65_536,
           });
           signal.throwIfAborted();

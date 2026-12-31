@@ -752,7 +752,7 @@ export class MondialRelayTracker {
     signal: AbortSignal,
   ): Promise<TrawlScrapeResponse> {
     const timeoutMs = Math.max(1, Math.floor(Math.min(this.timeoutMs, deadline - performance.now())));
-    return trawl.scrape({ skipHttp: true, maxTier: 3, maxTimeout: timeoutMs, ...request }, {
+    return trawl.scrape({ skipHttp: true, maxTier: 3, maxTimeout: timeoutMs, responseBody: 'raw', ...request }, {
       provider: 'TRAWL while fetching Mondial Relay',
       timeoutMs,
       maxBytes: MAX_TRAWL_BYTES,

@@ -7,6 +7,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
+import { TRAWL_RELEASES, trawlReply } from '../../testing/trawlReply.js';
 import { adapter, CORREOS_EL_SALVADOR_API, CorreosElSalvadorTracker } from './adapter.js';
 import { isCorreosElSalvadorMissing, normalizeCorreosElSalvadorNumber, parseCorreosElSalvador } from './parser.js';
 import { correosElSalvadorEventStage, correosElSalvadorStage, statusMap, summaryStage } from './status.js';
@@ -287,6 +288,13 @@ describe('Correos de El Salvador tracking adapter', () => {
     // A check that answers HTTP 200 goes the same way.
     const walled = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(CHECK, 200, 'text/html')).mockResolvedValueOnce(solved(text('delivered')));
     await expect(browser(walled).track({ number: DELIVERED })).resolves.toMatchObject({ status: 'delivered' });
+  });
+
+  it.each(TRAWL_RELEASES)('reads the reply’s own bytes from TRAWL %s, not the page drawn from them', async release => {
+    const url = `${CORREOS_EL_SALVADOR_API}${DELIVERED}`;
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(CHECK, 403, 'text/html'))
+      .mockImplementationOnce(async (_url, init) => trawlReply(release, init, { url, html: '<html><body><pre>Rendered page</pre></body></html>', body: text('delivered') }));
+    await expect(browser(fetcher).track({ number: DELIVERED })).resolves.toEqual(parseCorreosElSalvador(fixture('delivered'), DELIVERED));
   });
 
   it('keeps the browser’s other answers from becoming a history or a missing item', async () => {

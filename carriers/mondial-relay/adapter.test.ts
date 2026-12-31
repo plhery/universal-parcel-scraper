@@ -13,6 +13,7 @@ import {
   parseMondialRelayTrackingResponse,
 } from './adapter.js';
 import { normalizeStatusWording, statusGapNote } from '../../core/status/statusMap.js';
+import { TRAWL_RELEASES, trawlReply } from '../../testing/trawlReply.js';
 import { classifyStatus, statusMap } from './status.js';
 
 // Public fixture provenance:
@@ -879,6 +880,7 @@ describe('Mondial Relay web session', () => {
       skipHttp: true,
       maxTier: 3,
       maxTimeout: expect.any(Number),
+      responseBody: 'raw',
     });
     const trackingRequest = JSON.parse(String(fetcher.mock.calls[1]![1]?.body));
     expect(trackingRequest).toMatchObject({
@@ -949,6 +951,17 @@ describe('Mondial Relay web session', () => {
     expect(normalizeMondialRelayCredential('1212345678', '', '', 'ZZ')).toEqual({ shipment: '1212345678', postcode: '', canonicalShipment: '12345678' });
   });
 
+  it.each(TRAWL_RELEASES)('reads the request token and the reply from the bytes TRAWL %s received, not the drawn page', async release => {
+    const fetcher = vi.fn<typeof fetch>()
+      .mockImplementationOnce(async (_url, init) => trawlReply(release, init, { url: TRACKING_PAGE, html: VUE_PAGE, body: tokenPage() }))
+      .mockImplementationOnce(async (_url, init) => trawlReply(release, init, { url: apiUrl(), html: '<html><body>Drawn page</body></html>',
+        body: JSON.stringify(syntheticSuccessFixture()) }));
+    await expect(new MondialRelayTracker({ fetcher, trawl: new TrawlClient('http://trawl.internal:8191') }).fetch(PUBLIC_CREDENTIAL))
+      .resolves.toMatchObject({ status: 'out_for_delivery', tracking_source: 'browser-session-response' });
+    const tracked = JSON.parse(String(fetcher.mock.calls[1]![1]!.body)) as { headers: Record<string, string> };
+    expect(tracked.headers.RequestVerificationToken).toBe(TEST_TOKEN);
+  });
+
   it.each(['numeric-object', 'buffer'] as const)('uses TRAWL %s bodies for the token/API sequence', async (format) => {
     const bootstrap = {
       tier: 3,
@@ -992,6 +1005,7 @@ describe('Mondial Relay web session', () => {
       skipHttp: true,
       maxTier: 3,
       maxTimeout: expect.any(Number),
+      responseBody: 'raw',
     });
     const trackingRequest = JSON.parse(String(fetcher.mock.calls[1]![1]?.body));
     expect(trackingRequest).toMatchObject({

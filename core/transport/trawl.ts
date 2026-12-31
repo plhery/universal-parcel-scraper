@@ -29,6 +29,8 @@ export interface TrawlScrapeRequest extends JsonObject {
   contentWaitForSelector?: string;
   /** False leaves CAPTCHA widgets on the loaded page alone, for a page whose data does not wait on them. */
   solveEmbeddedCaptchas?: boolean;
+  /** The reply's own bytes, for `trawlBody`. From TRAWL 2.1 a reply with `html` leaves them out unless asked; earlier releases always send them and ignore this field. */
+  responseBody?: 'raw';
   /** A proxy URL the service must route this request's browser through, never falling back to its own address. */
   proxy?: string;
 }
@@ -194,6 +196,7 @@ function captured(value: unknown, window: 'first' | 'last' = 'first'): TrawlCapt
  * a byte array, a serialized Node Buffer, or an index-keyed object.
  * This does not decompress wire bytes. Tier1's html is already decoded text;
  * browser response bodies are separate from their rendered DOM snapshots.
+ * A page a browser tier reads for its body is requested with `responseBody: 'raw'`; tier 1's reader takes html.
  */
 export function trawlBody(value: JsonObject, maxBytes = DEFAULT_MAX_BYTES): string {
   if (typeof value.body === 'string') return value.body;

@@ -71,7 +71,7 @@ export class CorreosElSalvadorTracker {
           if (timeoutMs < 1) throw new BudgetExceededError(PROVIDER, remainingMs);
           // The browser service passes on only a solved HTTP 200: it reads the service's 404 for an unknown code
           // as an unfinished check, so that code stays inconclusive here.
-          const page = await trawl!.scrape({ url, skipHttp: true, maxTier: 3, maxTimeout: timeoutMs }, {
+          const page = await trawl!.scrape({ url, skipHttp: true, maxTier: 3, maxTimeout: timeoutMs, responseBody: 'raw' }, {
             provider: PROVIDER, signal, timeoutMs, fetcher: this.options.fetcher, maxBytes: CORREOS_EL_SALVADOR_MAX_BYTES * 16 + 65_536,
           });
           signal.throwIfAborted();
