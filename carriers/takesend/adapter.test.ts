@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { finishAdapterAnswer } from '../../core/adapter/run.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
@@ -262,6 +263,22 @@ describe('Take Send HTTP adapter', () => {
     expect(west).toMatchObject({ current_stage: 'delivered', last_update_local: '2026-09-15T13:26:00' });
     for (const field of ['delivered_at', 'delivery_note']) expect(west).not.toHaveProperty(field);
     expect(parseTakesend(fixture('in-transit'), NUMBER)).not.toHaveProperty('delivered_at');
+  });
+
+  it('stages the USPS partner’s scans, and takes the ones it wrote ahead of the parcel for its data', () => {
+    const row = (index: string, sdate: string, intro: string) =>
+      `<trackitem index="trackitem_0_${index}" sdate="${sdate}" place="DALLAS, TX 75201" intro="${intro}" statusname="" statusnameus="" />`;
+    const copied = (rows: string) => fixture('in-transit').replace(/<trackitem index="trackitem_0_0"[^>]*\/>/, rows);
+    const written = row('c', '2026-09-07 20:10:00', 'Departed Shipping Partner Facility') + row('d', '2026-09-07 18:40:00', 'Arrived Shipping Partner Facility')
+      + row('e', '2026-09-07 16:30:00', 'Picked up by Shipping Partner');
+    const answer = finishAdapterAnswer('takesend', parseTakesend(copied(row('a', '2026-09-10 15:20:00', 'Arrived Shipping Partner Facility') + written), NUMBER));
+    expect(answer.current_stage).toBe('in_transit');
+    expect(answer.events!.slice(0, 5).map(({ stage, stage_source }) => [stage, stage_source])).toEqual([
+      ['in_transit', 'carrier_map'], ['registered', 'carrier_map'], ['registered', 'carrier_map'], ['registered', 'carrier_map'], ['in_transit', 'carrier_map']]);
+    for (const [description, template] of [['Picked up by Shipping Partner', 'collected_for_transport'],
+      ['Arrived Shipping Partner Facility', 'arrived_facility'], ['Departed Shipping Partner Facility', 'departed_facility']] as const) {
+      expect(scanTemplate('takesend', { description, stage: 'in_transit' })?.id, description).toBe(template);
+    }
   });
 
   it('falls back to the record’s status code, and names no partner for its own number', () => {
