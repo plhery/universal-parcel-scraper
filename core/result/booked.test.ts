@@ -13,6 +13,7 @@ describe('a delivery day a courier books in its words', () => {
       'NDR re-delivery audit confirmed,appointment date [2030-01-05]', 'Ndr re-delivery audit confirmed,appointment date [2030-01-05],',
       'Attempted Delivery: No access. The package is undeliverable and schedule to redelivery. Redelivery is Scheduled on January 5, 2030',
       '预计派送时间为：2030-01-05，具体以实际派送时间为准。', '已与收件人约定新的派送时间（2030-01-05 20:00），待再次派送，快递员电话：10000000000',
+      '收件人地址休假停止办公，预计下次派送时间：2030-01-05 17:00，快递员电话：10000000000',
       'Your parcel is estimated to be delivered on: Saturday, 05.01.2030', 'The preferred day delivery on 05.01.2030 was ordered by Recipient..',
       'Scheduled delivery. Estimated delivery date: 01/05/2030', 'On delivery. Scheduled delivery date: 01/05/2030',
       'Delivery option requested, Appointment Date Jan 5, 2030 and Time 04:00 PM Set']) expect(bookedDeliveryDay(wording), wording).toBe('2030-01-05');
@@ -24,6 +25,8 @@ describe('a delivery day a courier books in its words', () => {
   it('is the expected delivery until an attempt, a problem or an end follows, and in place of an earlier estimate only', () => {
     expect(answer([BOOKING, MISSED])).toBe('2030-01-05');
     expect(answer([MISSED, BOOKING])).toBe('2030-01-05');
+    // The attempt that names the next round's day itself.
+    expect(answer([scan('2030-01-03T14:10:00+08:00', '收件人地址休假停止办公，预计下次派送时间：2030-01-05 17:00', 'failed_attempt')])).toBe('2030-01-05');
     expect(answer([scan('2030-01-04T08:00:00+01:00', 'Arrived at the station', 'in_transit'), BOOKING])).toBe('2030-01-05');
     expect(answer([scan('2030-01-05T14:10:00+01:00', 'User not at home', 'failed_attempt'), BOOKING])).toBeUndefined();
     expect(answer([scan('2030-01-06T08:00:00+01:00', 'Arrived at the station', 'in_transit'), BOOKING])).toBeUndefined();

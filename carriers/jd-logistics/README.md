@@ -98,8 +98,9 @@ ends with the last-mile partner's number ("Tracking no …"), which becomes the 
 number and leaves the wording; a row stored with it keeps its row. The waybill names the partner beside it, as
 "GOFO" with the site of its network in the United States, which that number and the recipient's country tell apart
 from GOFO's other networks.
-The newest scan decides the status. A new round JD agrees with the recipient ("已与收件人约定新的派送时间")
-gives its day as the expected delivery until a later scan ends it. The out-for-delivery wording names the courier with their phone (`courier_name`, `courier_phone`), and the
+The newest scan decides the status. A new round JD agrees with the recipient ("已与收件人约定新的派送时间"),
+or names after it found the address closed for a holiday ("预计下次派送时间"), gives its day as the expected
+delivery until a later scan ends it. The out-for-delivery wording names the courier with their phone (`courier_name`, `courier_phone`), and the
 waybill's `receiverName` is `receiver_name`; the signature's picture (`podUrl`) is not read.
 
 A scan's location is its city and its country in English. JD names the country in Chinese in

@@ -9,8 +9,9 @@ import { clocks } from './registration.js';
 // iMile's day for the next round, "Shipment is scheduled to [2026-05-20].", also relayed as "Scheduled to <2026-05-20> ."
 // or bare, and its new day after a missed delivery, "NDR re-delivery audit confirmed,appointment date [2026-05-20]"; JS
 // Express's sea line's day for the delivery, "预计派送时间为：2026-05-20，具体以实际派送时间为准。"; JD's new round agreed with the
-// recipient, "已与收件人约定新的派送时间（2026-05-20 20:00），待再次派送".
-const BOOKED = /^(?:[^:]{1,120}: )?(?:shipment is )?scheduled to ?[[<]?(\d{4})-(\d{2})-(\d{2})[\]>]? ?\.?$|\bre-?delivery audit confirmed ?, ?appointment date \[(\d{4})-(\d{2})-(\d{2})\],?$|^预计派送时间为 ?[：:] ?(\d{4})-(\d{2})-(\d{2})(?!\d)|^已与收件人约定(?:新|好|了)?的派送时间 ?[（(](\d{4})-(\d{2})-(\d{2})(?!\d)/iu;
+// recipient, "已与收件人约定新的派送时间（2026-05-20 20:00），待再次派送", and its next one after an address closed for a
+// holiday, "收件人地址休假停止办公，预计下次派送时间：2026-05-20 17:00".
+const BOOKED = /^(?:[^:]{1,120}: )?(?:shipment is )?scheduled to ?[[<]?(\d{4})-(\d{2})-(\d{2})[\]>]? ?\.?$|\bre-?delivery audit confirmed ?, ?appointment date \[(\d{4})-(\d{2})-(\d{2})\],?$|^预计派送时间为 ?[：:] ?(\d{4})-(\d{2})-(\d{2})(?!\d)|^已与收件人约定(?:新|好|了)?的派送时间 ?[（(](\d{4})-(\d{2})-(\d{2})(?!\d)|^收件人地址休假停止[办辦]公[，,] ?预计下次派送时间 ?[：:] ?(\d{4})-(\d{2})-(\d{2})(?!\d)/iu;
 // Day first: DPD's estimate, "Your parcel is estimated to be delivered on: Wednesday, 20.05.2026", and the day a recipient
 // asked DHL for, "The preferred day delivery on 20.05.2026 was ordered by Recipient..".
 const DAY_FIRST = /^your parcel is estimated to be delivered on: ?(?:[a-z]+, ?)?(\d{2})\.(\d{2})\.(\d{4})\.?$|\bpreferred day delivery on (\d{2})\.(\d{2})\.(\d{4}) was ordered by\b/i;
