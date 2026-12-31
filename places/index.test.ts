@@ -710,6 +710,11 @@ describe('locatePlace', () => {
     expectPlace('Zhejiang Province Jinhua City', { country: 'CN', name: 'Jinhua', latitude: 29.11, longitude: 119.64 });
     expectPlace('東京都', { country: 'JP', name: 'Tokyo', latitude: 35.69, longitude: 139.69 });
     expectPlace('서울', { country: 'KR', name: 'Seoul', latitude: 37.57, longitude: 126.98 });
+    // Korea Post's letters for the city an office is in, on its parcels: Seoul, not Sierra Leone.
+    for (const [office, name] of [['SL.SANGROK W.C', 'Seoul'], ['BS YEONG-DO', 'Busan'], ['IC.SONGDODONG', 'Incheon']] as const) {
+      expect(locatePlace(office, { carriers: ['korea-post'], countries: ['CN'] }), office).toMatchObject({ precision: 'city', country: 'KR', name });
+    }
+    expect(locatePlace('BS NASSAU', { carriers: ['korea-post'], countries: ['BS'] })).toMatchObject({ country: 'BS', name: 'Nassau' });
     // A name in Latin letters with the Chinese word for city.
     expectPlace('Changsha市 00000001', { country: 'CN', name: 'Changsha', latitude: 28.2, longitude: 112.97 });
     // A city GeoNames names with its word for city alone, by its bare name before a facility's.

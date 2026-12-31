@@ -1180,6 +1180,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   // A military post office's base can be anywhere in its region (`militaryPostOffice`).
   // USPS also writes "APO" alone, the code of Apartadó's airport, which only a parcel of Colombia's can mean.
   if (!text || militaryPostOffice(text) || (text === 'APO' && !hints.countries?.includes('CO'))) return null;
+  const korean = koreanOffice(text, hints);
+  if (korean) return locate(korean, { countries: ['KR'], carriers: hints.carriers ?? [] }, false);
   const facility = facilityPlace(text);
   if (facility) return { place: facility, text: true };
   const centre = usCentre(text, hints);
@@ -1796,6 +1798,18 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   const inState = region && countryPlace(data, region.country, true);
   if (inState) return { ...inState, place: { ...inState.place, region: region.code } };
   return country ? countryPlace(data, country, !guessed) : null;
+}
+
+// Korea Post opens an office's name with its city's letters: "SL." Seoul, "BS." Busan, "IC." Incheon, never a country's code.
+const KOREAN_CITIES: Readonly<Record<string, string>> = { SL: 'Seoul', BS: 'Busan', IC: 'Incheon' };
+
+/**
+ * The city a Korea Post office's name opens with, on its parcels: "SL.SANGROK W.C" is in Seoul, not Sierra Leone. Without
+ * the dot, the letters are the country's where the parcel may be in it: "BS NASSAU" on a parcel to the Bahamas.
+ */
+function koreanOffice(text: string, { carriers = [], countries = [] }: PlaceHints): string | undefined {
+  const [, city, dot] = carriers.includes('korea-post') ? /^([A-Z]{2})(?:(\.)\s*|\s+)\p{L}/u.exec(text) ?? [] : [];
+  return city && (dot || !countries.includes(city)) ? KOREAN_CITIES[city] : undefined;
 }
 
 // A Royal Mail delivery office: "Stoke Newington DO".

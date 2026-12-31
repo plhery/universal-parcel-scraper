@@ -79,6 +79,9 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   named in Japanese ("営業所", or a word in kana) is in no other country, unless it names a
   world city. A site whose Chinese name places nothing is placed by the English after it in brackets, a country's
   code opening it naming the town's country ("…航空站点（BE Liege …）").
+- Korea Post opens an office's name with its city's letters, no country's on its parcels: "SL.SANGROK W.C"
+  is in Seoul, "BS" is Busan and "IC" Incheon. Without the dot, they are the country's on a parcel that may be
+  in it ("BS NASSAU").
 - Japan Post joins the part of a town an office serves to the town's name: "KAWASAKIHIGASHI,
   KANAGAWA" is in Kawasaki.
 - A town of a country written in Cyrillic, Greek or Thai also matches by its names in
