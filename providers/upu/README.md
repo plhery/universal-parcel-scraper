@@ -48,27 +48,41 @@ curl --fail-with-body --max-time 15 \
   destination ended the import, as after a customs refusal, and the item goes back or waits.
 - The WCF offset is not the event's zone: for one Finnish delivery it was an hour off
   Posti's own timestamp. ISO-shaped replies are treated the same way. The wall time is
-  the office's clock: a Sydney office's was Australia Post's own instant on Sydney time.
-  Each scan keeps it as `local_time`. A scan whose location is the UPU code of an office
-  in the record's origin or destination country (`GBLALA`) also gets its instant in
-  `time` when that country keeps one civil time. Countries with several zones, and Spain
-  and Portugal, whose islands keep other clocks, get none. The newest scan's instant is
+  the office's clock, kept as `local_time`: a Sydney office's was Australia Post's own instant
+  on Sydney time, and China's postings and export scans are China Post's own on China's.
+- A scan gets its instant in `time` where the clock of its office is known. An office code
+  (`GBLALA`) of the record's origin or destination country gives that country's one clock, or
+  its town's by the airport the code names (`USLAXA`). An office named by its postcode or
+  customs code, or not at all, is on the one clock of its post's country: the issuer's for
+  the sending side's event codes, the other country's for the delivering side's. That needs
+  an item posted at its issuer's that has not turned back: a returned one leaves under the
+  sending side's codes and is delivered by the sender's post. Argentina's scans of an item
+  from abroad are on UTC, and Réunion's on Paris's clock, as China Post's copies of them are.
+  Countries of several clocks have no instant, nor do Spain and Portugal, whose islands keep
+  others, nor a scan its clock would date after the read. The newest scan's instant is
   `last_update`.
 - Origin, destination country and mail class are present but not projected. No
   documented schema has an onward tracking number or destination operator.
 - Signature and recipient details are not projected.
 
-Because most UPU scans have no instant, the host archives its scans (up to 1,000 per lookup
-number). It adds newly seen milestones to the timeline at observation time, and never
+Beside a post's truncated history UPU's rows join the post's own instead of replacing it
+(`joinPostalRegister` in [partial.ts](../../core/result/partial.ts)): UPU lists an item's milestones,
+from the posting to customs, the border and the delivery, and not the stops between them. They are
+marked `relayed_by: "UPU"`, and the answer stays the carrier's. UPU has the same words for an item on its
+way back: its rows after the scan in which the post takes the item back are read as that way, unless
+it waits for its recipient or is delivered before any office shows it leaving.
+
+A host archives the scans of an answer that is UPU's alone (up to 1,000 per lookup
+number), since some have no instant. It adds newly seen milestones to the timeline at observation time, and never
 lets UPU advance the UTC watermark or replace richer saved progress. The rules are in
 [docs/ROUTING.md](https://github.com/plhery/delivery-tracker/blob/main/docs/ROUTING.md).
 
 ## Limitations
 
 - Histories are sparse and can lag. Often only final delivery is present, and other
-  feeds can have a newer milestone. For an EMS item, the
-  [EMS Cooperative route](../../carriers/ems/README.md) had a scan UPU lacked.
-- Retention, rate limits and production-network behaviour are unknown.
+  feeds can have a newer milestone. The [EMS Cooperative route](../../carriers/ems/README.md)
+  holds the same rows for fewer items.
+- Items of a few months ago are no longer found. Rate limits are unknown.
 - Terms: the [PTC schedule of charges](https://www.upu.int/UPU/media/PTC/Documents/PUBLIC/SOC/PTC_Schedule_of_charges_EN.pdf)
   lists GTT as free for designated postal operators. No public quota, SLA or third-party
   usage grant was found. See also the

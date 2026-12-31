@@ -102,6 +102,7 @@
       "isValidTntConsignmentNumber",
       "isValidUspsPackageBarcode",
       "isoTime",
+      "joinPostalRegister",
       "keywordNumberInText",
       "keywordNumberMatchInText",
       "languageStageStatus",

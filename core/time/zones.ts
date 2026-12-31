@@ -149,16 +149,23 @@ export function countryTimeZone(country: unknown): string | null {
 const POSTAL_OFFICE = /^([A-Z]{2})[A-Z]{3}[A-Z0-9]$/;
 
 /**
+ * The clock every office of a country's post keeps: its country's, when the country keeps one civil time.
+ * Spain's and Portugal's islands keep clocks of their own, so their posts have none.
+ */
+export function postalCountryZone(country: string): string | null {
+  if (country === 'ES' || country === 'PT') return null;
+  return countryTimeZone(country) ?? (Object.hasOwn(NAMED_COUNTRY_ZONES, country) ? NAMED_COUNTRY_ZONES[country]! : null);
+}
+
+/**
  * The zone of a postal office named by its UPU office code ("GBLALA"), such as
- * an office of exchange: its country's, when the country keeps one civil time.
- * Scans the posts relay through the postal union carry the office's wall clock.
- * Spain's and Portugal's islands keep clocks of their own, so their offices
- * have none. An office code's letters name no state ("AZBAKA" is in Baku).
+ * an office of exchange (`postalCountryZone`). Scans the posts relay through the
+ * postal union carry the office's wall clock. An office code's letters name no
+ * state ("AZBAKA" is in Baku).
  */
 export function postalOfficeZone(code: string): string | null {
   const country = POSTAL_OFFICE.exec(code)?.[1];
-  if (!country || country === 'ES' || country === 'PT') return null;
-  return countryTimeZone(country) ?? (Object.hasOwn(NAMED_COUNTRY_ZONES, country) ? NAMED_COUNTRY_ZONES[country]! : null);
+  return country ? postalCountryZone(country) : null;
 }
 
 /** The single-zone country keeping this civil time ("Europe/Zurich" is Switzerland's); null for UTC. */

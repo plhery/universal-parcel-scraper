@@ -9,7 +9,7 @@ import { detectCarrierMatch, normalizeTrackingNumber, parseTrackingInput, validT
 import { BudgetExceededError, IndeterminateError, InputRequiredError, NoHistoryError, plannedEventsOf, stillReadingMs, UNKNOWN_ITEM_REASONS, writtenAheadClocks, type CarrierErrorKind } from '../core/errors/index.js';
 import { failureHint, type FailureHint } from '../core/errors/hint.js';
 import { MAX_RECOGNITIONS, recognitionCandidates, recognizeAll, settleRecognition, type RecognitionOutcome } from '../core/recognition/index.js';
-import { fillPartialAnswer, isPartialAnswer, withoutWrittenAhead } from '../core/result/partial.js';
+import { fillPartialAnswer, isPartialAnswer, joinPostalRegister, withoutWrittenAhead } from '../core/result/partial.js';
 import { resolveResult, resultHasUpdate, type ResolvedResult } from '../core/result/resolve.js';
 import { NOOP_RECORDER, type StepRecorder } from '../core/telemetry/index.js';
 import { devToolsAddress } from '../core/transport/localBrowser.js';
@@ -81,7 +81,7 @@ export interface TrackingResponse {
   source: string;
   result: ResolvedResult;
   attempts: TrackingAttempt[];
-  /** The carrier's own partial answer as it came, when a provider's fuller history became `result`. */
+  /** The carrier's own partial answer as it came, when a provider's fuller history became `result` or UPU's rows joined it. */
   direct?: ResolvedResult;
   /**
    * A partner's independently bound answer; callers decide whether to adopt it. When the carrier's answer
@@ -437,12 +437,20 @@ export function createTracker(options: TrackerOptions = {}) {
           reading.set(candidate, failures.at(-1)!);
           candidates.push(candidate);
         }
-        const filled = answer && partial ? fillPartialAnswer(carrier, number, partial, answer) : answer;
-        if (answer && filled) {
-          relayed = answer;
+        // UPU's rows join a truncated history, and the answer stays the carrier's.
+        const joins = candidate === 'UPU' && Boolean(partial?.events.length);
+        const joined = answer && partial && joins ? joinPostalRegister(carrier, number, partial, answer) : null;
+        // A provider that comes back after them must hold more than both, and not be behind what they tell.
+        const behind = answer && result && result !== partial && !fillPartialAnswer(carrier, number, result, answer);
+        const filled = joins ? joined && resolveResult(joined) : answer && partial ? !behind && fillPartialAnswer(carrier, number, partial, answer) : answer;
+        if (filled) {
           result = filled;
-          source = candidate;
-          break;
+          if (!joins) {
+            relayed = answer;
+            source = candidate;
+          }
+          // A provider still to be asked again may hold the whole history.
+          if (!joins || !candidates.slice(index + 1).some(next => reading.has(next))) break;
         }
         // A provider that ran out its share leaves the partner's reserve, whatever the clock reads: a
         // timer can fire before Date.now reaches its deadline, and the sliver it leaves is no lookup.
@@ -465,7 +473,7 @@ export function createTracker(options: TrackerOptions = {}) {
       const others = [...unheard].flatMap(([asked, hint]) => (adapter && asked === carrier ? [] : [hint]));
       throw new TrackingError(attempts, lookupFailure([...failed, ...others], signal.aborted));
     }
-    const direct = partial && relayed ? partial : null;
+    const direct = partial && result !== partial ? partial : null;
     const response: TrackingResponse = { carrier, source, result, attempts, ...(direct ? { direct } : {}) };
     const proposal = input.source ? null : named || deliveryHandoff(carrier, number, relayed ?? result) || handedOver;
     if (proposal && !signal.aborted) {

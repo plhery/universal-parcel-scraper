@@ -152,7 +152,7 @@ const DESTINATION_CLOCK = new Set(['516', '459', '460', '461', '462', '463', '48
 const ALSO_IN_TRANSIT = new Set(['488', '489', '538']);
 
 /** The clock of the destination post's record, where it is not the destination's own: La Poste's in Réunion is on Paris's. */
-function inwardZone(destination: string | undefined, wall: string): string | null {
+export function inwardZone(destination: string | undefined, wall: string): string | null {
   return destination === 'AR' ? argentinaInwardZone(wall) : destination === 'RE' ? 'Europe/Paris' : null;
 }
 

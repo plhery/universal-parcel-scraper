@@ -665,11 +665,12 @@ describe('standalone tracker', () => {
     // A Canada Post number, whose order starts with Ordertracker; no adapter is registered for it here.
     const postal = 'LA586492541CA';
     const fixture = (name: string) => new Response(readFileSync(new URL(`../providers/ordertracker/fixtures/${name}.json`, import.meta.url)));
-    /** Ordertracker reading for 45 s, with "No information" for a second request until then; Ship24 fails at once. */
-    function reading(found: string) {
+    /** Ordertracker reading for 45 s, with "No information" for a second request until then; Ship24 fails at once, or UPU has `upu`. */
+    function reading(found: string, registry = new AdapterRegistry({ factories: {}, carriers: {} }, environment), upu?: object[]) {
       const started = Date.now();
       let requests = 0;
       const fetcher = vi.fn<typeof fetch>((url, init) => {
+        if (upu && String(url).includes('globaltracktrace')) return Promise.resolve(Response.json([{ ID: postal, Events: upu }]));
         if (!String(url).startsWith('https://api.ordertracker.com/')) return Promise.resolve(new Response('', { status: 503 }));
         const at = Date.now() - started;
         requests += 1;
@@ -680,7 +681,7 @@ describe('standalone tracker', () => {
           init?.signal?.addEventListener('abort', () => { clearTimeout(timer); reject(init.signal!.reason as Error); }, { once: true });
         });
       });
-      return createTracker({ registry: new AdapterRegistry({ factories: {}, carriers: {} }, environment), fetcher, providers: ['Ordertracker', 'Ship24'] });
+      return createTracker({ registry, fetcher, providers: ['Ordertracker', upu ? 'UPU' : 'Ship24'] });
     }
 
     it('asks the others meanwhile and takes the history it comes back for', async () => {
@@ -689,6 +690,28 @@ describe('standalone tracker', () => {
       expect(response).toMatchObject({ source: 'Ordertracker', result: { current_stage: 'out_for_delivery' }, attempts: [
         { source: 'Ordertracker', kind: 'indeterminate', durationMs: 15_000 }, { source: 'Ship24', kind: 'maintenance' }, { source: 'Ordertracker', kind: 'ok' }] });
       expect(response.attempts[0]!.retryAfterMs).toBeGreaterThan(31_000);
+    });
+
+    it('comes back beside a carrier\'s truncated history that UPU\'s rows joined meanwhile', async () => {
+      const clock = fakeBudgetClock();
+      const direct: CarrierResult = { status: 'in_transit', history_truncated: true, events: [{ time: '2026-10-05T15:00:00Z', description: 'Item processed', stage: 'in_transit' }] };
+      const own = new AdapterRegistry({ factories: { 'canada-post': () => ({ id: 'canada-post', steps: ['direct'], track: async () => direct }) },
+        carriers: { 'canada-post': 'canada-post' } }, environment);
+      const posting = { EventDT: '2026-09-28T09:00:00', EventCd: 'EMA', EventNm: 'Posting/collection' };
+      const lookup = (found: string, ...more: object[]) => clock.settle(reading(found, own, [...more, posting]).track({ number: postal, carrier: 'canada-post' }));
+      const sources = ['canada-post', 'Ordertracker', 'UPU', 'Ordertracker'];
+      const fuller = await lookup('canada-post-LA586492541CA');
+      expect(fuller).toMatchObject({ source: 'Ordertracker', direct: { history_truncated: true } });
+      expect(fuller.result.events).toHaveLength(12);
+      expect(fuller.attempts.map(({ source }) => source)).toEqual(sources);
+      // UPU's rows stay when it comes back for nothing.
+      const joined = await lookup('no-information');
+      expect(joined).toMatchObject({ source: 'canada-post', result: { events: [{ description: 'Item processed' }, { provider_code: 'EMA', relayed_by: 'UPU' }] } });
+      expect(joined.attempts.map(({ source }) => source)).toEqual(sources);
+      // So does the delivery they tell, beside a longer history that ends with the courier's round.
+      const delivered = await lookup('canada-post-LA586492541CA', { EventDT: '2026-10-10T09:39:00', EventCd: 'EMI', EventNm: 'Final delivery' });
+      expect(delivered).toMatchObject({ source: 'canada-post', result: { current_stage: 'delivered', events: [{ provider_code: 'EMI', relayed_by: 'UPU' }, {}, {}] } });
+      expect(delivered.attempts.map(({ source }) => source)).toEqual(sources);
     });
 
     it('reports what it comes back to, not that it was reading', async () => {
@@ -1026,14 +1049,21 @@ describe('standalone tracker', () => {
       // A wall time an hour before it can be the same moment somewhere.
       const reaching = await trackPostal(fresh, providerReplies({ upu: [...older, ['2026-01-20T08:00:00', 'EMD']] }));
       expect(reaching).toMatchObject({ source: 'UPU', direct: { last_update: fresh.last_update } });
-      // A truncated history in wall clocks, against an older UPU history and one reaching its newest scan.
+      // A truncated history in wall clocks, beside an older UPU history and one reaching its newest scan.
       const truncated: CarrierResult = { status: 'in_transit', history_truncated: true, events: [
         { local_time: '2026-01-25T10:00:00', description: 'Arrived at delivery office', stage: 'in_transit' },
         { local_time: '2026-01-24T10:00:00', description: 'In transit', stage: 'in_transit' }] };
-      await expect(trackPostal(truncated, providerReplies({ upu: [...older, ['2026-01-14T09:00:00', 'EMD']] })))
-        .resolves.toMatchObject({ source: 'royal-mail', result: { history_truncated: true } });
-      await expect(trackPostal(truncated, providerReplies({ upu: [...older, ['2026-01-25T10:00:00', 'EMD']] })))
-        .resolves.toMatchObject({ source: 'UPU', direct: { history_truncated: true } });
+      // Whose rows join it: the answer stays the carrier's, beside the carrier's own as it came.
+      const joined = await trackPostal(truncated, providerReplies({ upu: [...older, ['2026-01-25T10:00:00', 'EMD']] }));
+      expect(joined).toMatchObject({ source: 'royal-mail', result: { history_truncated: true }, direct: { history_truncated: true } });
+      expect(joined.direct!.events).toHaveLength(2);
+      expect(joined.result.events.map(({ provider_code, relayed_by }) => [provider_code, relayed_by])).toEqual([
+        [undefined, undefined], [undefined, undefined], ['EMC', 'UPU'], ['EMA', 'UPU']]);
+      expect(joined.result).not.toHaveProperty('tracking_provider');
+      // A register that lists only the carrier's own scans adds nothing.
+      const copies = await trackPostal(truncated, providerReplies({ upu: [['2026-01-25T10:00:00', 'EMD']] }));
+      expect(copies).toMatchObject({ source: 'royal-mail', attempts: [{ source: 'royal-mail' }, { source: 'UPU', kind: 'ok' }] });
+      expect(copies).not.toHaveProperty('direct');
     });
 
     it('keeps the carrier\'s own facts that the provider\'s history lacks, and the carrier\'s answer untouched', async () => {

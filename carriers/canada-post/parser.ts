@@ -9,8 +9,9 @@ import { comparablePlace } from '../../core/result/repeats.js';
 import { canadaProvinceTimeZone, countryCode, countryTimeZone, explicitOffsetTime, isoTime, usZipState } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { airportTimeZone, locatePlace, placeTimeZone, splitRegionTownZone } from '../../places/index.js';
-import { keepsZone, otherRegionZones, regionZone } from '../../places/zones.js';
+import { exchangeOfficeZone } from '../../places/exchangeOffices.js';
+import { locatePlace, placeTimeZone, splitRegionTownZone } from '../../places/index.js';
+import { otherRegionZones, regionZone } from '../../places/zones.js';
 import { canadaPostPackageStage, canadaPostScanStage, canadaPostStage, isKnownCanadaPostScan, PHOTO_CODE, RETURNED_TO_SENDER, SIGNATURE_CODES, statusForStage } from './status.js';
 
 export function normalizeCanadaPostNumber(raw: string): string {
@@ -121,14 +122,7 @@ function relayedClock(code: string, country: string, region: string, city: strin
   if (atDoor && !country && !city && destination) return { zone: townZone(destination) };
   const abroad = country !== '' && country !== 'CA';
   if (!abroad && (!EXCHANGE_SCANS.has(code) || (country === 'CA' && region))) return null;
-  return { zone: abroad ? countryTimeZone(country) ?? officeZone(country, city) ?? stateZone(country, city, destination, atDoor) ?? namedTownZone(country, city) : null };
-}
-
-/** The zone of a UPU office of exchange in a country of several clocks, by the airport its code names after the country's: "USLAXA". */
-function officeZone(country: string, office: string): string | null {
-  const [, home, airport] = /^([A-Z]{2})([A-Z]{3})[A-Z0-9]$/.exec(office) ?? [];
-  const zone = home === country && airport ? airportTimeZone(airport) : null;
-  return zone && keepsZone(country, zone) ? zone : null;
+  return { zone: abroad ? countryTimeZone(country) ?? (city.startsWith(country) ? exchangeOfficeZone(city) : null) ?? stateZone(country, city, destination, atDoor) ?? namedTownZone(country, city) : null };
 }
 
 /** The zone of a town named with its country alone. */

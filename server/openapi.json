@@ -717,7 +717,7 @@
           },
           "direct": {
             "$ref": "#/components/schemas/CarrierResult",
-            "description": "The carrier's own partial answer as it came, when a provider's fuller history became `result`."
+            "description": "The carrier's own partial answer as it came, when a provider's fuller history became `result` or UPU's rows joined it."
           },
           "handoff": {
             "type": "object",
@@ -961,6 +961,10 @@
                 "reporting_carrier": {
                   "type": "string",
                   "description": "The carrier a universal provider says reported the scan, by the name the provider gives it, or the catalog's where the provider's key for the carrier says more than its name."
+                },
+                "relayed_by": {
+                  "type": "string",
+                  "description": "Where the scan was read when not in the answer's own source: `UPU` on the rows its register of the posts' scans adds to a post's truncated history."
                 }
               },
               "additionalProperties": true

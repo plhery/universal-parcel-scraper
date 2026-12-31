@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { CarrierEvent } from '../core/result/index.js';
 import { airportTimeZone, carrierHomeZone, dateLocalClocks, locatePlace, placeTimeZone, splitRegionTownZone } from './index.js';
+import { exchangeOfficeZone } from './exchangeOffices.js';
 
 vi.setConfig({ testTimeout: 30_000 });
 
@@ -151,6 +152,8 @@ describe('placeTimeZone', () => {
     expect(airportTimeZone('BNE, AU')).toBe('Australia/Brisbane');
     expect(airportTimeZone('BNE, NZ')).toBeNull();
     expect(airportTimeZone('Example Airport')).toBeNull();
+    // An office of exchange is named after its country and airport.
+    expect(['USLAXA', 'BRCWBA', 'GBLAXA', 'LAX'].map(exchangeOfficeZone)).toEqual(['America/Los_Angeles', 'America/Sao_Paulo', null, null]);
   });
 });
 

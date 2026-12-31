@@ -70,6 +70,11 @@ export interface CarrierEvent extends JsonObject {
    */
   reporting_carrier?: string;
   /**
+   * Where the scan was read when not in the answer's own source: `UPU` on the rows its register of the posts' scans adds
+   * to a post's truncated history (`joinPostalRegister`).
+   */
+  relayed_by?: string;
+  /**
    * Where the carrier itself puts the scanning facility, when it says so. The
    * map uses it only where it agrees with the town in `location`.
    */

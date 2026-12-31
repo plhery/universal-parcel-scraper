@@ -5,6 +5,7 @@ import {
   mislabeledWallTime, canadaProvinceTimeZone, postalOfficeZone, regionHasTown, settleGuessedClocks, sharedClockZone, timeZoneCountry, townKey,
   usStateTimeZone, usZipState, zonedTime,
 } from './index.js';
+import { postalCountryZone } from './zones.js';
 
 describe('time policies', () => {
   it('keeps explicit offsets and rejects naive values', () => {
@@ -158,6 +159,7 @@ describe('time policies', () => {
     // A code's letters name its country, not a state.
     expect(postalOfficeZone('AZBAKA')).toBe('Asia/Baku');
     expect(postalOfficeZone('ARBUEA')).toBe('America/Argentina/Buenos_Aires');
+    expect(['CN', 'AR', 'ES', 'US'].map(postalCountryZone)).toEqual(['Asia/Shanghai', 'America/Argentina/Buenos_Aires', null, null]);
     // Several zones, islands on clocks of their own, and no office code.
     for (const code of ['AUSYDB', 'USJFKA', 'ESMADA', 'PTLISA', 'ZZXMPA', 'GBLAL', 'GBLALAX', 'gblala', 'AL1066', 'LONDON BPI']) {
       expect(postalOfficeZone(code), code).toBeNull();

@@ -328,6 +328,12 @@ it lacks, such as the estimate, destination, weight or who took the parcel, and 
 carrier gives its scans where the copies of them name none, and `direct` keeps the carrier's
 answer as it came. Otherwise, even when every fallback fails, the carrier's answer stands. Hosts that
 route lookups themselves apply the same rule with `isPartialAnswer` and `fillPartialAnswer`.
+UPU's register holds the posts' own scans of an item, its milestones without the stops between
+them, so its rows join a truncated history rather than replace it, each with `relayed_by: "UPU"`.
+Copies of the carrier's scans are left out, and the answer stays the carrier's (`source`). It takes
+the state of a UPU row only when that row is the newest of both and not behind the carrier, or is
+the item's end and the carrier's scans after it are transit scans within a day, uploaded late.
+A host joins them with `joinPostalRegister`.
 A carrier whose only rows are ones it holds back as written ahead of their clocks answers
 without history, with the reason `written_ahead` and their clocks in `writtenAhead`. A
 fallback's rows at those clocks, the same instant within a minute or the same wall time, are

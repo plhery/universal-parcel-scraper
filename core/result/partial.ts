@@ -14,6 +14,8 @@ import type { Stage } from '../../generated/catalog.js';
 import type { CarrierEvent, CarrierResult } from './index.js';
 import { withoutEvents } from './due.js';
 import { endEstimate, isFinalStage } from './final.js';
+import { announcedReturn, onReturnLeg } from '../status/returnLeg.js';
+import { withReturnStates } from '../status/returnState.js';
 import { deliveredToDoor } from './pickup.js';
 import { resolveResult, type ResolvedEvent, type ResolvedResult } from './resolve.js';
 
@@ -29,6 +31,7 @@ export const PROGRESS: Partial<Record<Stage, number>> = {
 /** A provider relaying the carrier's newest scan can drop its seconds. */
 const SAME_SCAN_MS = 60_000;
 const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
 
 /** The span of instants a clock can name: one with an offset, else its wall time in any zone, UTC−12 to UTC+14. */
 interface ClockSpan { earliest: number; latest: number }
@@ -113,17 +116,25 @@ const goesBack = (result: ResolvedResult): boolean =>
 /**
  * Whether a provider's answer should replace a partial direct one. It must hold more scans, name
  * no other carrier than `carriers` (any carrier when null), and not be behind the carrier's own
- * state. Clocks rule a provider out when even its latest reading is before the carrier's earliest
- * one. A final direct stage needs the same stage, or a history that reached it too with only
- * scans of an earlier rank after it, such as a scan uploaded after the delivery; otherwise an
- * earlier stage never replaces it. A different stage of the same rank, or an exception against
- * another stage, needs a newest scan that is certainly later. Two exceptions can be two problems,
- * so the provider's must be certainly no earlier, as when it relays the carrier's own. A return under
- * way goes on: the provider's can be on it too, or say that the sender has the parcel.
+ * state (`notBehind`).
  */
 function fuller(answer: ResolvedResult, direct: ResolvedResult, carriers: readonly string[] | null): boolean {
   if (scanCount(answer) <= scanCount(direct)) return false;
   if (carriers && typeof answer.discovered_carrier === 'string' && !namesOneOf(answer.discovered_carrier, carriers)) return false;
+  return notBehind(answer, direct);
+}
+
+/**
+ * Whether an answer is not behind the carrier's own state. Clocks rule a provider out when even its
+ * latest reading is before the carrier's earliest one. A final direct stage needs the same stage,
+ * or a history that reached it too with only scans of an earlier rank after it, such as a scan
+ * uploaded after the delivery; otherwise an earlier stage never replaces it. A different stage of
+ * the same rank, or an exception against another stage, needs a newest scan that is certainly
+ * later. Two exceptions can be two problems, so the provider's must be certainly no earlier, as
+ * when it relays the carrier's own. A return under way goes on: the provider's can be on it too,
+ * or say that the sender has the parcel.
+ */
+function notBehind(answer: ResolvedResult, direct: ResolvedResult): boolean {
   const ours = newestSpan(direct);
   const theirs = newestSpan(answer);
   if (ours && theirs && theirs.latest + SAME_SCAN_MS < ours.earliest) return false;
@@ -218,6 +229,79 @@ function withCarrierPlaces<T extends CarrierResult>(raw: T, answer: ResolvedResu
   return places.size ? { ...raw, events: raw.events!.map((event, index) => places.has(index) ? { ...event, location: places.get(index)! } : event) } : raw;
 }
 
+/** The postal union's register (GTT): each post's own scans of the item, not a competitor's reading of them. */
+const REGISTER = 'UPU';
+/** A post gives a number to another item after a year; an item's own scans don't lie this far apart. */
+const EARLIER_ITEM_MS = 180 * DAY_MS;
+
+/**
+ * Whether `row` is the newer of two scans. Clocks that can't tell, such as a wall clock of an unknown zone beside an
+ * instant, leave it to the rung of `PROGRESS`, then to the wall clocks.
+ */
+function newerScan(row: ResolvedEvent, scan: ResolvedEvent): boolean {
+  const [left, right] = [explicitOffsetTime(row.time), explicitOffsetTime(scan.time)];
+  if (left && right) return left.timestamp > right.timestamp;
+  const [theirs, ours] = [eventSpan(row), eventSpan(scan)];
+  if (theirs && ours && (theirs.earliest > ours.latest || theirs.latest < ours.earliest)) return theirs.earliest > ours.latest;
+  const [to, from] = [PROGRESS[row.stage], PROGRESS[scan.stage]];
+  if (to !== undefined && from !== undefined && to !== from) return to > from;
+  const wall = (event: ResolvedEvent) => String(event.local_time ?? event.time ?? '').slice(0, 19).replace(' ', 'T');
+  return wall(row) > wall(scan);
+}
+
+/**
+ * Whether a register's row is the carrier's `scan`, in the order the pairs are looked for: at its instant, then at its wall
+ * clock (`atClock`), in its stage before its rung, as an arrival and its presentation to customs can share a minute; in its
+ * stage at the same minute of an hour, for a row no zone dates, unless the scan is older than `older`, the register's next
+ * row with an instant; the same end within a day, as an item is delivered or returned once; or in its stage on the day that
+ * is all the carrier says of it.
+ */
+const COPIES: readonly ((row: ResolvedEvent, scan: ResolvedEvent, older: number) => boolean)[] = [
+  (row, scan) => row.stage === scan.stage && atInstant(row, scan),
+  (row, scan) => row.stage === scan.stage && atScan(row, scan),
+  (row, scan) => sameRung(row, scan) && atInstant(row, scan),
+  (row, scan) => sameRung(row, scan) && atScan(row, scan),
+  (row, scan, older) => {
+    const [theirs, ours] = [eventSpan(row), eventSpan(scan)];
+    return row.stage === scan.stage && row.instant === null && scan.instant !== null && theirs !== null && ours !== null
+      && theirs.earliest <= ours.latest && ours.earliest <= theirs.latest && Date.parse(scan.instant) >= older
+      && Math.floor(theirs.earliest / SAME_SCAN_MS) % 60 === Math.floor(ours.earliest / SAME_SCAN_MS) % 60;
+  },
+  (row, scan) => {
+    const [theirs, ours] = [eventSpan(row), eventSpan(scan)];
+    return row.stage === scan.stage && isFinalStage(row.stage) && theirs !== null && ours !== null
+      && theirs.earliest - ours.latest < DAY_MS && ours.earliest - theirs.latest < DAY_MS;
+  },
+  (row, scan) => row.stage === scan.stage && [scan.time, scan.local_time].some(clock => typeof clock === 'string'
+    && /^\d{4}-\d{2}-\d{2}$/.test(clock) && String(row.local_time ?? row.time).startsWith(clock)),
+];
+
+const atInstant = (row: ResolvedEvent, scan: ResolvedEvent): boolean => row.instant !== null && scan.instant !== null
+  && Math.abs(Date.parse(row.instant) - Date.parse(scan.instant)) < SAME_SCAN_MS;
+
+const sameRung = (row: ResolvedEvent, scan: ResolvedEvent): boolean =>
+  row.stage === scan.stage || (PROGRESS[row.stage] !== undefined && PROGRESS[row.stage] === PROGRESS[scan.stage]);
+
+const atScan = (row: ResolvedEvent, scan: ResolvedEvent): boolean =>
+  [scan.time, scan.local_time].some(clock => typeof clock === 'string' && atClock(row, clock));
+
+/**
+ * Whether `answer` is certainly newer than `direct` by the instants of both, in a stage of the same rung or one without a
+ * rung. `notBehind` reads the wall clock a carrier gives beside its instant too, which widens the instant by hours.
+ */
+function laterStage(answer: ResolvedResult, direct: ResolvedResult): boolean {
+  const [to, from] = [PROGRESS[answer.current_stage as Stage], PROGRESS[direct.current_stage as Stage]];
+  const newest = explicitOffsetTime(answer.events[0]?.time);
+  return newest !== null && (to === undefined || from === undefined || to === from) && [direct.last_update, direct.events[0]?.time]
+    .every(clock => (explicitOffsetTime(clock)?.timestamp ?? Infinity) + SAME_SCAN_MS < newest.timestamp);
+}
+
+/** The country of a register's office, by its code ("GBLALA") or its town's name ("London, GB"), or null for another place. */
+function officeCountry({ location }: ResolvedEvent): string | null {
+  const match = /^([A-Z]{2})[A-Z]{3}[A-Z0-9]$|, ([A-Z]{2})$/.exec(location ?? '');
+  return match?.[1] ?? match?.[2] ?? null;
+}
+
 /** A carrier's answer that holds only its current status or only part of its history. */
 export function isPartialAnswer(result: CarrierResult): boolean {
   return result.summary_only === true || result.history_truncated === true;
@@ -235,11 +319,98 @@ export function isPartialAnswer(result: CarrierResult): boolean {
 export function fillPartialAnswer<T extends CarrierResult>(carrier: string, number: string, direct: CarrierResult, answer: T): T | null {
   const ours = resolveResult(direct);
   const owners = parcelOwners(carrier, number, ours);
-  const ahead = withoutWrittenAhead(answer, direct.written_ahead ?? []);
-  const relayed = ahead && withoutOtherCarriers(ahead, owners);
+  const relayed = fallbackRows(answer, direct, owners);
   if (!relayed) return null;
   const theirs = resolveResult(relayed);
   return fuller(theirs, ours, owners) ? withCarrierFacts(withCarrierPlaces(relayed, theirs, ours), theirs, ours) : null;
+}
+
+/** A fallback's answer without the rows that are no scans of the carrier's: those it holds back and another carrier's. */
+function fallbackRows<T extends CarrierResult>(answer: T, direct: CarrierResult, owners: readonly string[] | null): T | null {
+  const ahead = withoutWrittenAhead(answer, direct.written_ahead ?? []);
+  return ahead && withoutOtherCarriers(ahead, owners);
+}
+
+/**
+ * A post's truncated history, `direct` (its own answer, none joined before), with the rows UPU's register of the posts'
+ * own scans holds beside it, each marked `relayed_by`, or null when it adds none. Unlike a provider's history the
+ * register's does not replace the carrier's: it lists the item's milestones, not the post's stops between them. A row
+ * that is one of the carrier's scans (`COPIES`), one to one, is left out. Rows half a year older than every scan of the
+ * carrier's are an earlier item's under the number. The carrier's state stays too, unless the register's newest row is
+ * the newest of both and not behind it (`notBehind`), or is the item's end with only transit scans of the carrier's
+ * within a day after it, uploaded late. The register gives a returned item the words of any other's: after a scan that
+ * has the carrier take it back its rows are read as that way (`announcedReturn`), and only the end of it moves the
+ * carrier's state.
+ */
+export function joinPostalRegister(carrier: string, number: string, direct: CarrierResult, answer: CarrierResult): CarrierResult | null {
+  const ours = resolveResult(direct);
+  const register = fallbackRows(answer, direct, parcelOwners(carrier, number, ours));
+  if (!register) return null;
+  const theirs = resolveResult(register);
+  /** The carrier's scans and, beside each, the place in the register of the row that is its copy. */
+  const rows = direct.events!.map((event, index) => ({ event, scan: ours.events[index]!, index: -1 }));
+  const clocks = ours.events.flatMap(event => eventSpan(event)?.earliest ?? []);
+  const oldest = clocks.length ? Math.min(...clocks) : -Infinity;
+  /** The rows that add nothing: an earlier item's, then the copies. */
+  const aside = new Set(theirs.events.flatMap((row, index) => (eventSpan(row)?.latest ?? oldest) < oldest - EARLIER_ITEM_MS ? [index] : []));
+  const older = theirs.events.map((_, index) => Date.parse(theirs.events.slice(index + 1).find(({ instant }) => instant !== null)?.instant ?? '') || -Infinity);
+  // Oldest first: of a day's rows the one a carrier tells by its day alone is the arrival, not the departure after it.
+  for (const copies of COPIES) {
+    for (let index = theirs.events.length - 1; index >= 0; index -= 1) {
+      const own = aside.has(index) ? undefined : rows.filter(row => row.index < 0 && copies(theirs.events[index]!, row.scan, older[index]!)).at(-1);
+      if (!own) continue;
+      own.index = index;
+      aside.add(index);
+    }
+  }
+  if (aside.size === theirs.events.length) return null;
+  // The rows with an instant find their place first; each of the others then goes between its neighbours in the register.
+  for (const dated of [true, false]) {
+    theirs.events.forEach((row, index) => {
+      if (aside.has(index) || (row.instant !== null) !== dated) return;
+      const isNeighbour = (other: typeof rows[number]) => other.index >= 0 && (!dated || !ours.events.includes(other.scan));
+      let at = 1 + rows.reduce((last, other, place) => isNeighbour(other) && other.index < index ? place : last, -1);
+      const next = rows.findIndex(other => isNeighbour(other) && other.index > index);
+      const end = next < 0 ? rows.length : next;
+      // The register's own order counts where it holds the scan too, unless the instants of both tell.
+      const newer = ({ scan, index: copied }: typeof rows[number]) => copied >= 0 && (row.instant === null || scan.instant === null
+        || Date.parse(row.instant) === Date.parse(scan.instant)) ? index < copied : newerScan(row, scan);
+      while (at < end && !newer(rows[at]!)) at += 1;
+      rows.splice(at, 0, { event: { ...register.events![index]!, relayed_by: REGISTER }, scan: row, index });
+    });
+  }
+  const joined: CarrierResult = { ...direct, history_truncated: true, events: rows.map(({ event }) => event) };
+  delete joined.summary_only;
+  const newest = theirs.events[0]!;
+  const above = rows.findIndex(({ scan }) => scan === newest);
+  const ended = above > 0 && isFinalStage(newest.stage) && rows.slice(0, above).every(({ scan }) =>
+    PROGRESS[scan.stage] !== undefined && PROGRESS[scan.stage]! <= PROGRESS.in_transit! && (eventSpan(scan)?.earliest ?? Infinity) - (eventSpan(newest)?.latest ?? -Infinity) < DAY_MS);
+  // The register's rows above the carrier's newest scan, and that one.
+  const leg = rows.slice(0, rows.findIndex(({ scan }) => scan === ours.events[0]) + 1).map(({ scan }) => scan);
+  const turned = leg.at(-1)!;
+  const issuer = number.slice(-2);
+  const isAbroad = (scan: ResolvedEvent) => ![null, issuer].includes(officeCountry(scan));
+  const arrivesAbroad = (scan: ResolvedEvent) => scan.provider_code === 'EMD' && isAbroad(scan);
+  const goesHome = (scan: ResolvedEvent) => scan.provider_code === 'EMD' ? officeCountry(scan) === issuer : scan.provider_code === 'EMC' && isAbroad(scan);
+  // The borders the register has the item cross before that scan: once abroad, it can have left for home already.
+  const crossed = theirs.events.filter(row => (arrivesAbroad(row) || goesHome(row)) && !leg.includes(row));
+  const back = leg.length > 1 && turned.return_state === 'under_way' && announcedReturn(leg, {
+    starts: scan => scan === turned || goesHome(scan),
+    shows: scan => scan === turned ? crossed.length > 0 && goesHome(crossed[0]!) && crossed.some(arrivesAbroad) : goesHome(scan),
+  });
+  if (back) {
+    leg.slice(0, Math.min(back.start + 1, leg.length - 1)).forEach(({ stage }, index) => Object.assign(joined.events![index]!, onReturnLeg(stage)));
+    const end = leg[0]!;
+    return end.stage !== 'delivered' && end.stage !== 'returned' ? withReturnStates({ ...joined, return_state: 'under_way' }) : { ...joined, status: 'exception',
+      current_stage: 'returned', current_stage_source: 'carrier_map', last_status_text: end.description, last_update: end.time ?? null, last_update_local: end.local_time };
+  }
+  const leads = above === 0 && (notBehind(theirs, ours) || laterStage(theirs, ours)) && !(theirs.current_stage === ours.current_stage && newest.instant === null);
+  if (isFinalStage(ours.current_stage) || !(leads || ended)) return joined;
+  for (const field of [...CARRIER_FACTS.flat(), ...CARRIER_STATE, 'return_state', 'last_update', 'last_update_local'] as const) delete joined[field];
+  for (const field of [...CARRIER_STATE, 'last_update', 'last_update_local'] as const) {
+    if (register[field] !== undefined) Object.assign(joined, { [field]: register[field] });
+  }
+  return withCarrierFacts(joined, theirs, ours);
 }
 
 /**

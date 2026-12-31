@@ -179,7 +179,8 @@ install to carriers.
 
 **Fallbacks.** When an adapter finds no history, the lookup moves to the universal trackers
 you enabled. When it finds only a current status or its newest scans, the tracker asks them
-too and takes a fuller history that is not behind the carrier's. Only UPU is on by default.
+too and takes a fuller history that is not behind the carrier's. Only UPU is on by default: the
+posts' own register, whose scans join the carrier's.
 Each one you enable receives the tracking number.
 
 ```js
