@@ -1476,6 +1476,15 @@
     "carriers": [
       "purolator",
       "tnt-au",
+      "pakistan-post"
+    ],
+    "reason": "Three letters and nine digits, as Purolator's lettered PINs and TNT Australia's consignments. RGL opens Pakistan Post's registered articles, whose serials have grown to nine digits, so its tracker is asked first."
+  },
+  {
+    "shape": "A{3}9{9}",
+    "carriers": [
+      "purolator",
+      "tnt-au",
       "lx-pantos"
     ],
     "reason": "Purolator's lettered PINs and TNT Australia's domestic consignments print three letters and nine digits, and so do LX Pantos's express house bills, P, the origin country, the year and seven digits. No rule decides; recognition asks them in turn. TNT is not offered, because tnt.com refuses TNT Australia's consignments."

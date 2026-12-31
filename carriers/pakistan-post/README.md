@@ -57,9 +57,9 @@ delivers it. A code ending `PK` only suggests Pakistan Post, which recognition a
 item from abroad bound for Pakistan is handed to Pakistan Post under the sending post's number.
 
 Domestic registered letters and parcels quoted by customers are `RGL` or `PAR` followed by eight
-digits; a low-confidence rule makes preflight ask Pakistan Post about them. No public page shows
-one with nine digits, so those are looked up only when Pakistan Post is chosen. The samples and
-their sources are in [`numbers.json`](numbers.json).
+digits; a low-confidence rule makes preflight ask Pakistan Post about them, and about `RGL` with
+nine digits, which its tracker answers. Other services and lengths are looked up only when Pakistan
+Post is chosen. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

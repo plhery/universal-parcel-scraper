@@ -107055,7 +107055,7 @@
     ],
     "detectionRules": [
       {
-        "pattern": "^(?:RGL|PAR)\\d{8}$",
+        "pattern": "^(?:RGL\\d{8,9}|PAR\\d{8})$",
         "confidence": "low"
       },
       {
