@@ -1042,7 +1042,17 @@
       "language": "zh",
       "confirmedBy": "live",
       "firstSeen": "2026-12-08",
-      "note": "Handed to the depot; DPD's backlog delays its collection."
+      "note": "Handed to the depot; DPD's backlog delays its collection.",
+      "template": "delayed"
+    },
+    {
+      "wording": "因新年假期提取转运会有延迟",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "The New Year holiday delays the collection and the onward transport after the destination's clearance: still on its way.",
+      "template": "delayed"
     },
     {
       "wording": "已交仓未提取核实中",
@@ -1221,7 +1231,8 @@
       "language": "zh",
       "confirmedBy": "live",
       "firstSeen": "2026-11-07",
-      "note": "An inspection on the road to Hong Kong delayed the parcel, so a new flight is booked: it waits for that flight, not on a problem."
+      "note": "An inspection on the road to Hong Kong delayed the parcel, so a new flight is booked: it waits for that flight, not on a problem.",
+      "template": "delayed"
     },
     {
       "wording": "Export Clearance",
