@@ -292,8 +292,7 @@ describe('Stone3PL', () => {
       ['2030-01-24T14:00:00+08:00', undefined, 'Shipment information received', 'registered'],
     ]);
     expect(result.events!.every(event => event.stage_source === 'carrier_map')).toBe(true);
-    expect(result.events!.filter(event => !scanTemplate('stone3pl', { providerCode: '1', description: event.description!, stage: event.stage! }))
-      .map(event => event.description)).toEqual(['Arrived at origin facility']);
+    expect(result.events!.every(event => scanTemplate('stone3pl', { providerCode: '1', description: event.description!, stage: event.stage! }))).toBe(true);
     // The whole sentence, as an earlier release kept it, reads the same.
     expect(statusMapAnswer({ carrier: 'stone3pl', providerCode: '1', description: 'sydney, new south wales, au start customs clearance' })).toEqual({ kind: 'mapped', stage: 'customs' });
     expect(['In Start Customs Clearance today', 'Returned, AU Customs Cleared', 'XQ Start Customs Clearance'].map(stone3plStage)).toEqual([undefined, undefined, undefined]);

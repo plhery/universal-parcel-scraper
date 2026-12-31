@@ -676,6 +676,15 @@
       "template": "out_for_delivery_today"
     },
     {
+      "wording": "Nous n'avons pas pu livrer votre colis",
+      "language": "fr",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "The French of the next row.",
+      "template": "delivery_failed"
+    },
+    {
       "wording": "We couldn't deliver your parcel We couldn't deliver your parcel",
       "language": "en",
       "stage": "failed_attempt",
