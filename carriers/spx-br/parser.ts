@@ -300,7 +300,7 @@ function summarize(scans: readonly Scan[]): CarrierResult {
 
   // A return to the seller starts the way back: the sorting scans since then carry the parcel back, unless a round
   // takes it to the buyer again.
-  markSpxReturn(events, isSpxBrReturn);
+  markSpxReturn(events, (event) => isSpxBrReturn(event.provider_code ?? ''));
 
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);

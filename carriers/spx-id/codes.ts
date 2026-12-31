@@ -65,15 +65,16 @@ const AT_RECIPIENT: ReadonlySet<string | undefined> = new Set<Stage>(['out_for_d
 /**
  * Put the scans of a return, newest first in `events`, on the return leg. Between its return codes a parcel gives the
  * same transit scans as on the way out ("A104", "F510"): they are the return's too, unless a delivery round follows
- * them before the next return code.
+ * them before the next return code. `returns` says which scans are a return's, by SPX's code unless given.
  */
-export function markSpxReturn(events: readonly CarrierEvent[], returns: (code: string) => boolean = (code) => SPX_RETURN_CODES.has(code)): void {
+export function markSpxReturn(events: readonly CarrierEvent[],
+  returns: (event: CarrierEvent) => boolean = (event) => SPX_RETURN_CODES.has(event.provider_code ?? '')): void {
   const mark = (event: CarrierEvent) => Object.assign(event,
     { ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}), provider_leg: 'return' });
   let returning = false;
   let since: CarrierEvent[] = [];
   for (const event of [...events].reverse()) {
-    if (returns(event.provider_code ?? '')) {
+    if (returns(event)) {
       [...since, event].forEach(mark);
       returning = true;
       since = [];
