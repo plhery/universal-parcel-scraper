@@ -6,21 +6,22 @@ on its tracker. Tracked through the lookup its tracking page makes.
 
 ## How it works
 
-1. `direct`: one `POST https://gtw.skypostal.com/api/secure`, sealed as the tracking page seals
+1. `direct`, without a browser service: one `POST https://gtw.skypostal.com/api/secure`, sealed as the tracking page seals
    it. The body is `{"payload":"…"}`, the lookup
    `{"action":"asyncSingleTracking","trackingSearch":"{number}","lngCode":"ENG",…}` sealed with
    AES-256-GCM under a key PBKDF2 derives from a passphrase in the page's script. The `x-guid`,
    `x-skpdata` and `x-sdata` headers carry a fresh visitor id and the visitor's details sealed
    under half the id's MD5, and the lookup names the guest account the script uses for every
    visitor. It needs no cookie, session or browser. The reply is sealed the same way and holds
-   the scans, newest first.
-2. `prindel`, after a challenge: the gateway's firewall turns away a lookup without the
-   `x-turnstile-token` header the page adds from its Turnstile widget. Prindel, the courier that
+   the scans, newest first. The gateway's firewall turns away a lookup without the
+   `x-turnstile-token` header the page adds from its Turnstile widget, so a host with a browser
+   service leaves this request out.
+2. `prindel`, first with a browser service, else after that refusal: Prindel, the courier that
    clears and delivers SkyPostal's parcels in Colombia, finds them under the same `SKAMZUS` number on its
    own page, `GET https://www.prindel.com.co/tracking/?code={number}`, whose HTML holds the steps with no
    bot check. A number it does not have reads "GUIA NO ENCONTRADA", as every parcel to another country
-   and one still on its way to Colombia do: SkyPostal's refusal then stays the answer.
-3. `trawl`, when Prindel has no answer either: the browser service opens
+   and one still on its way to Colombia do: the page is asked then, or SkyPostal's refusal stays the answer.
+3. `trawl`, when Prindel has no answer: the browser service opens
    `tracking.skypostal.com/?trck_number={number}&lng_code=ENG`, presses Search once the widget holds
    a token and passes on the reply to that one lookup, opened and cut to the scans' fields
    ([helper](../../trawl/skypostal-browser.mjs)). When the scans leave the number unnamed, it waits

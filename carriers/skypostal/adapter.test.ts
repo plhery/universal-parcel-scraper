@@ -411,14 +411,14 @@ describe('SkyPostal browser recovery', () => {
     const instance = adapter({ fetcher, recorder, env: {}, trawl: { scrape } as unknown as TrawlClient, browserExecutablePath: null });
     return { instance, fetcher, scrape, page, row, recorder };
   };
-  it('recovers a lookup the firewall turned away through the page, while HTTP recognition stays without the browser', async () => {
+  it('reads the page after Prindel without the plain request the firewall turns away, while HTTP recognition stays without the browser', async () => {
     const f = setup();
     await expect(f.instance.track({ number: DELIVERED })).resolves.toMatchObject({ current_stage: 'delivered' });
-    expect(f.fetcher.mock.calls.map(([url]) => String(url))).toEqual([SKYPOSTAL_API, prindelPageUrl(DELIVERED)]);
+    expect(f.fetcher.mock.calls.map(([url]) => String(url))).toEqual([prindelPageUrl(DELIVERED)]);
     expect(f.scrape).toHaveBeenCalledOnce();
     expect(f.scrape).toHaveBeenCalledWith(expect.objectContaining({ url: f.page.url, skipHttp: true, maxTier: 3, captureResponses: [SKYPOSTAL_API] }),
       expect.objectContaining({ signal: expect.any(AbortSignal), requireSolved: false, fetcher: f.fetcher, captureWindow: 'last' }));
-    expect(f.recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'trawl', fallbackReason: 'challenge', outcome: 'ok' }));
+    expect(f.recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'trawl', fallbackFrom: 'prindel', fallbackReason: 'indeterminate', outcome: 'ok' }));
     await expect(f.instance.recognize!(DELIVERED)).rejects.toMatchObject({ kind: 'challenge' }); expect(f.scrape).toHaveBeenCalledOnce();
   });
   it('leaves the page for a while after three refusals in a row, recognition included', async () => {
@@ -429,10 +429,7 @@ describe('SkyPostal browser recovery', () => {
     await expect(instance.recognizeWithBrowser!(DELIVERED)).rejects.toMatchObject({ kind: 'challenge' });
     expect(f.scrape).toHaveBeenCalledTimes(3);
   });
-  it('asks the page only after a challenge, and reads its unknown-number answer as not found', async () => {
-    const answered = setup(); answered.fetcher.mockImplementation(async () => sealed(fixture('delivered')));
-    await expect(answered.instance.track({ number: DELIVERED })).resolves.toMatchObject({ current_stage: 'delivered' });
-    expect(answered.scrape).not.toHaveBeenCalled();
+  it('reads the page’s unknown-number answer as not found', async () => {
     const unknown = setup(); unknown.row.body = JSON.stringify(fixture('not-found'));
     await expect(unknown.instance.track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'not_found' });
   });

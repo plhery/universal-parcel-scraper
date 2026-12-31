@@ -173,24 +173,24 @@ export class SkypostalTracker {
       }
       throw new IndeterminateError(PROVIDER, 'SkyPostal answered for another shipment');
     };
-    // The gateway's firewall turns away a lookup without the page's Turnstile token. Prindel's open page then shows a
-    // parcel it has in Colombia; for any other, the page in the browser service earns a token.
+    // The gateway's firewall turns away a lookup without the page's Turnstile token, so with a browser service, whose
+    // page earns one, the plain request is left out. Prindel's open page shows a parcel it has in Colombia before that.
     const challenged = (error: unknown) => carrierErrorKind(error) === 'challenge';
-    let turnedAway = false;
     return runSteps({ carrier: 'skypostal', budgetMs: context.budgetMs ?? (this.options.trawl ? 90_000 : 30_000), signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'direct', run: ({ signal, remainingMs }) => read(signal, this.options.trawl ? Math.min(20_000, remainingMs) : remainingMs) },
+      { id: 'direct', enabled: !this.options.trawl, run: ({ signal, remainingMs }) => read(signal, remainingMs) },
       { id: 'prindel', enabled: PRINDEL_NUMBER.test(number), recovers: challenged, run: async ({ signal, remainingMs, previousError }) => {
-        turnedAway = true;
         try {
           return await this.prindel(number, signal, this.options.trawl ? Math.min(PRINDEL_MS, remainingMs) : remainingMs);
         } catch (error) {
-          // A parcel Prindel does not have, or no answer from its site, says nothing of SkyPostal's: the refusal stands.
-          if (['not_found', 'rate_limited', 'challenge'].includes(carrierErrorKind(error) ?? '')) throw previousError;
-          throw error;
+          // A parcel Prindel does not have, or no answer from its site, says nothing of SkyPostal's: its refusal stands,
+          // or its page is still to be asked.
+          if (!['not_found', 'rate_limited', 'challenge'].includes(carrierErrorKind(error) ?? '')) throw error;
+          if (previousError instanceof Error) throw previousError;
+          throw new IndeterminateError(PROVIDER, 'Prindel does not tell the parcel, which leaves it to SkyPostal\'s page', { cause: error });
         }
       } },
-      { id: 'trawl', enabled: !!this.options.trawl, recovers: (error) => turnedAway || challenged(error),
+      { id: 'trawl', enabled: !!this.options.trawl, recovers: () => true,
         run: ({ signal, remainingMs }) => this.browser(number, signal, remainingMs) },
     ]);
   }

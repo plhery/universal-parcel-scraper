@@ -76,9 +76,11 @@ describe('SkyPostal lookups its firewall turns away', () => {
   it('answers with Prindel’s page and opens no browser, for a lookup and for recognition', async () => {
     const f = setup(html(page), true);
     await expect(f.instance.track({ number: NUMBER })).resolves.toMatchObject({ current_stage: 'delivered' });
-    expect(f.asked()).toEqual([SKYPOSTAL_API, prindelPageUrl(NUMBER)]);
-    expect(f.recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'prindel', fallbackReason: 'challenge', outcome: 'ok' }));
+    expect(f.asked()).toEqual([prindelPageUrl(NUMBER)]);
+    expect(f.recorder.step).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ step: 'prindel', outcome: 'ok' }));
     await expect(f.instance.recognize!(NUMBER)).resolves.toMatchObject({ known: true, finished: true });
+    // Without a browser service SkyPostal's own lookup is asked first.
+    expect(f.asked().slice(1)).toEqual([SKYPOSTAL_API, prindelPageUrl(NUMBER)]);
     expect(f.scrape).not.toHaveBeenCalled();
   });
 
