@@ -114,9 +114,9 @@ function slipRead(number: string): string | undefined {
  * among the digits (NGO, eleven digits) is a zero typed as a letter: no carrier issues such a number, and
  * Speedaf's tracker knows it with the zero. Evri UK's C00HHA barcodes hold two zeros after the C, so a letter O there is a zero typed
  * as a letter: no carrier issues C, a letter O, HHA and ten digits, and Evri's tracker knows the
- * number with the zeros. Its H and T barcodes carry a digit in their second place, a zero in every public number, and
- * ten digits at their end, so a letter O in either place is a zero typed as a letter when Evri's check digit fails as typed
- * and holds with the zero: no carrier issues such a number with the letter, and Evri's tracker knows it with the zero. The service
+ * number with the zeros. Its H and T barcodes go on with a zero and another digit, or with two letters other than O, and end in
+ * ten digits, so a letter O in any of these places is a zero typed as a letter when Evri's check digit fails as typed
+ * and holds with the zeros: no carrier issues such a number with the letter, and Evri's tracker knows it with the zeros. The service
  * code IAA in them is easily read off a label as 1AA, which no known Evri barcode holds, so that 1 is the letter I when the check digit
  * fails as typed and holds with the letter: Evri's tracker knows the number with it. JiaYou's references, JY or GV and two digits, go on with CAA0, a letter and nine digits,
  * so a letter O after CAA is that zero: no carrier issues them with CAAO, and JiaYou's tracker
@@ -225,10 +225,10 @@ export function normalizeTrackingNumber(raw: string): string {
   }
   const evri = /^C([0O]{2})(HHA\d{10})$/.exec(value);
   if (evri?.[1]!.includes('O')) return `C00${evri[2]}`;
-  // Evri's H and T barcodes, with a digit in their second place and ten digits after five characters.
-  const evriParcel = /^([HT])([\dO])([\dA-Z]{4})([\dO]{10})$/.exec(value);
+  // Evri's H and T barcodes, with digits in their second and third places and ten digits after three more characters.
+  const evriParcel = /^([HT])([\dO]{2})([\dA-Z]{3})([\dO]{10})$/.exec(value);
   if (evriParcel && (evriParcel[2]! + evriParcel[4]!).includes('O') && !CHECKSUMS.evri(value)) {
-    const zero = `${evriParcel[1]}${evriParcel[2]!.replace('O', '0')}${evriParcel[3]}${evriParcel[4]!.replace(/O/g, '0')}`;
+    const zero = `${evriParcel[1]}${evriParcel[2]!.replace(/O/g, '0')}${evriParcel[3]}${evriParcel[4]!.replace(/O/g, '0')}`;
     if (CHECKSUMS.evri(zero)) return zero;
   }
   const evriService = /^([HT]\d{2})1(AA\d{10})$/.exec(value);
