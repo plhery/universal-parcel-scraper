@@ -240,6 +240,10 @@ export function parseCourierCenter(html: string, raw: string): CarrierResult {
   const waiting = delivery
     ? lastMovement(before) === 'ready_for_pickup' ? before.find((event) => event.stage === 'ready_for_pickup') : undefined
     : stage === 'ready_for_pickup' && !summaryStage?.settles ? scanned : undefined;
+  // The message that it stays there some more days names no shop: the one before it does.
+  const stay = waiting ? events.slice(events.indexOf(waiting)) : [];
+  const came = stay.findIndex((event) => event.stage !== undefined && event.stage !== 'ready_for_pickup');
+  const shop = stay.slice(0, came < 0 ? stay.length : came).find((event) => SHOP.test(event.description ?? ''));
   // The newest delivery that names who took the parcel.
   const signatory = scans.find((scan) => scan.signatory)?.signatory;
   return {
@@ -253,7 +257,7 @@ export function parseCourierCenter(html: string, raw: string): CarrierResult {
     ...(partner ? partnerOf(partner, events) : {}),
     ...recipient,
     ...(signatory ? { signed_by: signatory } : {}),
-    ...shopOf(waiting),
+    ...shopOf(shop),
     events,
   };
 }

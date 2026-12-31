@@ -141,7 +141,15 @@ describe('Courier Center HTTP adapter', () => {
       .replace('[Εστάλη μήνυμα ενημέρωσης για σημερινή παράδοση της αποστολής]', `[${message}]`)), DELIVERED);
     expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'CC ΠΑΡΑΔΕΙΓΜΑ\nΟΔΟΣ ΔΕΙΓΜΑΤΟΣ 1\n99999 ΠΟΛΗ ΔΕΙΓΜΑΤΟΣ' });
     // The shop's stay for some more working days, in the page's own words; today's round moves nothing.
-    expect(told('Η αποστολή σας θα παραμείνει στο κατάστημα για τις επόμενες 3 εργάσιμες μέρες').current_stage).toBe('ready_for_pickup');
+    const STAYS = 'Η αποστολή σας θα παραμείνει στο κατάστημα για τις επόμενες 3 εργάσιμες μέρες';
+    expect(told(STAYS).current_stage).toBe('ready_for_pickup');
+    // It names no shop, which the message before it does, unless the parcel left that one meanwhile.
+    const then = (...between: string[]) => told(message, (html) => {
+      const row = html.match(ROWS)!.find((written) => written.includes(NEWEST))!;
+      return html.replace(row, [`[${STAYS}]`, ...between].map((scan) => row.replace(NEWEST, scan.replace(/^\[/, 'ΑΠΟΣΤΟΛΗ ΕΝΗΜΕΡΩΣΗΣ ΠΑΡΑΛΗΠΤΗ ΣΤΟ ΤΗΛΕΦΩΝΟ: [*******00000] ΜΕ ΘΕΜΑ: ['))).join('') + row);
+    });
+    expect(then()).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: expect.stringMatching(/^CC ΠΑΡΑΔΕΙΓΜΑ\n/) });
+    expect(then('ΣΕ ΔΙΑΝΟΜΕΑ ΠΡΟΣ ΠΑΡΑΔΟΣΗ')).not.toHaveProperty('pickup_point');
     expect(told(`Εστάλη μήνυμα ενημέρωσης για σημερινή παράδοση της αποστολής ${IN_TRANSIT}`).current_stage).toBe('out_for_delivery');
   });
 
