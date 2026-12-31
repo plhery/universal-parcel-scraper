@@ -375,8 +375,8 @@ describe('locatePlace', () => {
     expectPlace('HONG KONG - HONG KONG SAR, CHINA', { country: 'HK', name: 'Hong Kong', latitude: 22.28, longitude: 114.18 });
     // China's name after it, and its airport's, which has the country's name, are Hong Kong's too.
     expectPlace('Hong Kong, 999077, CN', { country: 'HK', name: 'Hong Kong', latitude: 22.28, longitude: 114.18 });
-    for (const [text, carriers] of [['Hongkong International Airport - China', []], ['Hong Kong International Airport', ['sf-express']]] as const) {
-      expect(locatePlace(text, { carriers: [...carriers] }), text).toMatchObject({ country: 'HK', precision: 'city', site: 'Hong Kong International Airport' });
+    for (const [text, carriers] of [['Hongkong International Airport - China', []], ['HK international airport', []], ['Hong Kong International Airport', ['sf-express']]] as const) {
+      expect(locatePlace(text, { carriers: [...carriers] }), text).toMatchObject({ country: 'HK', precision: 'city', name: 'Hong Kong', site: 'Hong Kong International Airport' });
     }
     expect(['HONGKONG CN', '香港 CN', '澳门 CN', 'HONGKONG AIRPORT CN'].map((text) => place(text)?.country)).toEqual(['HK', 'HK', 'MO', 'HK']);
     // A city of China beside them is where the parcel is or goes.
@@ -1274,7 +1274,7 @@ describe('locatePlace', () => {
     expect(place('Benito Juárez, Ciudad de México', ['MX'])).toMatchObject({ precision: 'city', latitude: 19.372, longitude: -99.158 });
     expect(place('Benito Juárez, CDMX', ['MX'])).toMatchObject({ precision: 'city', latitude: 19.372, longitude: -99.158 });
     // The airport of that name is not in the borough.
-    expect(place('Mexico City Benito Juárez International Airport', ['MX'])).toMatchObject({ precision: 'city', latitude: 19.436, longitude: -99.07 });
+    expect(place('Mexico City Benito Juárez International Airport', ['MX'])).toMatchObject({ precision: 'city', name: 'Mexico City', latitude: 19.436, longitude: -99.07 });
     expect(place('Ciudad de México', ['MX'])).toMatchObject({ precision: 'city', latitude: 19.428, longitude: -99.128 });
     // By its old name too, in whichever country the parcel is.
     expect(place('Distrito Federal', ['MX'])).toMatchObject({ precision: 'country', country: 'MX' });

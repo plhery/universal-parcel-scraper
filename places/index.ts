@@ -981,8 +981,8 @@ function candidates(data: Gazetteer, key: string, carriers: readonly string[]): 
     country: hub.country, admin1: hub.admin1 ?? '', admin2: '', latitude: point.latitude, longitude: point.longitude,
     thousands: HUB_THOUSANDS, alternate: false, name: hub.town ?? '', hub: true,
     ...(airport ? { site: airport.name } : hub.site ? { site: hub.site } : {}),
-    // The town a carrier's own site is in, not the site's words: "Sortownia Lisi Ogon" is in Lisi Ogon.
-    ...(hub.site || (hub.carriers && hub.town) ? { named: true } : {}),
+    // The town a carrier's own site or an airport is in, not the site's words: "Sortownia Lisi Ogon" is in Lisi Ogon.
+    ...(hub.site || (hub.town && (hub.carriers || key.split(' ').some((word) => AIRPORT_WORDS.has(word)))) ? { named: true } : {}),
     ...(hub.carriers ? { own: true } : {}),
     ...(hub.main ? { main: true, people: Math.max(HUB_THOUSANDS, people) } : {}),
   }];

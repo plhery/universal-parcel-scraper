@@ -89,7 +89,10 @@ describe('tracking places', () => {
       ['Italy, Province of Milan', 'IT', 'IT', 'Province of Milan'], ['LUXEMBOURG, LUXEMBOURG REGION', 'LU', 'LU', 'LUXEMBOURG'],
       // Part of the town's name, a namesake placed elsewhere, a postcode alone, or a hub named after its country.
       ['TREMBLAY EN FRANCE FR', 'FR', 'FR', 'TREMBLAY EN FRANCE'], ['Ciudad de México, MX', 'MX', 'MX', 'Ciudad de México'], ['Georgia, Atlanta', 'US', null, 'Georgia, Atlanta'],
-      ['Bulgaria, 1000', 'BG', null, 'Bulgaria, 1000'], ['Mexico Center', 'MX', null, 'Mexico Center']] as const) {
+      ['Bulgaria, 1000', 'BG', null, 'Bulgaria, 1000'], ['Mexico Center', 'MX', null, 'Mexico Center'],
+      // China after a place in Hong Kong or Macao is not said twice.
+      ['Hongkong International Airport - China', 'HK', 'HK', 'Hongkong International Airport'], ['Hong Kong SAR, China', 'HK', 'HK', ''],
+      ['Taipa, CN', 'MO', 'MO', 'Taipa'], ['Shenzhen, CN', 'CN', 'CN', 'Shenzhen']] as const) {
       expect(trackingPlace(location, { placed }), location).toEqual({ country, place });
     }
     // Words alone are read as they are written.

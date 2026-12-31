@@ -244,6 +244,10 @@ export function trackingPlace(location: string, context: PlaceContext = {}): Tra
   if (!placed) return writtenPlace(location, context);
   const text = location.trim().replace(DEPOT_NUMBER, '');
   const written = writtenPlace(text, context);
+  // "Hongkong International Airport - China" is in Hong Kong, whose name needs no China after it.
+  if (written.country === 'CN' && written.place && written.place.length < text.length && (placed === 'HK' || placed === 'MO')) {
+    return { ...trackingPlace(written.place.replace(/\s+SAR$/i, ''), context), country: placed };
+  }
   const { country, place } = written.country && written.country !== placed ? { country: placed, place: text } : written;
   const rest = withoutOwnCountry(place, country, placed);
   return { country: rest === place ? country : placed, place: capitalized(rest, placed) };
