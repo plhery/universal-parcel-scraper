@@ -287,6 +287,10 @@ describe('Russian Post anonymous tracking', () => {
     expect(waiting).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(waiting).not.toHaveProperty('pickup_deadline');
     expect(waiting.events!.map((event) => [event.stage, event.return_state])).toEqual(Array(4).fill(['exception', 'under_way']));
+    // An item nobody collected taken into temporary storage, whichever attribute the operation carries.
+    for (const code of ['23.0', '23.2']) {
+      expect(statusMapAnswer({ carrier: 'russian-post', providerCode: code, description: 'Accepted for temporary storage' }), code).toEqual({ kind: 'mapped', stage: 'exception' });
+    }
     body[0]!.trackingItem.trackingHistoryItemList.unshift(row(2, 25, 'Delivered', '2026-03-13T10:00:00.000+03:00'));
     expect(parseRussianPost(body, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(parseRussianPost(body, NUMBER).delivered_at).toBeUndefined();

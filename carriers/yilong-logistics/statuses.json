@@ -27,6 +27,8 @@
     {"wording": "The shipment arrived in the region of recipient and will be transported to the delivery base in the next step.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "DHL's centre in the recipient's region, on the way to the delivery base.", "template": "arrived_delivery_region"},
     {"wording": "The shipment has been loaded onto the delivery vehicle. Delivery is expected to take place today.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "DHL's round."},
     {"wording": "Delivery not possible. Forwarding in postal retail outlet", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-30", "template": "failed_to_pickup_point", "note": "DHL's round did not deliver and takes the parcel to a post office."},
+    {"wording": "Ready for pickup next business day", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "pickup_next_working_day", "note": "DHL's parcel on its way to the post office, which hands it over from the next working day: nobody can collect it yet."},
+    {"wording": "Ready for pick-up from retail outlet", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "ready_at_shop", "note": "DHL's post office or shop has the parcel for the recipient."},
     {"wording": "The shipment has been successfully delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "DHL's delivery, after its round; the shared wording rules read it the same."}
   ]
 }

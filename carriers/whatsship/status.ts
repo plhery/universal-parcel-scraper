@@ -100,6 +100,11 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   // GOFO's sorting centre in France, taking the parcel over after that hand-over, sending it on, and the depot of the round.
   ['arrived at sorting center', 'in_transit'],
   ['arrived at the sorting center', 'in_transit'],
+  // The Dutch one sending the parcel on, then its depot near the recipient, the sorting for the round and the round.
+  ['departed from the sorting center', 'in_transit'],
+  ['arrived in your region', 'in_transit'],
+  ['preparing for delivery', 'in_transit'],
+  ['out for delivery with the courier', 'out_for_delivery'],
   ['the package left sorting center', 'in_transit'],
   ['arrived at gofo regional destination facility', 'in_transit'],
   ['departed gofo regional hub', 'in_transit'],

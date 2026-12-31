@@ -215,6 +215,11 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Shipping Label Created', { status: 'pending', stage: 'registered' }],
   // Royal Mail's notice that the sender has despatched the item, before Royal Mail has it, as Royal Mail's map reads it.
   ['Sender has despatched item', { status: 'pending', stage: 'registered' }],
+  // Swiss Post's office of exchange after the hand-over: it takes the item in, has it back from customs and sends it on
+  // inside the country.
+  ['Item received at OE (OE)', { status: 'in_transit', stage: 'in_transit' }],
+  ['Item accepted from customs office', { status: 'in_transit', stage: 'in_transit' }],
+  ['Item has left OE for domestic channels (OE)', { status: 'in_transit', stage: 'in_transit' }],
   // Royal Mail's scan at each of its sites after the hand-over, relayed several times a day before the round: Royal Mail's
   // own map cannot place it among its movement scans.
   ['Item Received', { status: 'in_transit', stage: 'in_transit' }],

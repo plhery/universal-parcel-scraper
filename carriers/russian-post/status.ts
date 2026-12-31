@@ -30,7 +30,7 @@ const LISTED: readonly (readonly [Stage, string])[] = [
   ['failed_attempt', '22.1 22.2 22.3 22.4 22.6 22.7 22.8 22.9 50.1 50.2 50.3 50.4 50.5 50.6 50.7 50.8 51.1 51.2 51.3 51.4 57.0'],
   // An address in doubt, a term that ended, an item missing, examined or stopped, or a hand-over or a release refused.
   ['exception', '4.6 4.11 5.1 5.2 5.8 7.1 7.2 7.3 7.4 8.21 8.29 8.40 8.41 8.47 8.53 8.65 14.4 14.9 14.14 14.17 14.20 14.22 14.23 14.25'],
-  ['exception', '15.0 16.0 17.0 18.0 22.5 23.0 38.4 38.13 40.3 46.0 51.5 1027.1 1027.2 1027.3 1027.4'],
+  ['exception', '15.0 16.0 17.0 18.0 22.5 23.0 23.2 38.4 38.13 40.3 46.0 51.5 1027.1 1027.2 1027.3 1027.4'],
   // Handed back to its sender, or to the client who sent it.
   ['returned', '2.16 2.20 2.22 2.24 2.28 2.29 2.30 2.31 62.0'],
 ];

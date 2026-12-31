@@ -3425,7 +3425,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "Swiss Post, relayed: the item back with the post after its customs, not its first acceptance."
+      "note": "Swiss Post, relayed: the item back with the post after its customs, not its first acceptance.",
+      "template": "customs_cleared"
     },
     {
       "wording": "Item received at OE (OE)",
@@ -3433,7 +3434,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "Swiss Post, relayed: its office of exchange taking the item in on arrival, not its first acceptance."
+      "note": "Swiss Post, relayed: its office of exchange taking the item in on arrival, not its first acceptance.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Item has left OE for domestic channels (OE)",
@@ -3441,7 +3443,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "Swiss Post, relayed: the office of exchange sending the item on inside the country."
+      "note": "Swiss Post, relayed: the office of exchange sending the item on inside the country.",
+      "template": "departed_facility"
     },
     {
       "wording": "Sorting - forwarding",
@@ -3919,6 +3922,24 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "shipment_data_received"
+    },
+    {
+      "wording": "Processing at Designated Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "The last mile in the United States after the hand-over to it: one of its facilities processing the parcel.",
+      "template": "processing_at_facility"
+    },
+    {
+      "wording": "In transit to destination facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "The same last mile: the parcel on its way to the facility that delivers it.",
+      "template": "to_next_facility"
     },
     {
       "wording": "Ready for Departure",

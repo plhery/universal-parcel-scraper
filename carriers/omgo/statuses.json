@@ -421,7 +421,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "The destination post taking the item over from customs: it moves on."
+      "note": "The destination post taking the item over from customs: it moves on.",
+      "template": "customs_cleared"
     },
     {
       "wording": "Item received at OE (OE)",
@@ -429,7 +430,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "The destination post's office of exchange, at the minute it takes the item over from customs: not the sender's hand-over."
+      "note": "The destination post's office of exchange, at the minute it takes the item over from customs: not the sender's hand-over.",
+      "template": "arrived_facility"
     },
     {
       "wording": "Item has left OE for domestic channels (OE)",
@@ -437,7 +439,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "From the office of exchange into the destination post's own network."
+      "note": "From the office of exchange into the destination post's own network.",
+      "template": "departed_facility"
     },
     {
       "wording": "Order fulfillment complete",
