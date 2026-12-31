@@ -48602,7 +48602,7 @@
         "domains": [
           "epgtrack.com"
         ],
-        "path": "^/(EPG\\d{10,15})/?$"
+        "path": "^/(EPG\\d{10,15}|RRD\\d{15})/?$"
       },
       {
         "domains": [
@@ -48628,13 +48628,17 @@
           "ppxtrack.com",
           "www.ppxtrack.com"
         ],
-        "path": "^/t/[^/?#]+/(EPG\\d{10,15})/?$"
+        "path": "^/t/[^/?#]+/(EPG\\d{10,15}|RRD\\d{15})/?$"
       }
     ],
     "detectionRules": [
       {
         "pattern": "^EPG\\d{10,15}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^RRD\\d{15}$",
+        "confidence": "low"
       },
       {
         "pattern": "^(?:LV|RL|UM)\\d{9}US$",

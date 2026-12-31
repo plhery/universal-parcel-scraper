@@ -95,6 +95,10 @@ ePost Global numbers are `EPG` and digits, with no check digit. Current labels p
 digits; an Amazon seller's forum post lists older ones of ten to thirteen. `epost-global-1`
 claims the prefix with ten to fifteen.
 
+`RRD` and fifteen digits is a shipment under the initials of RR Donnelley, whose international mail and
+parcel business ePost Global took over: the tracker answers it as it does an `EPG` number. Few
+shipments are known to carry it, so `epost-global-rrd` stays low and recognition asks the tracker.
+
 A shipment sent on as USPS international mail can carry USPS's S10 code instead, ending in
 `US`: the tracker files it under that code. Detection names USPS, the issuing post, for those
 codes: USPS's tracker follows the parcel once it reaches USPS, while ePost Global's showed only

@@ -515,12 +515,13 @@ describe('ePost Global HTTP adapter', () => {
 
   it('rejects numbers ePost Global does not issue and pre-aborted lookups without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['EPG123456789', 'EPG1234567890123456', 'EPG99000000000000A', 'LX000000005NL', 'XPG990000000000001']) {
+    for (const number of ['EPG123456789', 'EPG1234567890123456', 'EPG99000000000000A', 'LX000000005NL', 'XPG990000000000001', 'RRD99000000000001', 'RRD9900000000000012']) {
       await expect(carrier(fetcher).track({ number })).rejects.toMatchObject({ kind: 'invalid_input' });
     }
     await expect(carrier(fetcher).track({ number: SPRING }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');
     expect(fetcher).not.toHaveBeenCalled();
     expect(normalizeEpostGlobalNumber('epg-0110-0001-274')).toBe('EPG01100001274');
+    expect(normalizeEpostGlobalNumber('RRD 990000000000001')).toBe('RRD990000000000001');
   });
 
   it('sends a read that failed to reach the site once more', async () => {

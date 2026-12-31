@@ -952,6 +952,7 @@ describe('UTEC Logistics, DEX-I, JY Express and PPX Track', () => {
     expect(parseTrackingInput('https://www.dex-i.com/site/tracking?trackingNums=DX1000000017')).toMatchObject({
       trackingNumber: 'DX1000000017', carrier: 'dex-i', source: 'link',
     });
+    expect(parseTrackingInput('https://epgtrack.com/RRD990000000000001')).toMatchObject({ trackingNumber: 'RRD990000000000001', carrier: 'epost-global', source: 'link' });
     for (const link of ['https://ppxtrack.com/?id=EPG100000000000017', 'https://www.ppxtrack.com/t/shop/EPG100000000000017']) {
       expect(parseTrackingInput(link), link).toMatchObject({ trackingNumber: 'EPG100000000000017', carrier: 'epost-global', source: 'link' });
     }
