@@ -26,6 +26,6 @@
     {"wording": "Out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The delivery carrier's round, after its place in brackets.", "template": "out_for_delivery"},
     {"wording": "Your express has been delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The delivery, as SF Express's map reads the same words.", "template": "delivered"},
     {"wording": "【…】Shipment in transit. Thanks for your waiting.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "A row between two sites, after the name of the one before it: the parcel is on its way.", "template": "on_the_way"},
-    {"wording": "【<town>】Out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "out_for_delivery"}
+    {"wording": "【<town>】Out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-31", "note": "The delivering courier's round, after the town it starts from.", "template": "out_for_delivery"}
   ]
 }

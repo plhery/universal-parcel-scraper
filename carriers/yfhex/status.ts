@@ -3,7 +3,8 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 /** The scans of YFHEX's rows and its partners', as `statuses.json` records them, the more telling first. */
-const CODES: ReadonlyMap<string, Stage> = new Map(statuses.entries.map((entry) => [entry.code, entry.stage as Stage]));
+const CODES: ReadonlyMap<string, Stage> = new Map(
+  statuses.entries.flatMap((entry) => (entry.code ? [[entry.code, entry.stage as Stage]] : [])));
 
 /** The scan a row's sentence is built around: the first of the map's codes the sentence holds. */
 export function yfhexCode(wording: string): string | undefined {

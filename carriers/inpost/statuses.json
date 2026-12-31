@@ -128,6 +128,6 @@
     {"code": "FMD.1001", "wording": "Nadana przez Paczkomat/PaczkoPunkt", "language": "pl", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Handed in at a locker or a pickup point.", "template": "received_by_carrier"},
     {"code": "LMD.3006", "wording": "Readdressed parcel", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The parcel goes to another address or point.", "template": "delivery_address_changed"},
     {"code": "LMD.3014", "wording": "You've updated your collection point to a locker", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "The recipient chose another pickup point: it moves nothing, so the scan keeps the stage of the one before it.", "template": "redirected_to_locker"},
-    {"code": "MMD.1003", "wording": "Wysłana z Centrum Logistycznego", "language": "pl", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "departed_facility"}
+    {"code": "MMD.1003", "wording": "Wysłana z Centrum Logistycznego", "language": "pl", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "note": "The Polish words of the same step.", "template": "departed_facility"}
   ]
 }
