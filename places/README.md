@@ -524,7 +524,8 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   name ("TERRASSON", Mondial Relay's agency in Terrasson-Lavilledieu), in the wrong one of
   two towns ("Shatian Town" is Cainiao's warehouse in Dongguan), or named after an area
   (Royal Mail's "South Midlands MC" is in Northampton: `site` then holds the facility's
-  name) or a quarter ("Charleston, NV" is in Las Vegas). An area whose town no source tells is
+  name) or a quarter ("Charleston, NV" is in Las Vegas). USPS's centres named after a part of their state are there
+  too ("SOUTHERN ME DISTRIBUTION CENTER" is in Scarborough). An area whose town no source tells is
   a point in its middle, under its own name: Chronopost's "HUB CHRONOPOST VAL D OISE", or "Co Laois".
   A longer place name that contains a hub's
   ("Beauregard-de-Terrasson", "Roissy-en-Brie") is that place. A hub with `carriers` counts only on their parcels,

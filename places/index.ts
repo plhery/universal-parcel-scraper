@@ -1158,7 +1158,9 @@ function usCentre(text: string, hints: PlaceHints): Located | null {
   const state = code.toUpperCase();
   const context = hints.countries ?? [];
   if (!town || !usStateTimeZone(state) || (context.includes(state) && !context.includes('US'))) return null;
-  const inside = locate(`${town}, ${state}, US`, { ...hints, countries: ['US'] });
+  // A centre named after a part of its state is in the town `hubs.json` gives: "SOUTHERN ME" is in Scarborough.
+  const seat = HUBS.get(nameKey(`${town} ${state} distribution center`))?.find((hub) => hub.country === 'US')?.town;
+  const inside = locate(`${seat ?? town}, ${state}, US`, { ...hints, countries: ['US'] });
   if (inside?.place.country !== 'US') return null;
   // A state alone is taken for one when nothing else reads the letters: Puerto Rico's towns are not in a state.
   const stateOnly = inside.place.region === state

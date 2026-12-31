@@ -112,13 +112,21 @@ describe('locatePlace', () => {
     expect(place('TAMPA FL DISTRIBUTION CENTER', ['US'])).toMatchObject({ country: 'US', name: 'Tampa' });
     // USPS's centre is in the state it writes on a parcel nothing puts in the United States too: no Metro in Indonesia.
     for (const countries of [[], ['CN'], ['US']]) {
-      expect(place('METRO NY DISTRIBUTION CENTER', countries)).toMatchObject({ country: 'US', precision: 'country', region: 'NY' });
-      expect(place('Metro Ny Distribution Center', countries)).toMatchObject({ country: 'US', precision: 'country', region: 'NY' });
-      expect(place('NORTH BAY CA DISTRIBUTION CENTER', countries)).toMatchObject({ country: 'US', precision: 'country', region: 'CA' });
+      expect(place('METRO WA DISTRIBUTION CENTER', countries)).toMatchObject({ country: 'US', precision: 'country', region: 'WA' });
+      expect(place('Metro Wa Distribution Center', countries)).toMatchObject({ country: 'US', precision: 'country', region: 'WA' });
+      // One named after a part of its state is in the town USPS gives its address in.
+      expect(place('METRO NY DISTRIBUTION CENTER', countries)).toMatchObject({ country: 'US', name: 'New York' });
+      expect(place('Metro Ny Distribution Center', countries)).toMatchObject({ country: 'US', name: 'New York' });
+      expect(place('MID NY DISTRIBUTION CENTER, NY, US, 11747', countries)).toMatchObject({ country: 'US', name: 'Melville' });
+      expect(place('SEMINOLE-ORLANDO FL DISTRIBUTION CENTER, US', countries)).toMatchObject({ country: 'US', name: 'Orlando' });
+      expect(place('SOUTHERN ME DISTRIBUTION CENTER', countries)).toMatchObject({ country: 'US', name: 'Scarborough' });
+      expect(place('SOUTHERN CT DISTRIBUTION CENTER', countries)).toMatchObject({ country: 'US', name: 'Wallingford' });
+      expect(place('NORTH BAY CA DISTRIBUTION CENTER', countries)).toMatchObject({ country: 'US', name: 'Petaluma' });
       expect(place('Albany Ny Distribution Center', countries)).toMatchObject({ country: 'US', name: 'Albany' });
       expect(place('GREENSBORO NC PACKAGE SORTING CENTER', countries)).toMatchObject({ country: 'US', name: 'Greensboro' });
     }
     expect(place('NORTH BAY CA DISTRIBUTION CENTER', ['CA'])).toMatchObject({ country: 'CA', name: 'North Bay' });
+    expect(place('North Bay CA', ['CA'])).toMatchObject({ country: 'CA', name: 'North Bay' });
     expect(place('CATANO PR DISTRIBUTION CENTER', [])).toMatchObject({ country: 'PR', name: 'Cataño' });
     expect(place('Kingston, ON', ['US', 'CA'])).toMatchObject({ country: 'CA', name: 'Kingston' });
     // A Mexican state as US freight carriers print it, though Canada has a province of those letters:
