@@ -100,6 +100,8 @@ const WORDINGS: readonly RegExp[] = [
   /^a entrega do envio nao foi conseguida\. a morada esta incorreta$/,
   /^incidencia validada - datos de direccion de entrega incorrectos$/,
   /^te visitamos y no logramos realizar la entrega\. motivo: direccion incorrecta\b.*$/,
+  // MailAmericas, whose form the buyer fills in while the parcel is still with the seller.
+  /^buyer info: (?:direccion no localizada|unlocatable address)$/,
   /^a entrega falhou: endereco de destinario errado(?:, endereco errado)?$/,
   // Posts and parcel lines elsewhere.
   /^couldn't deliver your parcel due to incorrect address$/,

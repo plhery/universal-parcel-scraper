@@ -56,6 +56,8 @@ describe('answered requests', () => {
       'Address updated - recipient has provided feedback and confirmed.',
       'As requested, your parcel will now be delivered',
       'As requested, your parcel will now be delivered on Thu 05 November 2026 at 11:00',
+      'Buyer info: Form Received',
+      'Buyer info: Formulario recibido',
       'Change of delivery address',
       'Consegna concordata con il destinatario.',
       'Consegna prenotata il <date>',

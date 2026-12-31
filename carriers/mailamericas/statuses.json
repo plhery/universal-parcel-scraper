@@ -8,6 +8,8 @@
     {"code": "SM-4", "wording": "Buyer info: TAX ID OK", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-26", "template": "tax_id_received"},
     {"code": "SM-4", "wording": "Buyer info: CUIL validado OK", "language": "es", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The buyer's Argentine tax ID, checked.", "template": "tax_id_received"},
     {"code": "SM-9", "wording": "Buyer info: Form Received", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "The buyer's details form, logged again every half hour while the parcel moves on, before and after the last-mile carrier's receipt."},
+    {"code": "SM-9", "wording": "Buyer info: Formulario recibido", "language": "es", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-31", "note": "The buyer's details form, in Spanish."},
+    {"code": "SM-7", "wording": "Buyer info: Unlocatable Address", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-31", "note": "MailAmericas cannot find the address and asks the buyer for the right one on its form, while the parcel is still with the seller or on its way.", "template": "address_incomplete"},
     {"code": "WH-1", "wording": "Origin warehouse: Received at Origin Warehouse", "language": "en", "stage": "accepted", "confirmedBy": "live", "template": "received_by_carrier"},
     {"code": "WH-2", "wording": "Origin warehouse: Dispatched", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "departed_facility"},
     {"code": "WH-3", "wording": "Origin warehouse: Processed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "processing_at_facility"},
@@ -164,6 +166,7 @@
       "code": "SM-7",
       "wording": "Buyer info: Dirección no localizada",
       "language": "es",
+      "unmapped": true,
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
       "template": "address_incomplete"

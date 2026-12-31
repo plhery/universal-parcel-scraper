@@ -70,6 +70,8 @@ describe('wrong addresses', () => {
       'BAD ADDRESS',
       'Bad Address',
       'Bad address',
+      'Buyer info: Dirección no localizada',
+      'Buyer info: Unlocatable Address',
       'Colis non livré : adresse inconnue ou incorrecte (Contact expéditeur ou destinataire en cours)',
       'Consegna fallita, tipo: Indirizzo errato',
       "Consegna fallita, tipo:L'indirizzo è errato",

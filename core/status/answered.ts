@@ -60,6 +60,8 @@ const WORDINGS: readonly RegExp[] = [
   /^los datos del envio han sido modificados(?:: cambio de (?:domicilio|direccion)| y se entregara en un punto seur pickup)$/,
   /^mudanca de destino\. a incidencia ja foi gerida\b.*$/,
   /^(?:change address and delivery date|cambio direccion y fecha de entrega)$/,
+  // MailAmericas has the form on which the buyer gives the right details.
+  /^buyer info: (?:form received|formulario recibido)$/,
 ];
 
 /** Whether a scan's wording says that the carrier has the address, the day or the instruction it was waiting for. */

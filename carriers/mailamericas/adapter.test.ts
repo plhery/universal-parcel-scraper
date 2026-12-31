@@ -1,10 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { finishAdapterAnswer } from '../../core/adapter/run.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { RateLimitedError } from '../../core/errors/index.js';
 import { DIRECT_REST_MS } from '../../core/runner/directRest.js';
+import { isRequestAnswered } from '../../core/status/answered.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { universalCarrierHints } from '../../providers/shared/hints.js';
@@ -429,9 +432,9 @@ describe('MailAmericas status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'mailamericas', providerCode: 'LM-7', description: 'Delivery office: Recipient Absent' }))
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     expect(statusMapAnswer({ carrier: 'mailamericas', providerCode: 'ZZ-9', description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
-    // A buyer-details check under a code not listed, on the buyer's address: a notice as well. Each notice keeps the
-    // stage of the scan before it, the label's on a check logged with it, so a consumer stores none as a movement.
-    expect(statusMapAnswer({ carrier: 'mailamericas', providerCode: 'SM-7', description: 'Buyer info: Example Address' }))
+    // A buyer-details check under a code not listed: a notice as well. Each notice keeps the stage of the scan before
+    // it, the label's on a check logged with it, so a consumer stores none as a movement.
+    expect(statusMapAnswer({ carrier: 'mailamericas', providerCode: 'SM-5', description: 'Buyer info: Example check' }))
       .toMatchObject({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
     for (const { code } of statusMap.gaps) {
       expect(statusMapAnswer({ carrier: 'mailamericas', providerCode: code ?? null, description: 'Buyer info: TAX ID OK' }), code)
@@ -443,6 +446,18 @@ describe('MailAmericas status vocabulary', () => {
     expect(mailamericasStage('ZZ-9', 'Synthetic note')).toBeNull();
     expect(mailamericasStage('sm-9', 'Tax ID: Delivered')).toBeNull();
     expect(mailamericasStage('pf-1', 'Finished: Delivered')).toEqual({ stage: 'delivered', source: 'carrier_map' });
+  });
+
+  it('says that the buyer has to give the right address until the form is in', () => {
+    const read = (...added: [string, string][]) => finishAdapterAnswer('mailamericas', parseMailamericas(changed('in-transit', (data) => {
+      const label = data.events.at(-1)!;
+      data.events.push(...added.reverse().map(([code, description]) => ({ ...label, status: 'Buyer info', code, description })));
+    }), IN_TRANSIT)).events!.filter((event) => /^SM-[79]$/.test(event.provider_code ?? ''));
+    expect(read(['SM-7', 'Dirección no localizada'])).toMatchObject([{ description: 'Buyer info: Dirección no localizada', address_problem: true }]);
+    const answered = read(['SM-7', 'Unlocatable Address'], ['SM-9', 'Formulario recibido']);
+    expect(answered.map((event) => [isRequestAnswered(event.description), event.address_problem])).toEqual([[true, undefined], [false, true]]);
+    expect(isRequestAnswered('Buyer info: Form Received')).toBe(true);
+    expect(scanTemplate('mailamericas', { providerCode: 'SM-7', description: 'Buyer info: Unlocatable Address' })?.id).toBe('address_incomplete');
   });
 });
 

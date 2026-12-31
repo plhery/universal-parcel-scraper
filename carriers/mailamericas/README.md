@@ -63,6 +63,9 @@ Tracked through the lookup its tracking page makes.
   leg. Tax ID checks and the buyer's details form, notices, a duty recorded as paid and a delivery
   moved to a later round move nothing and have no stage. Their status-map notes say they keep the
   stage of the scan before them, so a consumer that reads those notes stores none as a movement.
+- An address MailAmericas cannot find (`SM-7`) comes hours after the label, and the buyer's details
+  form (`SM-9`) answers it: the first is an `address_problem`, which `isRequestAnswered` ends at the
+  second. The parcel can move on before the form is in.
 - The page swaps some codes' wording for friendlier labels from `/api/tracking-labels`. The
   adapter keeps the scan's own wording and makes no second request.
 - The summary's `status` decides a delivery or a claim. A parcel retained at origin or held by

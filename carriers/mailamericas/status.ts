@@ -83,14 +83,15 @@ export const statusMap: CarrierStatusMap = {
     { code: 'SM-1', note: 'A check of the buyer\'s tax ID at order creation; the parcel moves on whatever it says, so it keeps the stage of the scan before it.' },
     { code: 'SM-2', note: 'A check of the buyer\'s tax ID at order creation; the parcel moves on whatever it says, so it keeps the stage of the scan before it.' },
     { code: 'SM-4', note: 'A check of the buyer\'s tax ID; the parcel moves on whatever it says, so it keeps the stage of the scan before it.' },
+    { code: 'SM-7', note: 'MailAmericas cannot find the buyer\'s address and asks the buyer for it; the parcel is still to be handed over, or moves on all the same, so it keeps the stage of the scan before it.' },
     { code: 'SM-9', note: 'The buyer\'s details form received, logged again every half hour while the parcel moves on; it moves nothing and keeps the stage of the scan before it.' },
     { code: 'AD-4', note: 'The import duty recorded as paid, which can come while the parcel is still at the origin warehouse; it moves nothing and keeps the stage of the scan before it.' },
     { code: 'WH-4', note: 'The parcel waiting at the origin warehouse, between its reception and its dispatch: it moves nothing and keeps the stage of the scan before it. A parcel retained there is told by the summary, not by the scan.' },
     { code: 'AV-1', note: 'A notice that adds information to the history; it moves nothing and keeps the stage of the scan before it.' },
     { code: 'LM-11', note: 'The delivery moved to a later round, logged after a round or beside the next one, which can deliver; it names no attempt, moves nothing and keeps the stage of the scan before it.' },
   ],
-  // The buyer-details checks and notices under codes not listed yet, such as SM-7 on the buyer's address: the parcel
-  // moved on after it as after the others.
+  // The buyer-details checks and notices under codes not listed yet, such as SM-3 on what the buyer may import: the parcel
+  // moves on after them as after the others.
   gapNote: (code) => (code && /^(?:SM|AV)-/i.test(code)
     ? "A check of the buyer's details or a notice logged beside the scans; it moves nothing and keeps the stage of the scan before it." : undefined),
 };
