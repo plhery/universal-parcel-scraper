@@ -1715,6 +1715,9 @@ describe('placesForEvents', () => {
       { name: 'İstanbul', site: 'Kadıköy' }, { name: 'İstanbul', site: 'Beşiktaş' }, { name: 'İstanbul', site: 'Bakırköy' }, { name: 'Ankara', site: 'Keçiören' }]);
     // A county, where the carrier names no town.
     expect(route(['IE,Co Laois'])).toEqual(['Co Laois, IE']);
+    // The town of a carrier's own site, not the site's words, wherever in the text they are.
+    expect(route(['Dział Obsługi Masowych Nadawców Sortownia Lisi Ogon'], { carriers: ['poczta-polska'] })).toEqual(['Lisi Ogon, PL']);
+    expect(route(['Jolarpettai RMS MIX 635851'], { carriers: ['india-post'] })).toEqual(['Jolarpet, IN']);
     // For every carrier: a city in Chinese or Russian, a district in Thai, another spelling, a village.
     expect(route(['东京', '韩国首尔', 'Лос-Анджелес', 'เมืองปทุมธานี, ปทุมธานี', 'RETHIMNO', 'CTP COM. RIVADAVIA', 'dao Erritsø', 'EMC Brucargo, BE']))
       .toEqual(['Tokyo, JP', 'Seoul, KR', 'Los Angeles, US', 'Pathum Thani, TH', 'Rethymno, GR', 'Comodoro Rivadavia, AR', 'Erritsø, DK', 'Machelen, BE']);
