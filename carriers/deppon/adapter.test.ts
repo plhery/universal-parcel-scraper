@@ -1,6 +1,7 @@
 import { createDecipheriv } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import { viewerText } from '../../testing/viewerText.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { adapter, DEPPON_TRACKING_API, DepponTracker, normalizeDepponNumber, parseDeppon } from './adapter.js';
 import { depponPuzzleOffset } from './challenge.js';
 import { withReturnStates } from '../../core/status/returnState.js';
@@ -236,6 +237,12 @@ describe('Deppon history', () => {
     expect(renumbered).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(withReturnStates(renumbered).events![0]).toMatchObject({ return_state: 'under_way' });
     expect(read(track('2026-03-12 09:00:00', 'NEW_TYPE', '新状态'), arrival)).toMatchObject({ current_stage: 'in_transit', last_status_text: '新状态' });
+    // The automatic call about a coming delivery moves nothing, whether it got through or not.
+    const call = '通知客户,电话通知_通知失败';
+    expect(read(track('2026-03-12 09:30:00', 'NOTIFY_PRE', call), track('2026-03-12 09:00:00', 'SENT_SCAN', '快件交给示例，今日将为您派送'), arrival))
+      .toMatchObject({ current_stage: 'out_for_delivery' });
+    expect(statusMapAnswer({ carrier: 'deppon', providerCode: 'NOTIFY_PRE', description: call }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
   });
 
   it('dates the delivery by its scan, when the scan is an instant', () => {

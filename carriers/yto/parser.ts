@@ -9,7 +9,7 @@ import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { isYtoOverseasCode, YTO_AT_TRANSIT_WAREHOUSE, YTO_AT_WAREHOUSE, YTO_RETURNED, YTO_ROUND_BACK, YTO_SIGNED_BACK, ytoCodeLabel, ytoScan, ytoStatus } from './status.js';
 import { ytoAtTransitWarehouse, ytoAtWarehouse, ytoCollectedAt, ytoDescribedPlace, ytoOverseasLabel, ytoOverseasPair, ytoPickupPoint, ytoRelayedWording, ytoSentOnClause,
-  ytoSigner } from './wording.js';
+  ytoSigner, ytoStationDelivers } from './wording.js';
 
 const PROVIDER = 'YTO Express';
 // The domestic client's /ec/apollo/checkWaybillNo rules. Keep them local so a
@@ -69,7 +69,9 @@ export function parseYto(payload: unknown, trackingNumber: string, chinese = fal
       : ytoAtTransitWarehouse(details) ? YTO_AT_TRANSIT_WAREHOUSE : ytoAtWarehouse(details) ? YTO_AT_WAREHOUSE : '';
     // And a signature can be a forwarder's warehouse done with that check-in, which sends the parcel on.
     const sentOn = mapped?.stage === 'delivered' && !returning ? ytoSentOnClause(details) : '';
-    const stage = checkedIn || sentOn ? 'in_transit' : returning && mapped ? returnLegStage(mapped.stage) : mapped?.stage;
+    // A parcel taken back out of the station can be on the station's own round to the door.
+    const round = mapped?.stage === 'in_transit' && !returning && ytoStationDelivers(details);
+    const stage = checkedIn || sentOn ? 'in_transit' : round ? 'out_for_delivery' : returning && mapped ? returnLegStage(mapped.stage) : mapped?.stage;
     // A parcel that moves on leaves its point, and a signature before that is an earlier leg's.
     if (stage === 'accepted' || stage === 'in_transit' || stage === 'out_for_delivery') signer = pickup = '';
     if (stage === 'delivered') {
@@ -114,7 +116,8 @@ export function parseYto(payload: unknown, trackingNumber: string, chinese = fal
   const back = latest.provider_leg === 'return';
   // A forwarder's warehouse signed for it: YTO's code says delivered, the scan's stage that it goes on.
   const sentOn = mapped?.stage === 'delivered' && latest.stage === 'in_transit';
-  return { status: back ? 'exception' : sentOn ? 'in_transit' : mapped?.status ?? 'unknown',
+  const round = latest.stage === 'out_for_delivery';
+  return { status: back ? 'exception' : sentOn ? 'in_transit' : round ? 'out_for_delivery' : mapped?.status ?? 'unknown',
     ...(latest.stage ? { current_stage: latest.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, timezone: ZONE,
     ...(latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),

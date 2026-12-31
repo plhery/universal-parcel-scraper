@@ -424,6 +424,15 @@
       "template": "arrived_facility"
     },
     {
+      "wording": "Arrived at USPS Origin Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "The same arrival without the word for its region, before USPS's acceptance scan there.",
+      "template": "arrived_facility"
+    },
+    {
       "wording": "Accepted at USPS Regional Origin Facility",
       "language": "en",
       "stage": "in_transit",

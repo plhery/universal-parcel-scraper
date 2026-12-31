@@ -398,6 +398,13 @@ describe('DHL Express projection', () => {
     expect(parse(web, number)).toMatchObject({ status: 'delivered', current_stage: 'delivered', events: [{ stage: 'delivered' }, { stage: 'delivered' }] });
     expect(statusMapAnswer({ carrier: 'dhl-express', providerCode: 'CS', description: final }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
+    // Nor does its record of another service than the one booked move the shipment.
+    const service = 'The requested service for your shipment has been changed';
+    web.results[0]!.checkpoints = rows([service, '12'], ['Shipment picked up', '05']);
+    expect(parse(web, number)).toMatchObject({ current_stage: 'accepted', current_stage_source: 'none',
+      events: [{ stage: 'accepted', stage_source: 'none' }, { stage: 'accepted', stage_source: 'carrier_map' }] });
+    expect(statusMapAnswer({ carrier: 'dhl-express', providerCode: 'SC', description: service }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage it had/) });
   });
   it('names the destination by the clearance notes, which only its facilities write, when DHL gives no code', () => {
     const ahead = 'Customs clearance status updated. Note - The Customs clearance process may start while the shipment is in transit to the destination.';

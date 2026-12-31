@@ -159,6 +159,10 @@ describe('DHL Freight HTTP adapter', () => {
     // A parcel sent back from there waits there no more.
     const back = withRows(row('Receiver notified', 'SE-EXEMPELBUTIKEN', '21.12.2026 10:28') + row('Received at terminal', 'SE-PROVSTAD', '28.12.2026 16:06'));
     expect(parse(back.replace('DHL Road Freight Standard', 'DHL Servicepoint Domestic'), DELIVERED)).not.toHaveProperty('pickup_point');
+    // This one says which, on any product.
+    const ready = parse(withRows(row('Out for Delivery', 'NL-VOORBEELDSTAD', '21.12.2026 08:00')
+      + row('Shipment ready for receiver pickup - receiver notified', 'NL-VOORBEELDSTAD', '21.12.2026 08:50')), DELIVERED);
+    expect(ready).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map' });
     // On a freight product the notice can announce the delivery instead.
     const freight = parse(scans, DELIVERED);
     expect(freight).toMatchObject({ current_stage: 'in_transit' });

@@ -83,6 +83,11 @@ export function ytoAtTransitWarehouse(description: string): boolean {
   return /已送达【[^【】]{1,100}】[，,]\s*将由中转仓换单发往目的地/u.test(description);
 }
 
+/** A pickup station that brings the parcel to the door itself: "您好，快件已到达[<chain>](<shop>)，站点已安排…送货上门，快件…派送中". */
+export function ytoStationDelivers(description: string): boolean {
+  return /站点已安排[^，,。；;]{0,20}送货上门/u.test(description);
+}
+
 // An overseas centre's scan names the centre before its label: "<centre>,已收入".
 const OVERSEAS = /^([^,，【】]{1,100})[,，]([^,，【】]{1,60})$/u;
 

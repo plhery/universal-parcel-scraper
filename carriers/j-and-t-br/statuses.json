@@ -197,6 +197,46 @@
       "note": "The tax review, not the clearance: customs releases the parcel in a later scan, as Wangjing's tracker reads it too."
     },
     {
+      "code": "610",
+      "wording": "Remessa esta sendo inspecionada pela aduana",
+      "language": "pt",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "Customs inspecting the parcel in Brazil, as Wangjing's tracker reads the same line.",
+      "template": "customs_inspection"
+    },
+    {
+      "code": "620",
+      "wording": "Remessa retida pela Receita Federal. Instruções serão enviadas por email para o remetente e/ou destinatario",
+      "language": "pt",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "Held for Brazil's customs, seconds after the inspection begins, as Wangjing's tracker reads the same line.",
+      "template": "in_customs"
+    },
+    {
+      "code": "674",
+      "wording": "Motivo da inspeção:(…) …",
+      "language": "pt",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "Why customs inspects the parcel, by a number and its words, such as an insufficient description of the goods (Descrição insuficiente/incompleta).",
+      "template": "customs_inspection"
+    },
+    {
+      "code": "650",
+      "wording": "Marcado para devolucao a origem",
+      "language": "pt",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "Customs marking the parcel for its way back after the inspection. A later scan can still have it in Brazil, so it does not start the return.",
+      "template": "returning_to_sender"
+    },
+    {
       "code": "94",
       "wording": "Em Rota de Entrega",
       "stage": "out_for_delivery",

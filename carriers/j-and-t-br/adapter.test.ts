@@ -222,6 +222,21 @@ describe('J&T Brazil guest history', () => {
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'j-and-t-br', providerCode: '608', description: 'Em transferencia' })).toEqual({ kind: 'mapped', stage: 'customs' });
   });
+  it("reads customs' inspection in Brazil by its lines: the hold, its reason, and the parcel marked for its way back", () => {
+    const data = fixture();
+    const scan = (code: number, scanTime: string, customerTracking: string) => ({ ...data.data[0].details[0], code, status: 'Em transferencia', customerTracking, scanTime });
+    const inspection = [scan(674, '2026-01-21 11:35:00', 'Motivo da inspeção:(001) Descrição insuficiente/incompleta'),
+      scan(620, '2026-01-21 11:20:00', 'Remessa retida pela Receita Federal. Instruções serão enviadas por email para o remetente e/ou destinatario'),
+      scan(610, '2026-01-21 11:19:00', 'Remessa esta sendo inspecionada pela aduana')];
+    data.data[0].details = inspection;
+    expect(parseJAndTBr(data, NUMBER)).toMatchObject({ current_stage: 'customs', events: [{ stage: 'customs' }, { stage: 'customs' }, { stage: 'customs' }] });
+    data.data[0].details = [scan(650, '2026-01-21 11:36:00', 'Marcado para devolucao a origem'), ...inspection];
+    expect(parseJAndTBr(data, NUMBER)).toMatchObject({ current_stage: 'exception', provider_code: '650' });
+    // The parcel can still be in Brazil after it: no return has started.
+    data.data[0].details.unshift(scan(680, '2026-01-24 09:00:00', 'Pacote presente no Brasil'));
+    expect(parseJAndTBr(data, NUMBER)).toMatchObject({ current_stage: 'in_transit', provider_code: '680' });
+    expect(statusMapAnswer({ carrier: 'j-and-t-br', providerCode: '610', description: 'Em transferencia' })).toEqual({ kind: 'unknown' });
+  });
   it('preserves stated offsets and rejects invalid clocks, including rows beyond the result cap', () => {
     const data = fixture(); data.data[0].details[0].scanTime = '2026-01-20 16:33:39-03:00';
     expect(parseJAndTBr(data, NUMBER).events![0]).toMatchObject({ time: '2026-01-20T16:33:39-03:00' });

@@ -40,6 +40,8 @@ the description says that it puts a new waybill on the parcel and sends it on ("
 That scan is in transit too, under its own wording: YTO's part is over, the parcel's trip is not.
 A marketplace's transit warehouse ("中转仓") does the same under both codes, and its sentence at the locker and
 station code already names the new waybill: nobody has to collect that parcel either.
+A parcel taken back out of a station is in transit, unless the description says that the station brings it to
+the door ("站点已安排…送货上门"): that is the delivery round.
 The feed can send a scan with its code and description but no label or depot. Such a scan
 takes the label the website gives its code. An arrival, a departure, a pickup or a round without
 a depot takes the first place its description names, unless that bracket gives a contact. City information (`123`),

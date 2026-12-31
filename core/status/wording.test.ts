@@ -1647,6 +1647,8 @@ describe('classifyWording', () => {
       ['【示例】您的生鲜快件正在派送中，请当面签收，签收后第一时间开箱验视并放入冰箱储存。', 'out_for_delivery'],
       ['您的医药冷链快件正在派送中，请务必当面签收，并第一时间按照药品存储温度妥善保存。（快递员：示例，联系电话：***********）', 'out_for_delivery'],
       ['您的医药冷链快件已送达，请按照药品存储温度妥善保存，快递件：示例，联系电话：***********', 'delivered'],
+      // YTO's sentence of a pickup station that brings the parcel to the door itself.
+      ['您好，快件已到达[菜鸟驿站](示例店)，站点已安排人员送货上门，快件正在派送中，请耐心等待，如有疑问请联系站点：***********', 'out_for_delivery'],
       // A Chinese domestic courier's centres, round and delivery, with its note on whom to call after them.
       ['快件在示例转运中心,开始发往样例转运中心（物流问题无需找商家，请联系官方电话（***********）为您解决）', 'in_transit'],
       ['已到达示例转运中心（物流问题无需找商家，请联系官方电话（***********）为您解决）', 'in_transit'],

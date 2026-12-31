@@ -99,6 +99,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // USPS taking the parcel over from the line that brought it, relayed in capitals, as DHL eCommerce's map reads it.
   ['SHIPMENT ACCEPTED BY USPS', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at USPS Regional Origin Facility', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived at USPS Origin Facility', { status: 'in_transit', stage: 'in_transit' }],
   // USPS's later facility scans on the way to the delivering office, relayed the same way.
   ['Arrived at USPS Facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed USPS Facility', { status: 'in_transit', stage: 'in_transit' }],

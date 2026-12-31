@@ -204,6 +204,9 @@ const NOTICES: readonly IntentionalStatusGap[] = [
     note: "GLS Spain's incident answered by the recipient: no movement, so the parcel keeps the stage of the scan before it." },
   { wording: 'pod anotado en dst',
     note: "GLS Spain's proof of delivery filed at the destination agency, a record beside the signature: no movement, so the parcel keeps the stage of the scan before it." },
+  // The destination post's data on the item, relayed without a code while the parcel is at 4PX's facility in China.
+  { wording: 'information about the item received.',
+    note: "A partner's word that it has the item's data, relayed without a code seconds after 4PX's facility took the parcel in: data, not a movement, so the parcel keeps the stage of the scan before it." },
   // A line's flight estimates, relayed without a code beside the flight's own departure (FPX_M_DFOA) and arrival (FPX_M_ATA).
   { wording: 'estimated time of departure',
     note: "The flight's estimated departure, relayed without a code: a forecast, not a movement, so the parcel keeps the stage of the scan before it." },

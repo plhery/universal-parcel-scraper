@@ -1373,6 +1373,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Chunghwa Post's labels in traditional characters, as a provider relays them: the line taking the item on its way
   // ("承運商已承攬，運輸途中"), the bag closed for dispatch ("封發") and the export ("出口").
   if (/^承[运運]商已承[揽攬][，,] ?[运運][输輸]途中$|^封[发發]$|^出口$/.test(text)) return 'in_transit';
+  // A pickup station that brings the parcel to the door itself, as providers relay YTO's sentence ("您好，快件已到达[菜鸟驿站](…)，
+  // 站点已安排…送货上门，快件…派送中"): the round, not a parcel to collect.
+  if (/^(?:您好[，,] ?)?(?:[您你]的)?快件已到[达達] ?\[[^[\]]{1,40}\][^，,。；;]{0,160}[，,] ?站[点點]已安排[^，,。；;]{0,20}送[货貨]上[门門](?:$|[，,。；;])/.test(text)) return 'out_for_delivery';
   // YTO's round by its courier's name and phone, with the numbers it calls from after them ("【…市】的…（…）正在为您派件（95161和…"),
   // and the parcel checked in at a consolidation warehouse, which sends it on abroad under another number. A courier's
   // hand-over to a transit warehouse that does the same ("您的包裹已送达【…中转仓】，将由中转仓换单发往目的地") ends the courier's

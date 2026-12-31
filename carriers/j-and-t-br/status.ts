@@ -24,12 +24,17 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
 ].map(([wording, stage]) => [normalizeStatusWording(wording!), stage as Stage]));
 /**
  * The lines of the pre-clearance scans, 608, which say more than their code: the destination's pre-alert, sent before
- * the flight, is transit; the clearance and its tax review are customs, until the release a later scan reports.
+ * the flight, is transit; the clearance and its tax review are customs, until the release a later scan reports. The
+ * inspection (610, whose code the pre-alert can have too) and the tax authority's hold (620) are customs as well, and
+ * customs marking the parcel for its way back (650) is a problem.
  */
 const CUSTOMS_LINES: ReadonlyMap<string, Stage> = new Map([
   ['Pacote pre alertado para o destino', 'in_transit'], ['Iniciado o processo de desembaraço aduaneiro', 'customs'],
-  ['Revisão de tributo concluída - Remessa liberado', 'customs'],
+  ['Revisão de tributo concluída - Remessa liberado', 'customs'], ['Remessa esta sendo inspecionada pela aduana', 'customs'],
+  ['Remessa retida pela Receita Federal', 'customs'], ['Marcado para devolucao a origem', 'exception'],
 ].map(([line, stage]) => [normalizeStatusWording(line!), stage as Stage]));
+/** Why customs inspects the parcel, 674, its reason's number and words after it: "Motivo da inspeção:(000) Descrição insuficiente/incompleta". */
+const INSPECTION_REASON = /^motivo da inspe[çc][ãa]o ?:/;
 /**
  * The lines of the problem scans, 110, which say which problem J&T flagged: a failed delivery is a failed attempt, while a
  * failed collection from the sender, a problem in transfer and one on the way back keep the code's exception.
@@ -56,7 +61,8 @@ function firstSentence(text: string): string {
 const pageWording = (text: string): string => normalizeStatusWording(firstSentence(text)
   .replace(/\[[^\]]*\]/g, ' ').replace(/[^\s[\]]*\*{2,}[^\s[\]]*/g, ' '));
 /** The stage a page line states whatever its scan's code says, or undefined when the code decides. */
-export const jAndTBrLineStage = (text: string): Stage | undefined => CUSTOMS_LINES.get(pageWording(text)) ?? PROBLEM_LINES.get(pageWording(text));
+export const jAndTBrLineStage = (text: string): Stage | undefined => CUSTOMS_LINES.get(pageWording(text)) ?? PROBLEM_LINES.get(pageWording(text))
+  ?? (INSPECTION_REASON.test(pageWording(text)) ? 'customs' : undefined);
 /**
  * J&T opens the page line of every scan on the way back to the sender with "Retorno-": "Retorno-[DC A] Saída da
  * encomenda expressa [DC A] enviada para [DC B]", after "Retorno-[A] [B] O pacote devolvido foi verificado …" (172).

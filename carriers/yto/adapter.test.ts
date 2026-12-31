@@ -256,6 +256,17 @@ describe('YTO domestic parser', () => {
     expect(parseYto(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned' });
   });
 
+  it('reads a station that brings the parcel to the door as the round, not as a parcel back on its way', () => {
+    const value = fixture();
+    const scan = value[0].waybillProcessInfo[0];
+    Object.assign(scan, { opCode: '751', opName: '小件员取出', extTrack: { signType: '1' },
+      description: '您好，快件已到达[菜鸟驿站](示例店)，站点已安排人员送货上门，快件正在派送中，请耐心等待，如有疑问请联系站点：13000000000' });
+    expect(parseYto(value, NUMBER)).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+    expect(parseYto(value, NUMBER).events![0]).toMatchObject({ provider_code: '751', stage: 'out_for_delivery' });
+    scan.description = '快件已从驿站取出，如有疑问请联系站点：13000000000';
+    expect(parseYto(value, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+  });
+
   it('reads the parcel brought to a transit warehouse that sends it on as no pickup', () => {
     const value = fixture();
     const scan = value[0].waybillProcessInfo[0];

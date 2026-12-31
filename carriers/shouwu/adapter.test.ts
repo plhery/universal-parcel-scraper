@@ -119,6 +119,8 @@ it.each([
     'Votre envoi est en cours dacheminement vers la plate-forme logistique.', 'in_transit'],
   ['FR, Votre envoi na pas été retiré par son destinataire en point de retrait dans les délais impartis. Il va être retourné à lexpéditeur.,异常',
     'Votre envoi na pas été retiré par son destinataire en point de retrait dans les délais impartis. Il va être retourné à lexpéditeur.', 'exception'],
+  ['FR, Votre envoi est disponible en point de retrait.,到达待取', 'Votre envoi est disponible en point de retrait.', 'ready_for_pickup'],
+  ['FR, Votre envoi a été déposé dans un point postal.,运输中', 'Votre envoi a été déposé dans un point postal.', 'in_transit'],
 ] as const)('reads the French sentence Shouwu relays in %s', (wording, description, stage) => {
   const payload = changed((rows) => rows.splice(0, rows.length, trace(1775990469, wording)));
   expect(parseShouwu(payload, DELIVERED).events?.[0]).toMatchObject({ description, stage, stage_source: 'carrier_map' });

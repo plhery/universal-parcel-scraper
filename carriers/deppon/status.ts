@@ -126,7 +126,8 @@ export function depponRelayedStage(wording: string): Stage | undefined {
 
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => code ? mapped(code, wording) : undefined,
-  gaps: [],
+  // The automatic call that tells the recipient of a delivery to come, and whether it got through ("通知客户,电话通知…通知失败").
+  gaps: [{ code: 'NOTIFY_PRE', note: 'Deppon telling the recipient of the coming delivery by an automatic call, reached or not: no movement and no attempt at the door, so the parcel keeps the stage of the scan before it.' }],
   returnTrip: "Once a refused parcel is sent back, Deppon words the hubs, the round and the signature on the way to the sender as on any trip.",
   startsReturn: startsDepponReturn,
   // The sender's signature has the words of the recipient's, and a copy keeps no type to tell them apart: with no hub or

@@ -349,6 +349,11 @@ describe('4PX result projection', () => {
     expect(result.events!.some((event) => /internal code only/i.test(event.description ?? ''))).toBe(false);
   });
 
+  it("keeps the stage before a partner's word that it has the item's data", () => {
+    expect(statusMapAnswer({ carrier: 'four-px', providerCode: null, description: 'Information about the item received.' }))
+      .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
+  });
+
   it("leaves out a partner's placeholder and GLS Spain's filed proof of delivery, unless the history holds nothing else", () => {
     for (const tkDesc of ['Common pracel status', 'Pod anotado en dst']) {
       const payload = fixture();

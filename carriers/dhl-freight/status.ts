@@ -30,6 +30,8 @@ const EXACT: ReadonlyMap<string, Stage> = new Map([
   // Held at the terminal because the area is not served every day: it goes out on the next delivery day.
   ['shipment on hold - non daily delivery. - to be delivered in the next delivery cycle', 'in_transit'],
   ['shipment in warehouse - ready for self collection by consignee', 'ready_for_pickup'],
+  // Within the hour after the round went out: at the point where its receiver, told of it, collects it.
+  ['shipment ready for receiver pickup - receiver notified', 'ready_for_pickup'],
   // Nothing moves until the consignee pays.
   ['shipment in warehouse - waiting for consignee payment', 'exception'],
   // Readied at the terminal for its leg abroad.
