@@ -118,6 +118,33 @@ describe('Courier Center HTTP adapter', () => {
       .toMatchObject({ current_stage: 'out_for_delivery' });
   });
 
+  it('reads the message that a parcel can be collected from a shop as the parcel waiting there', () => {
+    const NEWEST = 'Msg_History_Entry_1|ΑΠΟΣΤΟΛΗ ΕΝΗΜΕΡΩΣΗΣ ΠΑΡΑΛΗΠΤΗ ΣΤΟ EMAIL: sample@example.com';
+    const told = (subject: string, change = (html: string) => html) => parseCourierCenter(changed('in-transit', (html) => change(html)
+      .replace(NEWEST, `ΑΠΟΣΤΟΛΗ ΕΝΗΜΕΡΩΣΗΣ ΠΑΡΑΛΗΠΤΗ ΣΤΟ ΤΗΛΕΦΩΝΟ: [*******00000] ΜΕ ΘΕΜΑ: [${subject}]`)), IN_TRANSIT);
+    const message = `Εστάλη μήνυμα ενημέρωσης για άμεση παραλαβή της αποστολής ${IN_TRANSIT} από CC ΠΑΡΑΔΕΙΓΜΑ, ΟΔΟΣ ΔΕΙΓΜΑΤΟΣ 1,99999,ΠΟΛΗ ΔΕΙΓΜΑΤΟΣ`;
+    const waiting = told(`${message} (ΔΕΥ: 08:15-14:45, ΤΡΙ: 08:15-14:45 17:30-20:30, ΤΕΤ: ΚΛΕΙΣΤΑ, ΣΑΒ: 09:00-13:45)`);
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
+      pickup_point: 'CC ΠΑΡΑΔΕΙΓΜΑ\nΟΔΟΣ ΔΕΙΓΜΑΤΟΣ 1\n99999 ΠΟΛΗ ΔΕΙΓΜΑΤΟΣ',
+      // As the shop stated them with that message: a day it leaves out or words another way stays unknown.
+      pickup_hours: { time_zone: 'Europe/Athens', read_at: '2026-03-16T09:12:00+02:00',
+        week: [[['08:15', '14:45']], [['08:15', '14:45'], ['17:30', '20:30']], null, null, null, [['09:00', '13:45']], null] } });
+    expect(waiting.events![0]).toMatchObject({ stage: 'ready_for_pickup', stage_source: 'carrier_map' });
+    // Without hours, or cut off within them, the shop is still named.
+    expect(told(message)).toMatchObject({ pickup_point: expect.stringMatching(/^CC ΠΑΡΑΔΕΙΓΜΑ\n/) });
+    expect(told(message)).not.toHaveProperty('pickup_hours');
+    // The shop belongs to a parcel that waits there or was collected from it, not to one at a Clever Point or sent back.
+    for (const status of ['(87) CheckedInAtCleverPoint', '(41) ReturnBackToShipper', '(29) DeliveryCompleted']) {
+      expect(told(message, (html) => html.replace('(18) BagAssigned', status)), status).not.toHaveProperty('pickup_point');
+    }
+    const collected = parseCourierCenter(changed('delivered', (html) => html
+      .replace('[Εστάλη μήνυμα ενημέρωσης για σημερινή παράδοση της αποστολής]', `[${message}]`)), DELIVERED);
+    expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'CC ΠΑΡΑΔΕΙΓΜΑ\nΟΔΟΣ ΔΕΙΓΜΑΤΟΣ 1\n99999 ΠΟΛΗ ΔΕΙΓΜΑΤΟΣ' });
+    // The shop's stay for some more working days, in the page's own words; today's round moves nothing.
+    expect(told('Η αποστολή σας θα παραμείνει στο κατάστημα για τις επόμενες 3 εργάσιμες μέρες').current_stage).toBe('ready_for_pickup');
+    expect(told(`Εστάλη μήνυμα ενημέρωσης για σημερινή παράδοση της αποστολής ${IN_TRANSIT}`).current_stage).toBe('out_for_delivery');
+  });
+
   it('names the partner that took the parcel over and its number', () => {
     const elta = parseCourierCenter(fixture('elta'), ELTA);
     expect(elta).toMatchObject({ status: 'delivered', delivery_carrier: 'elta', delivery_tracking_number: 'XI000000014GR',

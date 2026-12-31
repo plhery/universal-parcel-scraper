@@ -35,6 +35,10 @@ const SCANS: ReadonlyArray<readonly [RegExp, Stage]> = [
   // BOX NOW's leg: in its network on the way to the locker, then in the locker.
   [/^η αποστολη εχει αφιχθει στο δικτυο τησ box now και βρισκεται σε διακινηση προσ την θυριδα$/, 'in_transit'],
   [/^η αποστολη εχει αφιχθει στην θυριδα box now$/, 'ready_for_pickup'],
+  // Two messages to the recipient that say where the parcel is: it can be collected at once from the shop named
+  // after the waybill, or stays at the shop for some working days.
+  [/^εσταλη μηνυμα ενημερωσησ για αμεση παραλαβη τησ αποστολησ(?: .+)?$/, 'ready_for_pickup'],
+  [/ θα παραμεινει στο καταστημα (?:.+ )?για τισ επομενεσ \d+ εργασιμεσ μερεσ$/, 'ready_for_pickup'],
   [/^αναθεση αποστολησ για παραδοση σε διανομεα$/, 'out_for_delivery'],
   [/^σε διανομεα προσ παραδοση$/, 'out_for_delivery'],
   // Followed by the reason and the date, as "Αποτυχία παράδοσης, Αιτιολογία: …".
@@ -82,8 +86,8 @@ const NOTICE = 'A message to the recipient, not a movement: the parcel keeps the
 
 /**
  * Scans come without a code; a summary-only answer carries the summary's
- * number as its code and its name as its wording. Messages to the recipient,
- * the recipient's own instructions and a payment link move nothing.
+ * number as its code and its name as its wording. Other messages to the
+ * recipient, the recipient's own instructions and a payment link move nothing.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code === null ? courierCenterStage(wording) : courierCenterSummaryStage(wording.trim())?.stage),

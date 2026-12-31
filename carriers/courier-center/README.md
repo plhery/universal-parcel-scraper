@@ -31,7 +31,9 @@ over in Greece. Tracked through its tracking page's own result page.
   go back is read at its first occurrence.
 - The scans are Greek wording without codes, mapped in [`status.ts`](status.ts). Older pages
   write the same scans in capitals, and both map alike. Messages to the recipient, the
-  recipient's own instructions and a payment link move nothing.
+  recipient's own instructions and a payment link move nothing, except the message that the parcel can be
+  collected from a shop: it is the only scan that says the parcel waits there. The shop's name, address
+  and hours in it are read as the pickup point.
 - The status over the scans, such as `(29) DeliveryCompleted`, settles a delivery, a return, a
   compensation or a parcel waiting at a Clever Point. Otherwise the newest scan with a stage
   decides. A shipment with a status and no scans is read from the status alone.
@@ -54,7 +56,8 @@ over in Greece. Tracked through its tracking page's own result page.
 
 ## Limitations
 
-- No delivery estimate, weight, sender or pickup point.
+- No delivery estimate, weight or sender.
+- A Clever Point is known by the status alone, without its name or address.
 - Old waybills come back as not found.
 
 ## Numbers

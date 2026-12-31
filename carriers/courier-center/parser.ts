@@ -2,6 +2,8 @@ import { load, type CheerioAPI } from '../../core/transport/html.js';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
+import { dayHours, pickupHours, type DayHours } from '../../core/result/pickupHours.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -56,6 +58,11 @@ const MASKED = /\[\*+\d*\]/g;
 // A Greek phone number: ten digits from 2 (fixed) or 6 (mobile), maybe after +30.
 const PHONE = /(?<![\dA-Z])(?:\+?30)?[26]\d{9}(?![\dA-Z])/g;
 const EMAIL = /\S+@\S+\.\S+/g;
+// The shop a message says the parcel can be collected from: "… από CC {name}, {address} (ΔΕΥ: 08:00-20:00, …)".
+const SHOP = /^Εστάλη μήνυμα ενημέρωσης για άμεση παραλαβή της αποστολής .*?από\s+(CC\s[^,(]+),([^(]+)(?:\(([^()]*)\)?)?$/u;
+const POSTCODE = /^\d{3} ?\d{2}$/;
+const WEEKDAYS = ['ΔΕΥ', 'ΤΡΙ', 'ΤΕΤ', 'ΠΕΜ', 'ΠΑΡ', 'ΣΑΒ', 'ΚΥΡ'];
+const OPENING = /(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/g;
 
 /**
  * A scan's wording without contact details and links. A message keeps only
@@ -147,6 +154,30 @@ function partnerOf(number: string, events: readonly CarrierEvent[]): Pick<Carrie
   return {};
 }
 
+/** A shop's week, "ΔΕΥ: 08:00-20:00, ΤΡΙ: …". A day it doesn't list, or one written another way, stays unknown. */
+function weekOf(written: string): (DayHours | null)[] {
+  // Each weekday, then all that is written up to the next one.
+  const parts = written.split(/(\p{Lu}{3})\s*:/u);
+  return WEEKDAYS.map((weekday) => {
+    const at = parts.indexOf(weekday);
+    const text = at < 0 ? '' : parts[at + 1]!;
+    const openings = [...text.matchAll(OPENING)].map(([, from, until]) => [from, until] as const);
+    return openings.length && !/[^\s,/&]/.test(text.replace(OPENING, '')) ? dayHours(openings) : null;
+  });
+}
+
+/** The shop a scan's message names, with its address, and when it is open as of that message. */
+function shopOf(scan: CarrierEvent | undefined): Pick<CarrierResult, 'pickup_point' | 'pickup_hours'> {
+  const [, name, address, hours] = SHOP.exec(scan?.description ?? '') ?? [];
+  if (!name || !address) return {};
+  const lines = address.split(',').map((part) => clean(part, 120)).filter(Boolean);
+  // The postcode and the town after it share a line.
+  const at = lines.findIndex((line) => POSTCODE.test(line));
+  if (at >= 0 && lines[at + 1]) lines.splice(at, 2, `${lines[at]} ${lines[at + 1]}`);
+  const open = hours ? pickupHours({ time_zone: ZONE, read_at: scan!.time, week: weekOf(hours) }) : null;
+  return { pickup_point: [clean(name, 120), ...lines].join('\n'), ...(open ? { pickup_hours: open } : {}) };
+}
+
 /** The service, without the number the page puts before its name. */
 function serviceOf($: CheerioAPI): string {
   return clean($('.track-header .info .service span').first().text(), 120).replace(/^\d+\s+/, '').slice(0, 80);
@@ -204,6 +235,11 @@ export function parseCourierCenter(html: string, raw: string): CarrierResult {
   // Clever Point; otherwise the newest scan with a stage, else the summary.
   const stage = (summaryStage?.settles ? summaryStage.stage : scanned?.stage ?? summaryStage?.stage) as Stage | undefined;
   const delivery = stage === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
+  // The shop the parcel waits at by its newest scan with a stage, or was collected from. A parcel at a Clever Point isn't there.
+  const before = delivery ? events.slice(events.indexOf(delivery) + 1) : [];
+  const waiting = delivery
+    ? lastMovement(before) === 'ready_for_pickup' ? before.find((event) => event.stage === 'ready_for_pickup') : undefined
+    : stage === 'ready_for_pickup' && !summaryStage?.settles ? scanned : undefined;
   // The newest delivery that names who took the parcel.
   const signatory = scans.find((scan) => scan.signatory)?.signatory;
   return {
@@ -217,6 +253,7 @@ export function parseCourierCenter(html: string, raw: string): CarrierResult {
     ...(partner ? partnerOf(partner, events) : {}),
     ...recipient,
     ...(signatory ? { signed_by: signatory } : {}),
+    ...shopOf(waiting),
     events,
   };
 }

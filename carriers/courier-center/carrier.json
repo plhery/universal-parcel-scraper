@@ -36,7 +36,8 @@
     "delivery_partner",
     "delivery_tracking_number",
     "receiver_address",
-    "signed_by"
+    "signed_by",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://www.courier.gr/track/result/?tracknr={trackingNumber}",
@@ -60,7 +61,10 @@
       "signatory",
       "contact_details",
       "delivery_options",
-      "progress_rail"
+      "progress_rail",
+      "pickup_point",
+      "pickup_point_address",
+      "opening_hours"
     ],
     "scraped": [
       "status",
@@ -73,7 +77,10 @@
       "delivery_tracking_number",
       "recipient_address",
       "signatory",
-      "postcodes"
+      "postcodes",
+      "pickup_point",
+      "pickup_point_address",
+      "opening_hours"
     ],
     "discarded": [
       "parcel_count",
@@ -87,7 +94,6 @@
     "unavailable": [
       "eta",
       "weight",
-      "pickup_point",
       "sender_name",
       "provider_code"
     ]
