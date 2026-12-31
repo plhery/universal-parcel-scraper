@@ -26,6 +26,10 @@ const PICKUP_POINT_CODES = new Set(['GTMS_PUDO_INBOUND', 'GTMS_STA_SIGNED', 'GTM
 const CHECKED_IN = new Set(['GTMS_PUDO_INBOUND', 'PUDO_INBOUND']);
 const LEFT_THERE = new Set(['GTMS_STA_SIGNED', 'PUDO_DELIVERY']);
 
+/** The shop's own scans, its check-in and the recipient's collection, by the codes seen on Spain's clock in Portugal. */
+const SHOP_SCANS = new Set(['PUDO_INBOUND', 'PUDO_SIGN_SUCCESS']);
+const HOUR_MS = 3_600_000;
+
 /** The country alone, which some scans give for their town: every parcel is Spanish or Portuguese. */
 const COUNTRY_ONLY = /^(?:ES|PT|Spain|Portugal)$/i;
 
@@ -59,6 +63,7 @@ export function parseEcoscooting(payload: unknown, rawNumber: string): CarrierRe
   if (!payload.statuses.length) throw new NoHistoryError('Ecoscooting', 'Ecoscooting lists the parcel without scans', { reason: 'listed' });
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
+  const shopScans = new Set<CarrierEvent>();
   for (const row of payload.statuses) {
     const code = clean(row.actionCode, 64);
     const description = clean(row.description, 500) || clean(row.statusName, 500);
@@ -82,8 +87,11 @@ export function parseEcoscooting(payload: unknown, rawNumber: string): CarrierRe
       ...(place && !COUNTRY_ONLY.test(place) ? { location: place } : {}), provider_code: code, ...(mapped ? { stage: mapped.stage } : {}),
       ...(isEcoscootingReturn(code) ? { provider_leg: 'return' } : {}) };
     const key = JSON.stringify(event);
-    if (!seen.has(key)) { seen.add(key); events.push(event); }
+    if (seen.has(key)) continue;
+    seen.add(key); events.push(event);
+    if (time && SHOP_SCANS.has(code) && row.timezone === '0') shopScans.add(event);
   }
+  if (label.startsWith('CNPRT') || postcodeCountry(cleanScalar(listed.toZipcode, 32) ?? '') === 'PT') onPortugueseClock(events, shopScans);
   // The last-mile station lists its exception or failed attempt first and the
   // return it decides at the same second: the parcel goes back, so the return leads.
   const returning = events.findIndex(event => event.provider_leg === 'return');
@@ -113,6 +121,27 @@ export function parseEcoscooting(payload: unknown, rawNumber: string): CarrierRe
     ...(current?.stage === 'ready_for_pickup' ? openingHours(payload.popStationParam, events, listed.toZipcode) : {}), events: events.slice(0, 100) };
 }
 
+/** The country of the destination's postcode: five digits in Spain, seven in Portugal. */
+function postcodeCountry(code: string): 'ES' | 'PT' | null {
+  return /^\d{5}$/.test(code) ? 'ES' : /^\d{4}-?\d{3}$/.test(code) ? 'PT' : null;
+}
+
+/**
+ * A Portuguese shop can stamp its own scans on Spain's clock, an hour ahead, though the row calls them UTC like the
+ * courier's beside them: checked in exactly an hour after the courier left the parcel, or read before it happened. Such
+ * scans go back that hour. A shop on the right clock is told by a courier's scan within the hour before its check-in, and
+ * the collection follows the check-in. In summer time neither has been seen, so those stay as stated.
+ */
+function onPortugueseClock(events: readonly CarrierEvent[], shopScans: ReadonlySet<CarrierEvent>): void {
+  const at = (event: CarrierEvent): number => Date.parse(event.time ?? '');
+  let ahead = false;
+  for (const scan of events.filter(event => shopScans.has(event)).sort((one, other) => at(one) - at(other))) {
+    const free = !events.some(event => !shopScans.has(event) && at(event) > at(scan) - HOUR_MS && at(event) <= at(scan));
+    if (CHECKED_IN.has(scan.provider_code!)) ahead = free;
+    if (ahead && free) scan.time = epochMillisTime(at(scan) - HOUR_MS)!.iso;
+  }
+}
+
 // A shop's name and address and the PIN the parcel is collected with, from the
 // scan that places the parcel there. They stay after collection so the parcel
 // still says where it was collected, but not once it leaves uncollected: on a
@@ -132,13 +161,13 @@ function pickupPoint(station: unknown, events: CarrierEvent[]): { pickup_point?:
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 /**
- * The shop's week, as "Monday(09:15-14:00, 17:00-20:15)…Sunday(Cerrado)", on the clock of the delivery's own postcode:
- * five digits in Spain, seven in Portugal. A weekday it leaves out is not told, and a week in other words tells nothing.
+ * The shop's week, as "Monday(09:15-14:00, 17:00-20:15)…Sunday(Cerrado)", on the clock of the delivery's own postcode.
+ * A weekday it leaves out is not told, and a week in other words tells nothing.
  */
 function openingHours(station: unknown, events: readonly CarrierEvent[], postcode: unknown): { pickup_hours?: PickupHours } {
   const written = isRecord(station) && PICKUP_POINT_CODES.has(String(events.find(event => event.stage)?.provider_code)) ? clean(station.officeTime, 1_000) : '';
   const code = cleanScalar(postcode, 32) ?? '';
-  const country = /^\d{5}$/.test(code) ? 'ES' : /^\d{4}-?\d{3}$/.test(code) ? 'PT' : null;
+  const country = postcodeCountry(code);
   if (!country || !/^(?:[A-Z][a-z]+\([^()]*\)\s*)+$/.test(written)) return {};
   const week: (DayHours | null)[] = WEEKDAYS.map(() => null);
   for (const [, name, times] of written.matchAll(/([A-Z][a-z]+)\(([^()]*)\)/g)) {

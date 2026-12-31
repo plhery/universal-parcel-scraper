@@ -685,6 +685,25 @@ describe('Cainiao projection', () => {
     expect(scan(undefined)).toBe('2026-06-10 07:40:00');
   });
 
+  it("takes a Portuguese pickup point's own scans on Spain's clock back an hour, and leaves one on the right clock alone", () => {
+    const scan = (actionCode: string, timeStr: string, timeZone = 'GMT+0') => ({ actionCode, timeStr, timeZone, desc: '', standerdDesc: `Step ${actionCode}` });
+    const read = (scans: ReturnType<typeof scan>[], destCountry = 'Portugal') => parseCainiaoTrackingResponse({ module: [{ mailNo: 'LP00000000000001',
+      destCountry, latestTrace: scans[0], detailList: scans }] }, 'LP00000000000001');
+    const times = (...query: Parameters<typeof read>) => read(...query).events?.map((event) => new Date(event.time!).toISOString().slice(0, 16));
+    const point = [scan('GSTA_SIGN', '2026-01-21 18:25:35'), scan('GSTA_INBOUND', '2026-01-20 16:12:50')];
+    const courier = scan('GTMS_DO_DEPART', '2026-01-20 15:10:20');
+    expect(times([...point, courier])).toEqual(['2026-01-21T17:25', '2026-01-20T15:12', '2026-01-20T15:10']);
+    expect(read([...point, courier])).toMatchObject({ last_update: '2026-01-21T17:25:35Z', delivered_at: '2026-01-21T17:25:35Z' });
+    // A courier's scan within the hour before the check-in shows the point's clock is right, for the collection as well.
+    expect(times([...point, scan('GTMS_DO_DEPART', '2026-01-20 15:40:20')])).toEqual(['2026-01-21T18:25', '2026-01-20T16:12', '2026-01-20T15:40']);
+    // So does a label of another clock, and another country's scans stand as labelled.
+    expect(times([...point, courier], 'Israel')).toEqual(['2026-01-21T18:25', '2026-01-20T16:12', '2026-01-20T15:10']);
+    expect(times([scan('GSTA_INBOUND', '2026-07-20 16:12:50', 'GMT+1'), scan('GTMS_DO_DEPART', '2026-07-20 15:10:20', 'GMT+1')]))
+      .toEqual(['2026-07-20T15:12', '2026-07-20T14:10']);
+    // Without a check-in nothing tells the point's clock.
+    expect(times([point[0]!, courier])).toEqual(['2026-01-21T18:25', '2026-01-20T15:10']);
+  });
+
   it("reads the delivering carrier's scans labelled GMT+0 on the local clock where that label is wrong, its customs scans as labelled", () => {
     const scan = (actionCode: string, timeStr: string, timeZone: string, standerdDesc = 'Carrier update') => ({ actionCode, timeStr, timeZone, desc: '', standerdDesc });
     const read = (destCountry: string, town = '') => parseCainiaoTrackingResponse({ module: [{ mailNo: 'LP00000000000001', destCountry,

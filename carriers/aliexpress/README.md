@@ -167,7 +167,9 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
   that returned them. Into Canada they are Eastern time, five hours before the instants Dragonfly's
   own tracker states. Such a scan is read on the clock of the town it names, else on its country's
   main one, with `time_zone_basis: destination`; Ecoscooting's tracker confirms the Canary Islands'
-  own clock. The United Kingdom and Portugal are read the same way. Everywhere else the label
+  own clock. The United Kingdom and Portugal are read the same way. In Portugal a pickup point's own
+  scans (`GSTA_INBOUND`, `GSTA_SIGN`) can be on Spain's clock under that label: they go back an hour, as
+  [Ecoscooting](../ecoscooting/README.md)'s do. Everywhere else the label
   stands: into Ukraine, Nova Global's tracker gives customs and local scans at the labelled
   instants, and into Saudi Arabia Cainiao labels another scan of the same step `GMT+3`, at the same
   instant. Customs scans keep their label, but for Switzerland's.

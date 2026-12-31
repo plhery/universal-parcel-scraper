@@ -188,6 +188,35 @@ describe('Ecoscooting parcel history', () => {
     value.statuses = [{ ...shop, opTimestamp: '1770373617000' }, courier, ...older];
     expect(parseEcoscooting(value, NUMBER).events?.slice(0, 2).map(event => event.stage)).toEqual(['ready_for_pickup', 'out_for_delivery']);
   });
+  it('takes a Portuguese shop\'s scans on Spain\'s clock back an hour, and leaves a shop on the right clock alone', () => {
+    const scan = (actionCode: string, at: string, timezone = '0') => {
+      const [statusName, description] = ({ PUDO_SIGN_SUCCESS: ['PUDO Sign Success', 'Your shipment has been collected by consignee at the parcelshop'],
+        PUDO_INBOUND: ['PUDO Inbound', 'Your shipment has arrived at parcelshop and you‘ll receive pickup instructions shortly'],
+        PUDO_DELIVERY: ['PUDO Delivery', 'Delivered to PUDO'], LM_DELIVERY_DEPART: ['Out for Delivery', 'Your shipment is out for delivery'] } as const)[actionCode]!;
+      return { actionCode, statusName, description, timezone, opTimestamp: String(Date.parse(at)) };
+    };
+    const read = (rows: ReturnType<typeof scan>[], number = PORTUGAL_NUMBER, toZipcode = '') => {
+      const value = referenceFixture(number); value.statuses = rows; value.packageParam.toZipcode = toZipcode;
+      const result = parseEcoscooting(value, number);
+      return { ...result, times: result.events?.map(event => event.time) };
+    };
+    const courier = [scan('PUDO_DELIVERY', '2026-01-20T15:10:20Z'), scan('LM_DELIVERY_DEPART', '2026-01-20T09:30:40Z')];
+    const shop = [scan('PUDO_SIGN_SUCCESS', '2026-01-21T18:25:35Z'), scan('PUDO_INBOUND', '2026-01-20T16:10:20Z')];
+    const stated = [...shop, ...courier].map(row => new Date(Number(row.opTimestamp)).toISOString().replace('.000', ''));
+    // Checked in to the second an hour after the courier left it: the same moment on two clocks.
+    const mended = ['2026-01-21T17:25:35Z', '2026-01-20T15:10:20Z', ...stated.slice(2)];
+    expect(read([...shop, ...courier])).toMatchObject({ times: mended, delivered_at: mended[0], last_update: mended[0] });
+    expect(read(shop.slice(1).concat(courier))).toMatchObject({ times: mended.slice(1), last_update: mended[1], current_stage: 'ready_for_pickup' });
+    // The seven-digit postcode names Portugal when the number does not.
+    expect(read([...shop, ...courier], NUMBER, '0000-000').times).toEqual(mended);
+    // Spain's scans stand, on the Canary Islands' clock too, and so does a clock other than winter's in Portugal.
+    expect(read([...shop, ...courier], NUMBER, '00000').times).toEqual(stated);
+    const summer = [...shop, ...courier].map(row => ({ ...row, timezone: '1' }));
+    expect(read(summer).times).toEqual(stated);
+    // A courier's scan within the hour before the check-in shows the shop's clock is right, for the collection as well.
+    const right = [shop[0]!, scan('PUDO_DELIVERY', '2026-01-20T16:18:50Z'), shop[1]!, scan('LM_DELIVERY_DEPART', '2026-01-20T16:05:45Z')];
+    expect(read(right).times).toEqual([stated[0], '2026-01-20T16:18:50Z', stated[1], '2026-01-20T16:05:45Z']);
+  });
   it('reads an uncollected pickup-point parcel and its journey back as a return, over once the sender has it', () => {
     const result = normalizeCarrierResult(parseEcoscooting(returnedFixture(), NUMBER));
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Your shipment has been returned successfully to sender', weight_kg: 0.8 });

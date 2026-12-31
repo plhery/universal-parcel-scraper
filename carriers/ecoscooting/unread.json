@@ -9,6 +9,5 @@
   "statuses[].deliveryL*": "Where the courier's phone was at the delivery, which is the recipient's door.",
   "statuses[].imgUrl": "The photo of the delivery, for which a result has no field.",
   "statuses[].opCode": "The staff number of whoever made the scan.",
-  "statuses[].opRemark": "An employee's remark on the scan, which can hold a name or a phone.",
-  "statuses[].timezone": "The offset of the scan's town. Its time is an instant, which needs none."
+  "statuses[].opRemark": "An employee's remark on the scan, which can hold a name or a phone."
 }

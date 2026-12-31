@@ -254,6 +254,26 @@ function onSharedClock(scan: JsonObject, scans: readonly JsonObject[]): JsonObje
   return labels.size === 1 ? { ...scan, timeZone: [...labels][0]! } : scan;
 }
 
+// The scans of the pickup point itself, its check-in and the recipient's collection.
+const SHOP_ACTIONS = new Set(['GSTA_INBOUND', 'GSTA_SIGN']);
+const HOUR_MS = 3_600_000;
+
+/**
+ * A Portuguese pickup point can stamp its own scans on Spain's clock, an hour ahead, under the "GMT+0" of the courier's
+ * beside them, so that both came after the read that returned them. Such a scan goes back that hour, as Ecoscooting's own
+ * tracker's does. A point on the right clock is told by a scan of the courier's within the hour before its check-in, and
+ * the collection follows the check-in. In summer time neither has been seen, so those stay as labelled.
+ */
+function onPointClock(scan: JsonObject, scans: readonly JsonObject[], country: string | null): JsonObject {
+  if (country !== 'PT' || !SHOP_ACTIONS.has(cainiaoActionCode(scan.actionCode)) || !UTC_LABEL.test(text(scan.timeZone).trim())) return scan;
+  const at = (other: JsonObject): number => wallClock(text(other.timeStr).trim());
+  const free = (own: number): boolean => !scans.some((other) => cainiaoActionCode(other.actionCode).startsWith('GTMS_')
+    && UTC_LABEL.test(text(other.timeZone).trim()) && at(other) > own - HOUR_MS && at(other) <= own);
+  const checkedIn = Math.max(...scans.filter((other) => cainiaoActionCode(other.actionCode) === 'GSTA_INBOUND').map(at).filter((time) => time <= at(scan)));
+  return Number.isFinite(checkedIn) && free(checkedIn) && free(at(scan))
+    ? { ...scan, timeStr: new Date(at(scan) - HOUR_MS).toISOString().slice(0, 19).replace('T', ' ') } : scan;
+}
+
 /**
  * The day of a flight out ("Leaving from departure country/region", "Departed
  * from departure country/region") Cainiao puts at midnight on its day,
@@ -412,13 +432,18 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
     throw new SchemaError(PROVIDER, 'Cainiao returned invalid tracking history');
   }
   const scans = recordArray(rawDetails);
-  const recorded = scans.map((scan) => onSharedClock(scan, scans));
+  // Cainiao can follow the country with the recipient's town, "France,Town".
+  const [destinationName = '', ...town] = text(trackingModule.destCountry).split(',').map((part) => part.trim().slice(0, 80));
+  const destination = destinationName;
+  const destinationCountry = chineseCountryCode(destination);
+  const onClock = (scan: JsonObject): JsonObject => onPointClock(onSharedClock(scan, scans), scans, destinationCountry);
+  const recorded = scans.map(onClock);
   if (Array.isArray(rawDetails) && recorded.length !== rawDetails.length) {
     throw new SchemaError(PROVIDER, 'Cainiao returned an invalid tracking event');
   }
   const told = recorded.filter((scan) => !systemAnswer(scan));
   const details = told.length > 0 ? told : recorded;
-  const latest = systemAnswer(newest) && told.length > 0 ? told[0]! : onSharedClock(newest, scans);
+  const latest = systemAnswer(newest) && told.length > 0 ? told[0]! : onClock(newest);
   if (Array.isArray(rawDetails)
     && !rawStatus
     && details.length === 0
@@ -471,10 +496,6 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
       ?? (rawStatus ? (scanned ? 'in_transit' : 'unknown') : details.length === 0 ? 'pending' : 'unknown'));
   const currentStage = stageOf(standing) ?? cainiaoStageByStatus()[status];
   const carriers = carrierNames(trackingModule, details);
-  // Cainiao can follow the country with the recipient's town, "France,Town".
-  const [destinationName = '', ...town] = text(trackingModule.destCountry).split(',').map((part) => part.trim().slice(0, 80));
-  const destination = destinationName;
-  const destinationCountry = chineseCountryCode(destination);
   const receiver = text(trackingModule.receiverName).trim().slice(0, 160);
   const address = text(trackingModule.receiverAddress).trim().slice(0, 300) || town.filter(Boolean).join(', ');
   // Cainiao Express's tracker states a town or a country code in `location`; the first feed, in its wording.

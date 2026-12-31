@@ -26,7 +26,11 @@ budget such as recognition's: half of that would cut the reply short.
 
 A scan's town is its place; one that names only Spain or Portugal has none.
 Per-scan epoch milliseconds establish instants. Missing epochs retain display
-text without borrowing its timezone or an older delivery timestamp. Status
+text without borrowing its timezone or an older delivery timestamp. In Portugal a
+shop can stamp its check-in and the collection on Spain's clock while the row says
+UTC, so that they read an hour ahead of now: a check-in with no courier's scan in
+the hour before it goes back that hour, and the collection with it. The courier's
+own scans, and every scan in Spain, are right as they stand. Status
 comes from the latest scan. Numeric references use one of two code families:
 `GTMS_*`/`TD_*`, or the last-mile `LM_*`/`SL_*`/`SC_*` family that every `CN`
 reference (Portuguese `CNPRT`, older Spanish `CNESP`) uses. Either may come
