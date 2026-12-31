@@ -276,7 +276,10 @@ export const statusMap: CarrierStatusMap = {
   }, {
     wording: 'the consignee was informed by mail about the delivery/pickup attempt.',
     note: "GLS's email to the recipient about a delivery or pickup attempt, as a provider relays it beside the attempt's own row: not a scan, so it keeps the stage the parcel already had.",
-  }, {
+  }, ...['', '.'].map((stop) => ({
+    wording: `the changed delivery option has been saved in the gls system and will be implemented as requested${stop}`,
+    note: "GLS's record of the delivery option the recipient changed, as a provider relays it with or without its full stop and as GLS's own maps read it: not a scan, so it keeps the stage the parcel already had.",
+  })), {
     wording: 'email notification',
     note: "DPD Poland's email to the recipient, as a provider relays it: not a scan, so it keeps the stage the parcel already had.",
   }, {

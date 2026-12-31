@@ -557,6 +557,16 @@ describe('shared provider result', () => {
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
   });
 
+  it("leaves GLS's record of the recipient's delivery option without a stage, with or without its full stop", () => {
+    for (const option of ['', '.'].map((stop) => `The changed delivery option has been saved in the GLS system and will be implemented as requested${stop}`)) {
+      const answer = result([event('2026-03-03T12:00:10Z', 'The parcel could not be delivered as the consignee was absent.')!, event('2026-03-03T18:00:00Z', option)!], 'Ship24');
+      expect(answer.events?.find(({ description }) => description === option)?.stage, option).toBe('pending');
+      expect(answer).toMatchObject({ current_stage: 'failed_attempt' });
+      expect(statusMapAnswer({ carrier: 'unknown', description: option }), option)
+        .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage/) });
+    }
+  });
+
   it('reads a receipt relayed with its place apart as the intake when no carrier scan comes before it', () => {
     const receipt = 'Item received at';
     const stageOf = (events: (ReturnType<typeof event>)[]) => result(events.map((entry) => entry!), 'Postal Ninja').events
