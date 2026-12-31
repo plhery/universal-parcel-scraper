@@ -49,6 +49,10 @@ describe('locatePlace', () => {
     // CTT's office number and kind before a site's name are no place.
     expect(locatePlace('123456 - (PL) CENTRO DE TRATAMIENTO ADUANERO', { carriers: ['ctt'] })).toMatchObject({ country: 'ES', precision: 'country' });
     expect(locatePlace('1234567 - (CDP) 1234 - Almada 1234', { carriers: ['ctt'] })).toMatchObject({ country: 'PT', name: 'Almada' });
+    // byt and shengao write a country with its clock's offset.
+    expect(locatePlace('CN+08:00', { carriers: ['shengao'] })).toMatchObject({ country: 'CN', precision: 'country' });
+    expect(locatePlace('US-05:00', { carriers: ['byt'] })).toMatchObject({ country: 'US', precision: 'country' });
+    expect(locatePlace('CN+08:00', { carriers: ['dhl'] })).toBeNull();
   });
 
   it('reads the formats carriers print, with or without a country', () => {

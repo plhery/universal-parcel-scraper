@@ -1257,6 +1257,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   if (site) return countryPlace(data, site.country, true);
   const partner = dpdPartner(text, carriers);
   if (partner !== undefined) return partner ? countryPlace(data, partner, true) : null;
+  const clock = clockCountry(text, carriers);
+  if (clock) return countryPlace(data, clock, true);
   const abroad = dpdFranceAbroad(text, carriers);
   if (abroad) {
     const town = locate(abroad.town, { countries: [abroad.country], carriers }, false);
@@ -1894,6 +1896,11 @@ function dpdFranceAbroad(text: string, carriers: readonly string[]): { country: 
   const [, name, town] = /^([A-Z][A-Z -]+?) \/ (\S.*?)(?:\s*\(\d+\))?$/.exec(text) ?? [];
   const country = name ? FRENCH_COUNTRIES[name] : undefined;
   return country ? { country, town: town! } : undefined;
+}
+
+/** The country that byt and shengao write with its clock's offset instead of a place: "CN+08:00", "US-05:00". */
+function clockCountry(text: string, carriers: readonly string[]): string | undefined {
+  return carriers.some((carrier) => carrier === 'byt' || carrier === 'shengao') ? /^([A-Z]{2})[+-]\d\d:\d\d$/.exec(text)?.[1] : undefined;
 }
 
 /** A CTT site after its office number and its kind: "123456 - (PL) C.O. VILLAVERDE" is "C.O. VILLAVERDE". */
