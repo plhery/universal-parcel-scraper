@@ -344,8 +344,8 @@ export function createTracker(options: TrackerOptions = {}) {
       const start = performance.now();
       try {
         const resolved = resolveResult(await bounded(() => lookupSignals.run(cut, run), cut));
-        // Resolving takes a USPS partner's pre-advice in an adapter's finished answer for a late registration.
-        const result = sources.includes(source as UniversalSource) ? resolved : readPartnerPreAdvice(source, resolved) as ResolvedResult;
+        // Resolving takes a USPS partner's pre-advice in a finished answer, a provider's too, for a late registration.
+        const result = readPartnerPreAdvice(sources.includes(source as UniversalSource) ? carrier : source, resolved) as ResolvedResult;
         if (result.events.length === 0 && !resultHasUpdate(result)) throw new IndeterminateError(source, 'No tracking history is available');
         attempts.push({ source, kind: 'ok', durationMs: Math.round(performance.now() - start) });
         return result;

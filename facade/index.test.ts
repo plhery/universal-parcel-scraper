@@ -82,6 +82,20 @@ describe('standalone tracker', () => {
     expect(result.events.map(({ stage }) => stage)).toEqual(['in_transit', 'registered', 'registered', 'accepted']);
   });
 
+  it("keeps them so in a provider's answer too", async () => {
+    const courier = { crawler_code: 'usps-tracking', country_code: 'US', translation: { name: 'USPS' } };
+    const row = (timestamp: string, status: string, location: string) => ({ timestamp, status, location, courier });
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ data: { tracking_number: number, couriers: [courier], events: [
+      row('2026-01-06T09:00:00', 'Arrived Shipping Partner Facility, USPS Awaiting Item', 'DALLAS, TX 75201'),
+      row('2026-01-03T18:00:00', 'Departed Shipping Partner Facility, USPS Awaiting Item', 'DALLAS, TX 75201'),
+      row('2026-01-03T15:00:00', 'Picked Up by Shipping Partner, USPS Awaiting Item', 'DALLAS, TX 75201'),
+      row('2026-01-02T10:00:00', 'Accepted at USPS Origin Facility', 'NEW YORK, NY 10001'),
+    ] } }, { status: 201 }));
+    const tracker = createTracker({ registry: registry(vi.fn().mockRejectedValue(new InputRequiredError('UPS', 'recipient verification'))), fetcher, providers: ['Ship24'] });
+    const { result } = await tracker.track({ number, carrier: 'ups' });
+    expect(result.events.map(({ stage }) => stage)).toEqual(['in_transit', 'registered', 'registered', 'accepted']);
+  });
+
   it("hands the reader's language to the carrier, and refuses one that is not a tag's length of text", async () => {
     const lookup = vi.fn().mockResolvedValue({ status: 'in_transit', events: [{ time: '2026-01-02T12:00:00Z', description: 'In transit' }] });
     const tracker = createTracker({ registry: registry(lookup), providers: [] });
