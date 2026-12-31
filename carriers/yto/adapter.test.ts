@@ -326,6 +326,11 @@ describe('YTO domestic parser', () => {
     const relayed = (description: string) => statusMapAnswer({ carrier: 'yto', providerCode: null, description });
     expect(relayed('【示例集运中心】 安检扫描，安检通过，安检机（2号安检机）')).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(relayed('【示例集运中心】 安检扫描，安检不通过')).toEqual({ kind: 'unknown' });
+    // Sent from the branch to the warehouse that forwards it, which 17TRACK relays as a delivery.
+    for (const wording of ['您的包裹已由【示例分部】发出，正在发往下一站，如有疑问请联系000', '您的包裏运输中，正在发往【示例仓】，由该仓发往目的地。如遇物流问题']) {
+      expect(relayed(wording), wording).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    expect(relayed('您的包裹已到达【示例仓】，期待再次为您服务')).toEqual({ kind: 'unknown' });
   });
 
   it("reads the courier's own pickup as the pickup scan", () => {

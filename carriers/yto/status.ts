@@ -85,6 +85,12 @@ export const YTO_AT_TRANSIT_WAREHOUSE = 'At the transit warehouse, which sends i
 export const YTO_SENT_ON_CLAUSES = ['已验收成功，将由集运仓换单发往目的地', '已验收成功，将由中转仓换单发往目的地'] as const;
 export const YTO_SENT_ON = 'Accepted at the forwarding warehouse, which sends it on under a new number';
 
+/**
+ * A parcel on its way to such a warehouse after the branch's round, which 17TRACK relays as a delivery, as it does the signature
+ * code: "您的包裹已由【<branch>】发出，正在发往下一站" and "您的包裏运输中，正在发往【<warehouse>】，由该仓发往目的地".
+ */
+export const YTO_MOVING_ON = /^您的包[裹裏](?:已由【[^【】]{1,100}】发出|运输中)[，,]\s*正在发往(?:下一站|【[^【】]{1,100}】)(?:[，,。]|$)/u;
+
 /** The wording of a signature on the way back: the sender took the parcel. */
 export const YTO_RETURNED = 'Returned to the sender';
 
@@ -109,11 +115,11 @@ const SENT_ON: ReadonlySet<string> = new Set([YTO_SENT_ON, ...YTO_SENT_ON_CLAUSE
  * What the map says about one scan by its operation code, where a signature
  * worded as the trip back is the return, a round worded so is the return under way, and one a forwarder's warehouse gave is
  * a parcel still on its way. Code 751 is read by a sign type the code does not carry, so the code alone gives it no stage.
- * Without a code, as a provider relays it, a scan is read by YTO's last sentence (`LAST_SENTENCE`) or by its label.
+ * Without a code, as a provider relays it, a scan is read by its sentence (`YTO_MOVING_ON`, `LAST_SENTENCE`) or by its label.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
-    if (!code && SECURITY_PASSED.test(wording)) return 'in_transit';
+    if (!code && (SECURITY_PASSED.test(wording) || YTO_MOVING_ON.test(wording))) return 'in_transit';
     if (!code) return !LAST_SENTENCE.test(wording) ? ytoScan(wording)?.stage : YTO_SIGNED_BACK.test(wording) ? returnLegStage('delivered') : 'delivered';
     const stage = code !== STATION ? ytoStatus(code)?.stage : undefined;
     if (stage === 'delivered' && SENT_ON.has(wording)) return 'in_transit';

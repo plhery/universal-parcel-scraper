@@ -425,6 +425,22 @@
       "template": "arrived_facility"
     },
     {
+      "wording": "您的包裹已由【…】发出，正在发往下一站…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "to_next_facility"
+    },
+    {
+      "wording": "您的包裏运输中，正在发往【…】，由该仓发往目的地…",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "to_next_facility"
+    },
+    {
       "wording": "您的包裹【…】已验收成功，将由集运仓换单发往目的地…",
       "language": "zh",
       "stage": "in_transit",

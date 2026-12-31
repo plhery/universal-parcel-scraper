@@ -298,6 +298,8 @@ describe('17TRACK result parsing', () => {
       ['Delivered_Other', '您的包裹【示例路99号国际集运仓】已验收成功，将由集运仓换单发往目的地。如遇物流问题，请联系快递员'], ['Delivered_Other', 'Arrived at Post Office'],
       ['Delivered_Other', '您的包裹【示例中转仓】已验收成功，将由中转仓换单发往目的地。如遇物流问题，请联系快递员'],
       ['Delivered_Other', '您的包裹已送达【示例中转仓】，将由中转仓换单发往目的地，如有疑问请电联网点【示例网点】，咨询电话：【000-00000000】'],
+      ['Delivered_Other', '您的包裹已由【示例分部】发出，正在发往下一站，如有疑问请联系000'],
+      ['Delivered_Other', '您的包裏运输中，正在发往【示例仓】，由该仓发往目的地。如遇物流问题，请联系快递员'],
       ['AvailableForPickup_Other', 'Arrival at processing center'], ['Delivered_Other', 'Arriving at Sample Town, and wait for delivery']] as const) {
       expect(parse17TrackResponse(postalHistory([postalScan(code, description)]), number).events?.[0], description)
         .toMatchObject({ stage: 'in_transit', stage_source: 'wording:language' });
