@@ -76,8 +76,19 @@ every parcel has, the town alone.
 Universal providers relay CTT Express's wording without its codes.
 A rule scoped to CTT Express reads the depot hold, "Almacenado temporalmente", as the exception its
 code 1700 is, and the providers' map leaves out a relayed case such as "Cambio nueva fecha de
-entrega" as no scan. Other measurements, phone numbers, agency codes and
-the sender's reference are not read.
+entrega" as no scan. Other measurements, phone numbers and the sender's
+reference are not read.
+
+The feed names no place. Two codes tell where a parcel is, and `centres.ts` gives the
+town of each. The number's second agency, in CTT Express's agency list, is the one the
+parcel starts from: it places the first hub scan, except on a parcel from abroad, which
+enters the network at another centre, and where CTT Portugal made that scan. Later hub
+scans can be anywhere and stay without a place. A round carries its courier's code
+(`event_courier_code`), whose first three digits are the province and the centre there.
+No list pairs those digits with a centre: public parcels do, by the destination town,
+which the agency list gives to one centre. A pickup, a failed attempt and a delivery
+carry the code too, but their door can be tens of kilometres from the centre, so they
+stay without a place. `event_agency_code` is the account's agency, not the scan's.
 
 ## Testing
 

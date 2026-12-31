@@ -10,6 +10,7 @@ import { returnLegStage } from '../../core/status/returnLeg.js';
 import { calendarDay, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { cttExpressCourierTown, cttExpressOrigin } from './centres.js';
 import { classifyCttExpressStatus, PORTUGAL_LEG } from './status.js';
 
 /** A reply that carries an error in place of the shipment. */
@@ -66,6 +67,13 @@ function lisbonClock(clock: ScanClock): ScanClock {
 // "Enviado" (1000), the scan at an operations centre. CTT Express makes its own before the hand-over, and relays CTT
 // Portugal's on a parcel that reached CTT Portugal without one: only its whole second tells the two apart.
 const HUB_SCAN = '1000';
+
+// "En reparto", the start of a courier's round.
+const ROUND_SCAN = '1500';
+// The announcement of a parcel still abroad.
+const ABROAD_SCAN = '3900';
+// The scans before a parcel's first hub scan: its registration, the sender's drop-off and the pickup, or a failed one.
+const BEFORE_HUBS = new Set(['0000', '0020', '0030', '0500', '0600']);
 
 const INCIDENT = 'Incidencia en el reparto';
 const INCIDENT_TYPE = /^[A-Z]?\d{1,4}_INCT$/;
@@ -189,8 +197,10 @@ export function parseCttExpressCode(payload: unknown, requested: string): Carrie
     const reason = code === '1600' && description === INCIDENT ? incidentReason(row.detail) : '';
     const notes = scanNotes(row.detail, description);
     const mapped = classifyCttExpressStatus(code, isRecord(row.detail) ? clean(row.detail.incident_type_code, 16) : '', `: ${reason}`);
+    // A round starts at the centre its courier's code names. The door of an attempt or a delivery can be far from it.
+    const town = code === ROUND_SCAN && isRecord(row.detail) ? cttExpressCourierTown(clean(row.detail.event_courier_code, 16)) : undefined;
     const event: CarrierEvent = { provider_code: code, description: `${description}${reason && `: ${reason}`}${notes && ` (${notes})`}`,
-      ...clock, ...(mapped ? { stage: mapped.stage } : {}) };
+      ...clock, ...(mapped ? { stage: mapped.stage } : {}), ...(town ? { location: town } : {}) };
     if (mapped) statuses.set(event, mapped);
     const note = isRecord(row.detail) ? clean(row.detail.delivery_comments, 300) : '';
     if (/\p{L}/u.test(note)) deliveryNotes.set(event, note);
@@ -201,6 +211,11 @@ export function parseCttExpressCode(payload: unknown, requested: string): Carrie
   if (listsNewestFirst(events) !== true) events.reverse();
   // An unresolved newest scan must not yield to an older instant.
   if (events.every((event) => event.time)) events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
+  // The first hub scan is at the agency the number names, unless the parcel comes from abroad, whose first is the customs
+  // centre's, or CTT Portugal made that scan. The pickup before it is at the sender's door.
+  const firstMove = events.filter(({ provider_code: code }) => !BEFORE_HUBS.has(code ?? '')).at(-1);
+  const origin = events.some(({ provider_code: code }) => code === ABROAD_SCAN) ? undefined : cttExpressOrigin(requested);
+  if (origin && firstMove?.provider_code === HUB_SCAN && !(portugal && relayedFromCttPortugal(firstMove))) firstMove.location = origin;
   // 2500 explicitly starts delivery back to the sender. Apply that evidence
   // chronologically, using the provider's order whenever a clock is unresolved.
   // Movement on that leg is the return under way; only its completed delivery is returned.

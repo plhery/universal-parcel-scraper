@@ -321,6 +321,39 @@ describe('CTT Express direct tracking', () => {
     expect(result.events?.map((event) => event.provider_code)).toEqual(['1500', '1600']);
   });
 
+  it("places the first hub scan at the number's own agency, and a round at the centre its courier's code names", () => {
+    const places = (agency: string, rows: [code: string, day: string, courier?: string][], prime?: string, ms = '500') => {
+      const number = `000000${agency}0000000001`, payload = clone();
+      const row = payload.data.shipping_history.events[0]!;
+      Object.assign(payload.data, { shipping_code: number, prime_shipping_code: prime });
+      Object.assign(payload.data.shipping_history, { item_code: `${number}001`, events: rows.map(([code, day, courier]) => ({ ...row, code,
+        event_date: `2026-01-${day}T10:00:00.${ms}Z`, detail: { event_courier_code: courier ?? 'null' } })) });
+      return parseCttExpress(payload, number).events?.map((event) => event.location).reverse();
+    };
+    const trip: [string, string, string?][] = [['0000', '01'], ['0500', '02'], ['1000', '03'], ['1500', '04', '461P0001'], ['1600', '05', '461P0001'],
+      ['1000', '06'], ['1500', '07', '081U0001'], ['2100', '08', '081U0001']];
+    // The sender's door, a missed one and the recipient's can be in another town than the courier's centre.
+    expect(places('002903', trip)).toEqual([undefined, undefined, 'Málaga, ES', 'Riba-roja de Túria, ES', undefined, undefined, 'Sant Boi de Llobregat, ES', undefined]);
+    expect(places('002903', [['0000', '01'], ['0500', '02', '280S0001'], ['0600', '03'], ['1000', '04']])).toEqual([undefined, undefined, undefined, 'Málaga, ES']);
+    // A customer's own agency has no town, nor does a code the list doesn't give a centre.
+    expect(places('007932', [['0000', '01'], ['1000', '02'], ['1500', '03', '990P0001']])).toEqual([undefined, undefined, undefined]);
+    // A parcel from abroad enters the network anywhere, and one whose first scan is a round did not start there.
+    expect(places('002903', [['3900', '01'], ['1000', '02'], ['1500', '03', '410U0001']])).toEqual([undefined, undefined, 'Sevilla, ES']);
+    // A parcel for Portugal starts in Spain, unless its only hub scan is CTT Portugal's own, made on the whole second.
+    expect(places('002903', [['1000', '02'], ['1500', '03']], 'RR123456785PT')).toEqual(['Málaga, ES', undefined]);
+    expect(places('002903', [['1000', '02'], ['1500', '03']], 'RR123456785PT', '00')).toEqual([undefined, undefined]);
+    expect(places('002903', [['1700', '01'], ['1000', '02']])).toEqual([undefined, undefined]);
+  });
+
+  it('lets a scan in a town take over the row stored without a place', () => {
+    const policy = sameInstantIdentityPolicy('ctt-express', { supportsScanMatching: true });
+    const stored = { stage: 'out_for_delivery', description: 'En reparto', location: '', providerCode: '1500' };
+    const placed = { ...stored, location: 'Sevilla, ES' };
+    expect(policy?.matches?.(placed, stored)).toBe(true);
+    for (const other of [{ ...stored, location: 'Madrid, ES' }, { ...stored, providerCode: '1600' }]) expect(policy?.matches?.(placed, other)).toBe(false);
+    expect(policy?.matches?.(stored, placed)).toBe(false);
+  });
+
   it('keeps scans of one instant in the order of a reply listed newest first', () => {
     const payload = clone();
     const row = payload.data.shipping_history.events[0]!;

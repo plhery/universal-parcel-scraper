@@ -4,6 +4,6 @@
   "data.destin_contact_info.phone": "The recipient's phone, which a result never holds.",
   "data.destin_name": "The name filed under the destination. No reply shows whether it is the recipient's.",
   "data.shipping_history.declared_weight": "The declared weight again; the parcel's own `declared_weight` is read.",
-  "data.shipping_history.events[].detail.event_agency_code": "The code of the depot behind the scan, without a name for it.",
+  "data.shipping_history.events[].detail.event_agency_code": "The agency of the sender's account, which the number begins with. Few scans have one.",
   "data.shipping_history.events[].detail.recipient_phones[]": "The recipient's phones, which a result never holds."
 }
