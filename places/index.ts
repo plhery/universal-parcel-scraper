@@ -1264,7 +1264,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   if (atNamedAirport) return atNamedAirport;
   // "LAX HUB", "CVG Warehouse": a line's hub at the airport its code names, as lines from China name their US gateways,
   // on a parcel known to be in that airport's country: Skroutz's Greek "SLM HUB" is not at Salamanca.
-  const gateway = split ? airportCode(data, AIRPORT_HUB.exec(rest)?.[1] ?? '') : undefined;
+  const [, hubCode, sortingCode] = (split && AIRPORT_HUB.exec(rest)) || [];
+  const gateway = airportCode(data, hubCode ?? sortingCode ?? '');
   const atHub = gateway && (country ? gateway.country === country : context.includes(gateway.country))
     ? atAirport(gateway, carriers) : null;
   if (atHub) return atHub;
@@ -2051,9 +2052,9 @@ const GERMAN_DEPOT = /^(?:C\.[A-Z]{3}|BAY)\d{3}$/;
 // A station a carrier names by its town's airport code and a number: "BLQ 01", "NAP02".
 const STATION = /^([A-Z]{3})[\s_-]?\d{1,2}$/;
 // An airport's code and the word hub or warehouse, with the site's ZIP Code or not, "LAX HUB", "EWR-HUB", "ATL Warehouse 30300",
-// or after the code of the gateway that sends it there, "EWR_PHL Warehouse",
+// or after the code of the gateway that sends it there, "EWR_PHL Warehouse", or before it what is done there, "Sorting ORD",
 // or its country's code before it and the word gateway after it, "US ORD gateway", "US LAX gateway west".
-const AIRPORT_HUB = /^(?:[A-Z]{2,3}_)?([A-Z]{3})[\s_-]+(?:HUB|Hub|WAREHOUSE|Warehouse)(?:\s+\d{5})?$/;
+const AIRPORT_HUB = /^(?:(?:[A-Z]{2,3}_)?([A-Z]{3})[\s_-]+(?:HUB|Hub|WAREHOUSE|Warehouse)(?:\s+\d{5})?|Sorting ([A-Z]{3}))$/;
 const AIRPORT_GATEWAY = /^([A-Z]{2}) ([A-Z]{3}) [Gg]ateway(?: \p{L}+)?$/u;
 // "ORD USPS ISC": USPS's international service centre at the airport its code names.
 const USPS_SERVICE_CENTRE = /^([A-Z]{3}) USPS ISC$/;

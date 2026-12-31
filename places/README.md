@@ -433,8 +433,8 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   ("MUC(DE-POST), DE"), nor does the code written twice, for the airport and its city ("LAX,LAX,US").
 - A code and the word hub or warehouse ("LAX HUB", "EWR-HUB", "ATL Warehouse 30300", with the site's ZIP Code), as lines from
   China name their US gateways, is that airport when the parcel is known to be in the airport's country, before any town with
-  its letters ("ORD HUB" is O'Hare, not Ord in Nebraska). So is the second code of "EWR_BOS Warehouse", which follows
-  the gateway's. Elsewhere it places nothing:
+  its letters ("ORD HUB" is O'Hare, not Ord in Nebraska). So are a code after the
+  word sorting ("Sorting JFK") and the second code of "EWR_BOS Warehouse", which follows the gateway's. Elsewhere it places nothing:
   Skroutz's Greek "SLM HUB" is not at Salamanca.
 - An airport's code between its country's and the word gateway ("US ORD gateway"), as GLS's line
   from the United States names where it leaves, is that airport on any parcel.
