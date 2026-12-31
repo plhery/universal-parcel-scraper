@@ -202,7 +202,10 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
 - A field with only facility words and a country's name ("DPD GERMANY DE"), or its "-ian"
   word ("Latvian sorting center"), places that country, when the text's code or the parcel
   puts the parcel there. A country's name with a depot's number in brackets, as BRT names a
-  partner's depot abroad ("SPAIN (12)"), is that country.
+  partner's depot abroad ("SPAIN (12)"), is that country. So is a DPD partner's network that BRT and DPD
+  write in Italian or by its code before a depot's number ("DPD-GE-SPAGNA (194)"), and Chronopost's, "CHR-…",
+  is in France; one that names several countries ("DPD-ROV-EST EUROPA") is none, and an import depot
+  ("DPD-IMPORT VERONA") is in Italy.
 - A country's name alone in the first of several fields ("China, Sorting Center") is that
   country, not a town under 100,000 people named after it in the parcel's countries: JS
   Express's warehouses on a parcel to the United States are no China in Maine. A state written

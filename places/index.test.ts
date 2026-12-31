@@ -29,6 +29,17 @@ describe('locatePlace', () => {
     // Between empty fields, and a partner's depot abroad by its number.
     expect(place(',,,DE', ['DE'])).toMatchObject({ country: 'DE', precision: 'country' });
     expect(place('SPAIN (12)', ['IT'])).toMatchObject({ country: 'ES', precision: 'country' });
+    // So is a DPD partner's network BRT names in Italian or by its code, and Chronopost's is in France; an import depot is in Italy.
+    for (const [network, country] of [['DPD-GE-SPAGNA (194)', 'ES'], ['DPD-BOV-SVIZZERA (292)', 'CH'], ['CHR-FR SUD (297)', 'FR'],
+      ['DPD CHR VINTED (287)', 'FR'], ['DPD-ROV-AUSTRIA (191)', 'AT'], ['DPD-NL (378)', 'NL']] as const) {
+      expect(locatePlace(network, { carriers: ['brt'], countries: ['IT'] }), network).toMatchObject({ country, precision: 'country' });
+    }
+    expect(locatePlace('DPD-ROV-GERMANIA (190)', { carriers: ['dpd-de'] })).toMatchObject({ country: 'DE', precision: 'country' });
+    expect(locatePlace('DPD-ROV-EST EUROPA (294)', { carriers: ['brt'], countries: ['IT'] })).toBeNull();
+    // A depot of its own by its town is no partner's network.
+    expect(locatePlace('DPD Hamburg (123)', { carriers: ['dpd-de'], countries: ['DE'] })).toMatchObject({ country: 'DE', name: 'Hamburg' });
+    expect(locatePlace('DPD - Milano (123)', { carriers: ['brt'], countries: ['IT'] })).toMatchObject({ country: 'IT', name: 'Milano' });
+    expect(locatePlace('DPD-IMPORT VERONA (192)', { carriers: ['brt'], countries: ['IT'] })).toMatchObject({ country: 'IT', name: 'Verona' });
   });
 
   it('reads the formats carriers print, with or without a country', () => {

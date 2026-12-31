@@ -1250,6 +1250,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   // A carrier's site named after the country it serves ("MR Pays Bas", Mondial Relay's Dutch network): that country.
   const site = countrySite(text, carriers);
   if (site) return countryPlace(data, site.country, true);
+  const partner = dpdPartner(text, carriers);
+  if (partner !== undefined) return partner ? countryPlace(data, partner, true) : null;
   // iMile Brazil's distribution centre by its state, "RDC-BA1" in Bahia: the state is known, the town is not.
   const stateCode = carriers.includes('imile') && context.includes('BR') ? IMILE_BRAZIL_CENTRE.exec(text)?.[1] : undefined;
   if (stateCode && ADMIN_CODES.BR![stateCode]) {
@@ -1852,6 +1854,24 @@ function austrianPostcodePlace(text: string, { carriers = [], countries = [] }: 
   austrianPostcodes ??= (JSON.parse(readFileSync(AT_POSTCODES, 'utf8')) as { postcodes: Record<string, [string, number, number]> }).postcodes;
   const found = austrianPostcodes[code];
   return found ? { latitude: found[1], longitude: found[2], precision: 'city', country: 'AT', name: found[0] } : null;
+}
+
+// The country of a DPD partner's network as BRT writes it, in Italian or by its code: "DPD-ROV-GERMANIA (190)".
+const DPD_PARTNERS: Readonly<Record<string, string>> = {
+  GERMANIA: 'DE', SPAGNA: 'ES', PORTOGALLO: 'PT', SVIZZERA: 'CH', AUSTRIA: 'AT', BE: 'BE', DE: 'DE', AT: 'AT', FR: 'FR', NL: 'NL', CHR: 'FR',
+};
+
+/**
+ * The country of a foreign partner's network that BRT and DPD name with a depot's number, never a depot in Italy:
+ * "DPD-GE-SPAGNA (194)" is Spain, and "CHR-…" Chronopost's France. Null for one that names several
+ * ("DPD-ROV-EST EUROPA (294)"); undefined for other texts, a depot of its own ("DPD Hamburg (123)") and an import depot
+ * in Italy ("DPD-IMPORT VERONA (192)") among them.
+ */
+function dpdPartner(text: string, carriers: readonly string[]): string | null | undefined {
+  const [, network, words] = /^(DPD|CHR)\b[\s-]*(.*?)\s*\(\d+\)$/.exec(text) ?? [];
+  if (!network || /\bIMPORT\b/.test(words!) || !carriers.some((carrier) => carrier === 'brt' || carrier.startsWith('dpd'))) return undefined;
+  const countries = new Set([network, ...words!.split(/[\s/-]+/)].map((word) => DPD_PARTNERS[word]).filter(Boolean));
+  return countries.size > 1 || /\bEUROPA\b/.test(words!) ? null : [...countries][0];
 }
 
 // A Royal Mail delivery office: "Stoke Newington DO".
