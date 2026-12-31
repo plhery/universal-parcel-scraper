@@ -271,6 +271,7 @@ describe('scan templates', () => {
     // Two carriers' "Departure" leaves a facility; another's could be a flight's.
     expect(scanTemplate('china-post', { description: 'Departure' })).toEqual({ id: 'departed_facility', language: 'en' });
     expect(scanTemplate('kuehne-nagel', { description: 'Departure' })).toEqual({ id: 'departed_facility', language: 'en' });
+    expect(scanTemplate('japan-post', { description: 'Arrival', stage: 'in_transit' })?.id).toBe('arrived_facility');
     expect(scanTemplate('la-poste', { description: 'Departure' })).toBeUndefined();
     // Import charges at bpost; with another carrier it could be cash on delivery.
     expect(scanTemplate('bpost', { description: 'Payment required' })).toEqual({ id: 'duties_due', language: 'en' });

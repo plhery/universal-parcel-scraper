@@ -190,7 +190,17 @@
       "stage": "in_transit",
       "confirmedBy": "documentation",
       "firstSeen": "2026-09-26",
-      "note": "Official Japan Post tracking notices: https://www.post.japanpost.jp/service/send/oversea/information/ems_search_en.html"
+      "note": "Official Japan Post tracking notices: https://www.post.japanpost.jp/service/send/oversea/information/ems_search_en.html",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "Departure",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "As a universal provider relays it: the item leaving the office that took it in, after its \"Arrival\".",
+      "template": "departed_facility"
     },
     {
       "wording": "Dispatched from Exchange Office",

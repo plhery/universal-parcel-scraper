@@ -6324,6 +6324,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "japan-post": {
     wordings: {
+      "arrival": ["arrived_facility","en"],
       "arrival at inward office of exchange": ["arrived_destination_country","en"],
       "arrival at outward office of exchange": ["arrived_facility","en"],
       "arrival at the origin post's office of exchange": ["arrived_facility","en"],
@@ -6331,6 +6332,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "arrived, to leave for the next office": ["arrived_facility","en"],
       "delivery incomplete (recipient not available – mail item will be despatched to post office for collection)": ["failed_to_pickup_point","en"],
       "departed for the airport's security check": ["to_airport","en"],
+      "departure": ["departed_facility","en"],
       "departure from inward office of exchange": ["departed_facility","en"],
       "departure from the origin post's office of exchange": ["departed_facility","en"],
       "dispatch from outward office of exchange": ["departed_origin_country","en"],
