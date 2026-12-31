@@ -1184,6 +1184,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   const korean = koreanOffice(text, hints);
   if (korean) return locate(korean, { countries: ['KR'], carriers: hints.carriers ?? [] }, false);
   if (unknownLetters(text, hints)) return null;
+  const numbered = cttOffice(text, hints.carriers ?? []);
+  if (numbered) return locate(numbered, hints, split);
   const austrian = austrianPostcodePlace(text, hints);
   if (austrian) return { place: austrian, text: true };
   const facility = facilityPlace(text);
@@ -1892,6 +1894,12 @@ function dpdFranceAbroad(text: string, carriers: readonly string[]): { country: 
   const [, name, town] = /^([A-Z][A-Z -]+?) \/ (\S.*?)(?:\s*\(\d+\))?$/.exec(text) ?? [];
   const country = name ? FRENCH_COUNTRIES[name] : undefined;
   return country ? { country, town: town! } : undefined;
+}
+
+/** A CTT site after its office number and its kind: "123456 - (PL) C.O. VILLAVERDE" is "C.O. VILLAVERDE". */
+function cttOffice(text: string, carriers: readonly string[]): string | undefined {
+  if (!carriers.some((carrier) => carrier === 'ctt' || carrier === 'ctt-express')) return undefined;
+  return /^\d{5,8} - \([A-Z]+ ?\) (\S.*)$/.exec(text)?.[1];
 }
 
 // A Royal Mail delivery office: "Stoke Newington DO".

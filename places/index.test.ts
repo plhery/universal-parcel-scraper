@@ -46,6 +46,9 @@ describe('locatePlace', () => {
       expect(locatePlace(depot, { carriers: ['dpd-fr'] }), depot).toMatchObject({ country, name, precision: 'city' });
     }
     expect(locatePlace('ALLEMAGNE / Example Depot (10000)', { carriers: ['dpd-fr'] })).toMatchObject({ country: 'DE', precision: 'country' });
+    // CTT's office number and kind before a site's name are no place.
+    expect(locatePlace('123456 - (PL) CENTRO DE TRATAMIENTO ADUANERO', { carriers: ['ctt'] })).toMatchObject({ country: 'ES', precision: 'country' });
+    expect(locatePlace('1234567 - (CDP) 1234 - Almada 1234', { carriers: ['ctt'] })).toMatchObject({ country: 'PT', name: 'Almada' });
   });
 
   it('reads the formats carriers print, with or without a country', () => {

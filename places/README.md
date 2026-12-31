@@ -207,6 +207,8 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   is in France; one that names several countries ("DPD-ROV-EST EUROPA") is none, and an import depot
   ("DPD-IMPORT VERONA") is in Italy. DPD France writes a partner's depot as its country in French and its
   town ("ALLEMAGNE / Lübbenau/Spreewald (03222)"): the town in that country, or the country alone.
+- CTT's office number and its kind before a site's name ("123456 - (PL) C.O. VILLAVERDE") are no
+  place: the name after them is read.
 - A country's name alone in the first of several fields ("China, Sorting Center") is that
   country, not a town under 100,000 people named after it in the parcel's countries: JS
   Express's warehouses on a parcel to the United States are no China in Maine. A state written
