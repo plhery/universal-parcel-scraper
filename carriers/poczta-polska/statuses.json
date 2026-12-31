@@ -52,7 +52,9 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as an attempted or unsuccessful delivery (Nieudana próba doręczenia); its name is the in-delivery state."
+      "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as an attempted or unsuccessful delivery (Nieudana próba doręczenia); its name is the in-delivery state.",
+      "template": "delivery_failed",
+      "own": true
     },
     {
       "code": "P_WYPL",

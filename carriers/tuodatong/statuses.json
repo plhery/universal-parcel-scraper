@@ -7,7 +7,7 @@
     {"code": "SHIPMENT", "wording": "Package departed from the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "template": "departed_facility"},
     {"wording": "Shipment arrived at facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The line's sorting centre in China, after Tuodatong's own warehouse sent the parcel out.", "template": "arrived_facility"},
     {"wording": "Shipment departed from facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "template": "departed_facility"},
-    {"wording": "Released from customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "China's export release, before the flight."},
+    {"wording": "Released from customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "China's export release, before the flight.", "template": "export_customs_cleared", "own": true},
     {"wording": "DEPART ORIGIN AIRPORT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27"},
     {"wording": "UPLIFTED FROM TRANSSHIPMENT HUB", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "The flight taking the parcel on, at the minute it left the origin airport."},
     {"wording": "Start shipment", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "note": "Written an hour after the flight left: on the way."},

@@ -24,7 +24,7 @@
     {"wording": "Prezentarea la vamă", "stage": "customs", "language": "ro", "confirmedBy": "portal", "note": "Presentation to customs. Seen in an archived reply of Poșta Moldovei's tracking API."},
     {"wording": "Predarea trimiterii la vama", "stage": "customs", "language": "ro", "confirmedBy": "portal", "note": "Handing the item to customs. Seen in an archived reply of Poșta Moldovei's tracking API."},
     {"wording": "Record item customs information (Inb)", "stage": "customs", "language": "en", "confirmedBy": "portal", "note": "Seen in an archived reply of Poșta Moldovei's tracking API."},
-    {"wording": "Return item from customs (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The item is back from customs. Seen in an archived reply of Poșta Moldovei's tracking API."},
+    {"wording": "Return item from customs (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The item is back from customs. Seen in an archived reply of Poșta Moldovei's tracking API.", "template": "back_from_customs", "own": true},
     {"wording": "Întoarcerea de la vamă", "stage": "in_transit", "language": "ro", "confirmedBy": "portal", "note": "Return from customs. Seen in an archived reply of Poșta Moldovei's tracking API."},
     {"wording": "Departure from inward Office of Exchange", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Seen in an archived reply of Poșta Moldovei's tracking API."},
     {"wording": "Expedierea spre biroul de destinaţie", "stage": "in_transit", "language": "ro", "confirmedBy": "portal", "note": "Dispatch to the destination office. Seen in an archived reply of Poșta Moldovei's tracking API."},

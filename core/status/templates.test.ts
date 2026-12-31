@@ -282,6 +282,14 @@ describe('scan templates', () => {
     expect(scanTemplate('correos-spain', { description: 'In delivery', providerCode: 'H01C120V' })?.id).toBe('ready_for_pickup');
     expect(scanTemplate('correos-spain', { description: 'In delivery', providerCode: 'H020000V' })?.id).toBe('out_for_delivery');
     expect(scanTemplate('raben', { description: 'In delivery' })?.id).toBe('out_for_delivery');
+    // And a meaning one carrier alone gives common words is its own, and leaves the others theirs: Stone3PL's ship leaves China.
+    expect(scanTemplate('stone3pl', { description: 'Departed', stage: 'in_transit' })?.id).toBe('departed_origin_country');
+    expect(scanTemplate('la-poste', { description: 'Departed', stage: 'in_transit' })?.id).toBe('departed_facility');
+    expect(scanTemplate('poczta-polska', { description: 'In delivery', providerCode: 'P_ND', stage: 'failed_attempt' })?.id).toBe('delivery_failed');
+    // An airport is where a parcel leaves at one carrier and where it lands at another, so neither tells the rest.
+    expect(scanTemplate('nova-poshta', { description: 'Arrived at the airport', providerCode: '81', stage: 'in_transit' })?.id).toBe('arrived_destination_airport');
+    expect(scanTemplate('fsqh', { description: 'Arrived at the airport', stage: 'in_transit' })?.id).toBe('arrived_origin_airport');
+    expect(scanTemplate('la-poste', { description: 'Arrived at the airport', stage: 'in_transit' })).toBeUndefined();
   });
 
   it("reads the entries of the folder whose adapter serves a carrier after the carrier's own", () => {
@@ -516,6 +524,11 @@ describe('scan templates', () => {
         expect(at('usps', 'Arrived at USPS Facility', stage)).toBe('arrived_facility');
       }
       expect(at('poste-italiane', 'la spedizione è stata consegnata', 'returned')).toBe('returned_to_sender');
+      // The words that start the way back at one carrier end it at another: the sender has the parcel once it is returned.
+      for (const [carrier, words, code] of [['usps', 'Returned to Sender'], ['brt', 'RETURNED TO SENDER'], ['russian-post', 'Returned to the sender', '3.1']] as const) {
+        expect(at(carrier, words, 'exception', code), carrier).toBe('returning_to_sender');
+        expect(at(carrier, words, 'returned', code), carrier).toBe('returned_to_sender');
+      }
       expect(at('poste-italiane', 'la spedizione è stata consegnata', 'exception')).toBeUndefined();
       expect(at('poste-italiane', 'la spedizione è stata consegnata', 'delivered')).toBe('delivered');
     });

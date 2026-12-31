@@ -20,7 +20,7 @@
     {"code": "1", "wording": "Thank you for trusting us with your shipment", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The receiving office's name follows the wording."},
     {"code": "2", "wording": "Your shipment is on its way to", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The page shows the next office under it."},
     {"code": "2", "wording": "Your shipment has arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The office's name follows the wording."},
-    {"code": "2", "wording": "Your shipment is on its way to destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The origin post's dispatch of an item from abroad."},
+    {"code": "2", "wording": "Your shipment is on its way to destination", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The origin post's dispatch of an item from abroad.", "template": "to_destination_country"},
     {"code": "2", "wording": "Shipment cleared by customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "customs_cleared"},
     {"code": "2", "wording": "Your shipment is ready for pickup", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "The office's name follows the wording."},
     {"code": "2", "wording": "Failed delivery Attempted Customer Request to pospond delivery", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "The delivery office and the reason follow."},

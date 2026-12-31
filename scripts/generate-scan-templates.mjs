@@ -31,6 +31,9 @@
  * A shared wording that any carrier's entry gives another template or stage, or templates at other stages, is also listed as one
  * whose carrier must be known: read with any carrier but told to no reader while nobody knows whose scan it is.
  *
+ * An entry with `own` holds a meaning its carrier alone gives the words, as Stone3PL's "Departed" is its ship's: it names that
+ * carrier's template and leaves the one the others share as it is.
+ *
  * A Chinese wording that names offices in 【】, "邮件到达处理中心【…】", is shared without them, and a sentence in another language
  * that names its sites so, "【…】Arrived.", with the brackets left empty. Results show the brackets no more
  * where a word leads to the name, so such a sentence is also listed as it then reads: "Your order has arrived at …".
@@ -167,14 +170,14 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
       for (const [key, spoken] of bare ? [[bare, language]] : new Map(given(wording, language, entry.stage).map(([words, spoken]) => [shared(words), spoken]))) {
         const use = wordingUse.get(key) ?? { keys: new Map(), named: new Set(), stages: new Set(), at: new Map() };
         // Words this carrier's codes give two meanings say nothing of what they mean with another.
-        if (entry.template && !toldByCode(entry)) {
+        if (entry.template && !entry.own && !toldByCode(entry)) {
           const told = JSON.stringify([entry.template, spoken]);
           vote(use.keys, told, folder);
           use.named.add(folder);
           const stage = templates[entry.template]?.stage ?? entry.stage;
           if (stage) vote(use.at.get(stage) ?? use.at.set(stage, new Map()).get(stage), told, folder);
         }
-        if (entry.stage) use.stages.add(`${entry.stage} ${folder}`);
+        if (entry.stage && !entry.own) use.stages.add(`${entry.stage} ${folder}`);
         wordingUse.set(key, use);
         entriesOf.set(key, [...entriesOf.get(key) ?? [], entry]);
       }

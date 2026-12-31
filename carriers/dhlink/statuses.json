@@ -49,7 +49,7 @@
     {"wording": "Handed over to last-mile carrier", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "After the import release, before the last-mile carrier's own scans."},
     {"wording": "Package Received", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Relayed beside China Post's 中国邮政 已收取邮件."},
     {"wording": "Handed over to Airlines", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "China Post hands the dispatch to the airline after taking the parcel; the shared rules would read an acceptance."},
-    {"wording": "Item Presented to Customs", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Export customs in China, beside 送交出口海关."},
+    {"wording": "Item Presented to Customs", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Export customs in China, beside 送交出口海关.", "template": "export_customs", "own": true},
     {"wording": "Item Returned from Customs?", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Export customs released the item, beside 出口海关/放行."},
     {"wording": "货物电子信息已经收到", "stage": "registered", "language": "zh", "confirmedBy": "live", "note": "The order a line on the Hualei platform writes when the parcel's data reaches it. Before any scan it is DHLink's shipper data; after DHLink's scans it is the line DHLink booked, which keeps the parcel accepted or in transit.", "template": "shipment_info_received"},
     {"wording": "已入库", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "Into the warehouse."},

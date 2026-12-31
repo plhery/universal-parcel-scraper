@@ -3683,7 +3683,9 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-24",
-      "note": "Royal Mail's notice that the sender has the parcel ready for it, relayed with no place while Yanwen still has the parcel, at the digits Royal Mail gives in UTC: a notice that keeps the stage before it."
+      "note": "Royal Mail's notice that the sender has the parcel ready for it, relayed with no place while Yanwen still has the parcel, at the digits Royal Mail gives in UTC: a notice that keeps the stage before it.",
+      "template": "awaiting_delivery_company",
+      "own": true
     },
     {
       "wording": "Order details received",

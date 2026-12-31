@@ -104,6 +104,8 @@ that says that step: none that has a parcel received or moving while it is only 
 sender's round, wait or delivery on the way back. For a scan whose carrier nobody knows, it takes
 `null` and tells only the wordings no carrier's entry means another step by. Where a parser gives the same words another stage,
 as iMile's receipt at a depot when it is the first scan, `templateAt` names the template by that stage;
+an entry whose carrier alone means something else by common words, as Stone3PL's ship by "Departed", takes `"own": true`
+beside its template, which then says nothing of what the others share;
 `node scripts/generate-scan-templates.mjs` checks the entries and indexes them.
 
 Some adapter tests replay these entries against the carrier's status map. Wording no carrier

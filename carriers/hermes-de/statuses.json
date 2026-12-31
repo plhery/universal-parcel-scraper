@@ -503,7 +503,8 @@
       "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-10-19",
-      "note": "Not deliverable abroad, as NOT_DELIVERABLE at home. Seen after a parcel was not collected from its shop and again on its way back."
+      "note": "Not deliverable abroad, as NOT_DELIVERABLE at home. Seen after a parcel was not collected from its shop and again on its way back.",
+      "template": "delivery_problem"
     },
     {
       "code": "INTERNATIONAL_DELIVERED",

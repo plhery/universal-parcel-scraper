@@ -797,7 +797,9 @@
       "stage": null,
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
-      "note": "A partner's processing, without a code, a second after the data's upload and weeks before the sorting centre receives the parcel: it names no step of the parcel, so it keeps the stage of the line before it."
+      "note": "A partner's processing, without a code, a second after the data's upload and weeks before the sorting centre receives the parcel: it names no step of the parcel, so it keeps the stage of the line before it.",
+      "template": "shipment_data_received",
+      "own": true
     },
     {
       "wording": "Shipment processed",

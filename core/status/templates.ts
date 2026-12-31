@@ -121,6 +121,8 @@ function atStage([template, , at]: ScanTemplateKey, stage: string): string | und
   if (stage === 'registered') return own === null || own === stage ? template : undefined;
   if (stage !== 'exception' && stage !== 'returned') return template;
   if (own === 'delivered') return stage === 'returned' ? 'returned_to_sender' : undefined;
+  // An exception is a parcel its sender doesn't have yet: USPS's and BRT's "Returned to Sender" starts the way back.
+  if (stage === 'exception' && template === 'returned_to_sender') return 'returning_to_sender';
   return keyed(ON_WAY_BACK, template) ?? template;
 }
 
