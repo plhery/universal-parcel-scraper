@@ -40,6 +40,12 @@ describe('locatePlace', () => {
     expect(locatePlace('DPD Hamburg (123)', { carriers: ['dpd-de'], countries: ['DE'] })).toMatchObject({ country: 'DE', name: 'Hamburg' });
     expect(locatePlace('DPD - Milano (123)', { carriers: ['brt'], countries: ['IT'] })).toMatchObject({ country: 'IT', name: 'Milano' });
     expect(locatePlace('DPD-IMPORT VERONA (192)', { carriers: ['brt'], countries: ['IT'] })).toMatchObject({ country: 'IT', name: 'Verona' });
+    // DPD France names a partner's depot by its country in French and its town; a town it cannot find leaves the country.
+    for (const [depot, country, name] of [['ALLEMAGNE / Lübbenau/Spreewald (03222)', 'DE', 'Lübbenau'], ['BELGIQUE / Courcelles (6180)', 'BE', 'Courcelles'],
+      ['POLOGNE / Parzniew (05800)', 'PL', 'Parzniew'], ['ESPAGNE / Salamanca (37008)', 'ES', 'Salamanca']] as const) {
+      expect(locatePlace(depot, { carriers: ['dpd-fr'] }), depot).toMatchObject({ country, name, precision: 'city' });
+    }
+    expect(locatePlace('ALLEMAGNE / Example Depot (10000)', { carriers: ['dpd-fr'] })).toMatchObject({ country: 'DE', precision: 'country' });
   });
 
   it('reads the formats carriers print, with or without a country', () => {

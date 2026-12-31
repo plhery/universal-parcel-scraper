@@ -1255,6 +1255,11 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   if (site) return countryPlace(data, site.country, true);
   const partner = dpdPartner(text, carriers);
   if (partner !== undefined) return partner ? countryPlace(data, partner, true) : null;
+  const abroad = dpdFranceAbroad(text, carriers);
+  if (abroad) {
+    const town = locate(abroad.town, { countries: [abroad.country], carriers }, false);
+    return town?.place.country === abroad.country ? town : countryPlace(data, abroad.country, true);
+  }
   // iMile Brazil's distribution centre by its state, "RDC-BA1" in Bahia: the state is known, the town is not.
   const stateCode = carriers.includes('imile') && context.includes('BR') ? IMILE_BRAZIL_CENTRE.exec(text)?.[1] : undefined;
   if (stateCode && ADMIN_CODES.BR![stateCode]) {
@@ -1873,6 +1878,20 @@ function dpdPartner(text: string, carriers: readonly string[]): string | null | 
   if (!network || /\bIMPORT\b/.test(words!) || !carriers.some((carrier) => carrier === 'brt' || carrier.startsWith('dpd'))) return undefined;
   const countries = new Set([network, ...words!.split(/[\s/-]+/)].map((word) => DPD_PARTNERS[word]).filter(Boolean));
   return countries.size > 1 || /\bEUROPA\b/.test(words!) ? null : [...countries][0];
+}
+
+// The countries DPD France writes before a partner's depot, in French.
+const FRENCH_COUNTRIES: Readonly<Record<string, string>> = {
+  ALLEMAGNE: 'DE', BELGIQUE: 'BE', POLOGNE: 'PL', ESPAGNE: 'ES', ITALIE: 'IT', 'PAYS-BAS': 'NL', PORTUGAL: 'PT', AUTRICHE: 'AT',
+  SUISSE: 'CH', LUXEMBOURG: 'LU', IRLANDE: 'IE', 'ROYAUME-UNI': 'GB', 'REPUBLIQUE TCHEQUE': 'CZ', HONGRIE: 'HU', SLOVAQUIE: 'SK',
+};
+
+/** A partner's depot that DPD France names after its country and its town: "ALLEMAGNE / Aschaffenburg (63741)". */
+function dpdFranceAbroad(text: string, carriers: readonly string[]): { country: string; town: string } | undefined {
+  if (!carriers.includes('dpd-fr')) return undefined;
+  const [, name, town] = /^([A-Z][A-Z -]+?) \/ (\S.*?)(?:\s*\(\d+\))?$/.exec(text) ?? [];
+  const country = name ? FRENCH_COUNTRIES[name] : undefined;
+  return country ? { country, town: town! } : undefined;
 }
 
 // A Royal Mail delivery office: "Stoke Newington DO".
