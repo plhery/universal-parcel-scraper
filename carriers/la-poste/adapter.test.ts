@@ -237,7 +237,7 @@ describe('La Poste pickup point address', () => {
     expect(result).toMatchObject({ current_stage: 'ready_for_pickup',
       pickup_point: 'EXEMPLEVILLE BP\n1 RUE EXEMPLE, CENTRE EXEMPLE\n00000 EXEMPLEVILLE' });
     expect(result.pickup_hours).toMatchObject({ time_zone: 'Europe/Paris', days: { '2027-01-04': [['09:00', '12:00'], ['14:00', '18:00']], '2027-01-10': [] } });
-    expect(JSON.stringify(result)).not.toMatch(/PHONE|48\.1/);
+    expect(JSON.stringify({ ...result, pickup_hours: { ...result.pickup_hours, read_at: '' } })).not.toMatch(/PHONE|48\.1/);
     const [url, init] = waiting.fetcher.mock.calls[1]!;
     expect(url).toBe('https://localiser.laposte.fr/000001');
     expect(init).toMatchObject({ redirect: 'follow' });
