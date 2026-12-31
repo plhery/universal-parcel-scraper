@@ -24,11 +24,12 @@ words where it gives the UPU code of one
 abroad. Ship24's copy of these rows is read the same way. `last_update` is the newest scan's instant when it is
 one of those, and otherwise stays empty so providers can supply dated history.
 The destination is the country of the inward office of exchange the item reached,
-by its UPU code, such as US for USJECS, and the scans there keep that country's
-clock rather than borrowing Korea's; those at an office in Canada, Vancouver's too, are on
-Eastern time, on which Canada Post gives other posts its scans. Until then it is the one the posting's
+by its UPU code, such as US for USJECS. Until then it is the one the posting's
 details name ("Transit or Destination country"), except Korea, which stands on
-items that left Korea too. 17TRACK labels those scans with
+items that left Korea too. The scans at that office keep its country's clock rather than
+borrowing Korea's. From an office in Canada on, the scans are on Eastern time wherever they
+were made, as Canada Post has given them to other posts since October 2026; earlier ones are
+on their own town's clock. 17TRACK labels the scans abroad with
 Korea's offset; its copies are read on the destination's clock instead.
 Sea mail lists the ship's planned departure and arrival among the scans at their
 dates. They are notices: each keeps the stage of the scan before it, and one

@@ -52,21 +52,27 @@ function eventTime(raw: string): string {
 // are its country.
 const INWARD = new Set(['Arrival at inward office of exchange', 'Departure from inward office of exchange']);
 
-// Canada Post gives other posts its offices' scans on Eastern time, Vancouver's too: its own tracker has the arrival at
-// CAYVRA and the departure from it at Korea Post's digits on Toronto's clock.
+// Since October 2026 Canada Post gives other posts its scans on Eastern time wherever it made them: its own tracker has
+// the arrival at CAYVRA, the failed round in Alberta and the delivery at Korea Post's digits on Toronto's clock. Until
+// then each came on its own town's clock, as the facade dates it.
 const CANADA_POST_ZONE = 'America/Toronto';
+const CANADA_POST_EASTERN_SINCE = '2026-10-01';
+// The airline's scans on arrival abroad are on the airport's own clock.
+const AIRLINE_ABROAD = new Set(['Arrival at Destination Airport', 'Delivered to Destination Post']);
 
 /**
  * Dates an item's scans in Korea, given newest first, on Korea's one clock: those of an item posted
  * in Korea until it leaves, before any scan of the post that delivers it, and again once it is sent back
  * there, and those of an item posted abroad from its arrival in Korea on (clock.ts). Korean offices'
  * names can be a namesake's abroad, such as a township's that a district of Dhaka shares, so the place
- * does not date them. The scans at an office of exchange in Canada are on Eastern time. An office in Korea gets its place (`koreanOffice`).
+ * does not date them. Canada Post's scans, from the arrival at its office of exchange on, are on Eastern time. An office in
+ * Korea gets its place (`koreanOffice`).
  */
 function dateKoreanLeg(events: CarrierEvent[], number: string): void {
   const korean = koreanLeg(events.map((event) => event.description!), number, events.map((event) => event.location ?? ''));
+  const inCanada = events.map((event) => INWARD.has(event.description!) && officeCountry(event.location ?? '') === 'CA').lastIndexOf(true);
   events.forEach((event, index) => {
-    const canadian = INWARD.has(event.description!) && officeCountry(event.location ?? '') === 'CA';
+    const canadian = index <= inCanada && event.local_time! >= CANADA_POST_EASTERN_SINCE && !AIRLINE_ABROAD.has(event.description!);
     if (!korean[index] && !canadian) return;
     const zone = korean[index] ? KOREA_ZONE : CANADA_POST_ZONE;
     const clock = firstOccurrence(DateTime.fromISO(event.local_time!, { zone }));

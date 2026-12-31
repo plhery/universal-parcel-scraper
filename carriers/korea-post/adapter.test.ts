@@ -25,6 +25,19 @@ const posted = (country: string, office = '') => {
   const { destination_country, destination_country_name } = parse($.html(), NUMBER);
   return { destination_country, destination_country_name };
 };
+/** The answer to a history of these scans, each a clock, a status and an office, oldest first as the page lists them. */
+const history = (scans: string[][]) => {
+  const $ = load(fixture());
+  const body = $('table').last().find('tbody');
+  const template = body.find('tr').first();
+  body.empty();
+  for (const scan of scans) {
+    const row = template.clone();
+    scan.forEach((text, index) => row.find('td').eq(index).text(text));
+    body.append(row);
+  }
+  return parse($.html(), NUMBER);
+};
 
 describe('Korea Post international history', () => {
   it('binds the requested table, reverses portal order and retains the destination post’s wall clocks', () => {
@@ -183,20 +196,6 @@ describe('Korea Post international history', () => {
   });
 
   it('reads a forwarder taking the item over and its loadings as transit, and sea mail’s sailing schedule as notices that keep the stage', () => {
-    const $ = load(fixture());
-    const body = $('table').last().find('tbody');
-    const template = body.find('tr').first();
-    const history = (scans: string[][]) => {
-      body.empty();
-      for (const [clock, status, office] of scans) {
-        const row = template.clone();
-        row.find('td').eq(0).text(clock!);
-        row.find('td').eq(1).text(status!);
-        row.find('td').eq(2).text(office!);
-        body.append(row);
-      }
-      return parse($.html(), NUMBER);
-    };
     const posted = [['08:10 01-Mar-2026', 'Posting/Collection', 'SAMPLE OFFICE'], ['22:52 01-Mar-2026', 'Handed over to a transport company', 'INTERNATIONAL POST OFFICE']];
     const forwarded = history([...posted, ['13:06 02-Mar-2026', 'Handed over to Forwarder', ''], ['16:42 02-Mar-2026', 'Loaded', '']]);
     expect(forwarded.events?.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit', 'accepted']);
@@ -227,13 +226,26 @@ describe('Korea Post international history', () => {
       ['08:06 20-Apr-2026', 'Arrival at inward office of exchange', 'USJECS']]);
     expect(landed.destination_country).toBe('US');
     expect(dateLocalClocks('korea-post', landed).events?.[0]).toMatchObject({ time: '2026-04-20T08:06:00-04:00', time_zone: 'America/New_York' });
-    // Canada Post gives its offices' scans on Eastern time, Vancouver's too.
-    const vancouver = history([['08:10 01-Mar-2026', 'Posting/Collection', 'SAMPLE OFFICE'], ['10:15 02-Mar-2026', 'Ready for dispatch', 'SAMPLE I.P.O'],
-      ['22:14 20-Apr-2026', 'Arrival at inward office of exchange', 'CAYVRA'], ['08:37 21-Apr-2026', 'Departure from inward office of exchange', 'CAYVRA']]);
-    expect(vancouver.destination_country).toBe('CA');
-    expect(dateLocalClocks('korea-post', vancouver).events?.slice(0, 2).map((event) => [event.time, event.time_zone]))
-      .toEqual([['2026-04-21T08:37:00-04:00', 'America/Toronto'], ['2026-04-20T22:14:00-04:00', 'America/Toronto']]);
     expect(sailing.destination_country).toBeUndefined();
+  });
+
+  it("dates Canada Post's scans on Eastern time since October 2026, and on their own town's clock until then", () => {
+    const toVancouver = (month: string) => history([['08:10 01-Mar-2026', 'Posting/Collection', 'SAMPLE OFFICE'], ['10:15 02-Mar-2026', 'Ready for dispatch', 'SAMPLE I.P.O'],
+      [`11:20 02-${month}-2026`, 'Arrival at Destination Airport', 'VANCOUVER'], [`11:50 02-${month}-2026`, 'Delivered to Destination Post', 'VANCOUVER'],
+      [`21:05 02-${month}-2026`, 'Arrival at inward office of exchange', 'CAYVRA'], [`07:45 03-${month}-2026`, 'Departure from inward office of exchange', 'CAYVRA'],
+      [`06:25 05-${month}-2026`, 'Arrival at Office of Exchange', 'V9Z'], [`12:35 05-${month}-2026`, 'Unsuccessful delivery', 'V9Z'],
+      [`19:15 06-${month}-2026`, 'Delivery complete', 'V9Z']]);
+    const winter = toVancouver('Dec');
+    expect(winter.destination_country).toBe('CA');
+    expect(winter.last_update).toBe('2026-12-06T19:15:00-05:00');
+    const clocks = (result: typeof winter) => dateLocalClocks('korea-post', result).events?.slice(0, 7).map((event) => `${event.time} ${event.time_zone}`);
+    expect(clocks(winter)).toEqual([
+      '2026-12-06T19:15:00-05:00 America/Toronto', '2026-12-05T12:35:00-05:00 America/Toronto', '2026-12-05T06:25:00-05:00 America/Toronto',
+      '2026-12-03T07:45:00-05:00 America/Toronto', '2026-12-02T21:05:00-05:00 America/Toronto',
+      // The airline's are the airport's.
+      '2026-12-02T11:50:00-07:00 America/Vancouver', '2026-12-02T11:20:00-07:00 America/Vancouver']);
+    expect(clocks(toVancouver('Aug'))).toEqual(['2026-08-06T19:15', '2026-08-05T12:35', '2026-08-05T06:25', '2026-08-03T07:45', '2026-08-02T21:05', '2026-08-02T11:50', '2026-08-02T11:20']
+      .map((clock) => `${clock}:00-07:00 America/Vancouver`));
   });
 
   it('names the country the posting states until an inward office of exchange names it', () => {
