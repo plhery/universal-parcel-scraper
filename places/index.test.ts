@@ -926,6 +926,12 @@ describe('locatePlace', () => {
     // SPX's sorting centre in Shiyan, Shenzhen, not the city of Shiyan in Hubei.
     expect(locatePlace('ShiYan', { carriers: ['spx-br'] })).toMatchObject({ country: 'CN', latitude: 22.686, longitude: 113.932 });
     expect(locatePlace('ShiYan')).toMatchObject({ country: 'CN', latitude: 32.648 });
+    // Sites named after a town or a quarter they are not in: BRT's depot in Bologna's Roveri, Yamato's bases in Seki and Niiza,
+    // Japan Post's Kasuya-Minami office in Shime.
+    for (const [site, carrier, name, latitude] of [['BOLOGNA ROVERI (100)', 'brt', 'Bologna', 44.502], ['岐阜ベース', 'yamato', 'Seki', 35.496],
+      ['武蔵野ベース', 'yamato', 'Niiza', 35.781], ['KASUYAMINAMI, FUKUOKA', 'japan-post', 'Shime', 33.576]] as const) {
+      expect(locatePlace(site, { carriers: [carrier] }), site).toMatchObject({ precision: 'city', name, latitude });
+    }
     // Austrian Post's centre for Lower Austria is in Hagenbrunn; the region alone is no town.
     expect(locatePlace('Logistikzentrum Niederösterreich', { carriers: ['austrian-post'] })).toMatchObject({ country: 'AT', name: 'Hagenbrunn' });
     // China Post's international exchange offices by the initials of their Chinese names, on any parcel.
