@@ -370,6 +370,14 @@ describe('NACEX direct tracking', () => {
     }
   });
 
+  it('reads the maintenance notice the site shows under HTTP 200 as an outage, not as a changed form', async () => {
+    const notice = '<html lang="es"><head><title>Aviso importante: mantenimiento web</title></head><body><h1>Aviso importante: mantenimiento web</h1></body></html>';
+    const fetcher = vi.fn<typeof fetch>(async () => response(notice));
+    await expect(adapter(environment(fetcher)).track({ number: NUMBER })).rejects.toMatchObject({ kind: 'maintenance' });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(() => parseNacex(notice, NUMBER)).toThrowError(expect.objectContaining({ kind: 'maintenance' }));
+  });
+
   it('uses an isolated anonymous cookie with two form fields, one exact redirect and no browser or verification input', async () => {
     const fetcher = vi.fn<typeof fetch>(async (url, init): Promise<Response> => {
       const index = fetcher.mock.calls.length - 1;

@@ -1,5 +1,5 @@
 import { load, type CheerioAPI } from '../../core/transport/html.js';
-import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { IndeterminateError, InvalidInputError, MaintenanceError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { dayHours, pickupHours, pointTimeZone, type DayHours, type PickupHours } from '../../core/result/pickupHours.js';
 import { waitingReason } from '../../core/result/waitingReason.js';
@@ -78,8 +78,16 @@ export function normalizeNacexNumber(raw: string): string {
   return number;
 }
 
+/** The title of the notice the site shows in place of its pages while it is down for maintenance, under HTTP 200. */
+const MAINTENANCE = /^aviso importante: mantenimiento\b/i;
+
+function assertOpen($: CheerioAPI): void {
+  if (MAINTENANCE.test(clean($('title').first().text(), 80))) throw new MaintenanceError('NACEX');
+}
+
 export function validateNacexBootstrap(html: string): void {
   const $ = load(html);
+  assertOpen($);
   const form = $('form[name="seguimientoFormulario"]');
   let action: URL;
   try { action = new URL(form.attr('action') ?? '', 'https://www.nacex.es'); }
@@ -97,6 +105,7 @@ export function parseNacex(html: string, raw: string): CarrierResult {
   const number = normalizeNacexNumber(raw);
   const [agency, albaran] = number.split('/');
   const $ = load(html);
+  assertOpen($);
   const summary = $('#tabla_estado');
   const history = $('#table_historico');
   if (!summary.length && !history.length) {

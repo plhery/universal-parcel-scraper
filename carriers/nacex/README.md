@@ -62,7 +62,8 @@ take over the row stored without it. The note of an agreed delivery ("Solución 
 too, unless it only says that an incident was dealt with. The agency's code before a note, the shipment's
 reference, its number of parcels ("Bultos"), the page's phone field and the town of a notice, the sender's, are left out.
 A negative requires the portal's explicit no-shipment result after submission;
-empty pages, generic HTTP errors and missing histories remain inconclusive.
+empty pages, generic HTTP errors and missing histories remain inconclusive. While the site is down for
+maintenance it answers with a notice, "Aviso importante: mantenimiento web", under HTTP 200: an outage.
 
 Links to nacex.es's home page and its `seguimiento` pages name NACEX; its other
 pages name none.
