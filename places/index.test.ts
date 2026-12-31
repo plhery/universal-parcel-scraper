@@ -312,9 +312,12 @@ describe('locatePlace', () => {
     for (const office of ['Example Valley DO', 'The Example DO', 'Tong Lane DO', 'Ireland Example DO']) {
       expect(locatePlace(office, { countries: ['GB'], carriers: ['royal-mail'] }), office).toBeNull();
     }
+    // One in Southampton and one in Solihull have this name.
+    for (const carrier of ['royal-mail', 'yunexpress']) expect(locatePlace('Shirley DO', { carriers: [carrier] })).toMatchObject({ country: 'GB', precision: 'country' });
     // A town's name before a part of the town, a postcode district, a letter, or before anything after a city's name, is the town.
     for (const [office, name] of [['Aylesbury Vale DO', 'Aylesbury'], ['Bedford MK40 DO', 'Bedford'], ['Exeter Rurals DO', 'Exeter'],
-      ['Milton Keynes Example Farm DO', 'Milton Keynes'], ['GB ROCHDALE DO', 'Rochdale']] as const) {
+      ['Milton Keynes Example Farm DO', 'Milton Keynes'], ['GB ROCHDALE DO', 'Rochdale'],
+      ['Hexham B DO', 'Hexham'], ['Ely South DO', 'Ely']] as const) {
       expect(locatePlace(office, { countries: ['GB'], carriers: ['royal-mail'] }), office).toMatchObject({ country: 'GB', name });
     }
     // Turin's province in brackets, not Tonga; the state of Bahia, not the Bahamas.
@@ -943,6 +946,18 @@ describe('locatePlace', () => {
       ['武蔵野ベース', 'yamato', 'Niiza', 35.781], ['KASUYAMINAMI, FUKUOKA', 'japan-post', 'Shime', 33.576]] as const) {
       expect(locatePlace(site, { carriers: [carrier] }), site).toMatchObject({ precision: 'city', name, latitude });
     }
+    // Hubs and offices whose names the gazetteer lacks or gives to another town.
+    for (const [site, carrier, name] of [['National Parcel Hub', 'royal-mail', 'Crick'], ['INTERNATIONAL POST OFFICE', 'korea-post', 'Incheon'],
+      ['Hub Internazionale', 'gls-it', 'Sordio'], ['BOG', 'skypostal', 'Bogotá'], ['华北转运中心', 'yto', 'Langfang'],
+      ['Ovali Etail Hub', 'blue-dart', 'Bhiwandi'], ['CENTRALLAGER VIARED', 'postnord', 'Borås'], ['SHSGJHHJ', 'china-post', 'Shanghai']] as const) {
+      expect(locatePlace(site, { carriers: [carrier] }), site).toMatchObject({ precision: 'city', name });
+    }
+    // A carrier's site whose town no public source gives places the scan in its country alone.
+    for (const [site, carrier, country] of [['CENTRO DE TRATAMIENTO ADUANERO', 'ctt-express', 'ES'], ['Centro Di Smistamento - HUB', 'gls-it', 'IT'],
+      ['东南转运中心', 'sf-express', 'CN'], ['Avrupa Tm Aktarma Merkezi', 'hepsijet', 'TR']] as const) {
+      expect(locatePlace(site, { carriers: [carrier] }), site).toMatchObject({ precision: 'country', country });
+    }
+    expect(locatePlace('Centro Di Smistamento - HUB', { carriers: ['brt'] })).toBeNull();
     // Austrian Post's centre for Lower Austria is in Hagenbrunn; the region alone is no town.
     expect(locatePlace('Logistikzentrum Niederösterreich', { carriers: ['austrian-post'] })).toMatchObject({ country: 'AT', name: 'Hagenbrunn' });
     // China Post's international exchange offices by the initials of their Chinese names, on any parcel.

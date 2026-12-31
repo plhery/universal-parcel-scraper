@@ -1247,8 +1247,11 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   }
   // Its office, when the parcel's carrier opens the text with its own name, is in a country it serves.
   const served = country ? [] : officeCountries(text, carriers);
-  // A carrier's site named after the country it serves ("MR Pays Bas", Mondial Relay's Dutch network): that country.
-  const site = countrySite(text, carriers);
+  // Royal Mail's delivery offices are its own on any carrier's parcel, as its mail centres are: "Stoke Newington DO".
+  const owners = ROYAL_MAIL_OFFICE.test(text) ? [...carriers, 'royal-mail'] : carriers;
+  // A carrier's site named after the country it serves ("MR Pays Bas", Mondial Relay's Dutch network), or whose town no
+  // public page tells: that country. Royal Mail has a "Shirley DO" in Southampton and one in Solihull.
+  const site = countrySite(text, owners);
   if (site) return countryPlace(data, site.country, true);
   const partner = dpdPartner(text, carriers);
   if (partner !== undefined) return partner ? countryPlace(data, partner, true) : null;
@@ -1260,10 +1263,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   }
   // A carrier's own site by its whole name, whatever its words name elsewhere: Mondial Relay's "Palau - solità i
   // Plegamans" is not in Palau.
-  // Royal Mail's delivery offices are its own on any carrier's parcel, as its mail centres are: "Stoke Newington DO".
-  const siteCarriers = ROYAL_MAIL_OFFICE.test(text) ? [...carriers, 'royal-mail'] : carriers;
   const ownSite = HUBS.get(nameKey(text))?.find((hub) => hub.town && hub.latitude !== undefined && hub.longitude !== undefined
-    && hub.carriers?.some((carrier) => siteCarriers.includes(carrier)));
+    && hub.carriers?.some((carrier) => owners.includes(carrier)));
   if (ownSite) {
     return { text: true, place: { latitude: round(ownSite.latitude!), longitude: round(ownSite.longitude!), precision: 'city',
       country: ownSite.country, name: ownSite.town!, ...(ownSite.site ? { site: ownSite.site } : {}) } };
