@@ -4,9 +4,11 @@ import { isAnotherPostItemAtChronopost } from '../../core/detection/chronopost.j
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { bookedDeliveryDay } from '../../core/result/booked.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { withoutShortenedScans } from '../../core/result/repeats.js';
 import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
+import { broughtToAddress } from '../../core/status/deliveredTo.js';
 import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -353,7 +355,11 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
       const waiting = stage === 'ready_for_pickup' && !scan.otherPoint ? pickupPoint : '';
       stage = mapped.stage;
       stageSource = mapped.source;
-      pickupPoint = stage === 'ready_for_pickup' ? scan.pickup || waiting : '';
+      if (stage === 'ready_for_pickup') pickupPoint = scan.pickup || waiting;
+      // The delivery's own point comes before the one of the wait, which it can follow at an address.
+      if (stage === 'delivered') {
+        pickupPoint = scan.pickup || (scan.address || LETTERBOX.test(scan.taker) || broughtToAddress(scan.event.description) ? '' : pickupPoint);
+      }
       if (stage === 'delivered') {
         deliveredAt = scan.event.time;
         taker = scan.taker || taker;
@@ -405,6 +411,10 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
     return comment ? { ...event, description: `${event.description} (${comment})` } : event;
   });
   const latest = events[0]!;
+  // The point of the last wait, while the parcel waits there or once it was collected from it.
+  // A label nothing reads may be the round that took it from there.
+  const known = events.map((event) => event.stage === 'pending' && event.stage_source === 'none' ? { ...event, stage: undefined } : event);
+  const atPoint = stage === 'ready_for_pickup' || (stage === 'delivered' && lastMovement(known) === 'ready_for_pickup');
   const letterbox = LETTERBOX.test(taker);
   // What the recipient last asked for counts until the parcel is there.
   const asked = returning || ['delivered', 'returned', 'ready_for_pickup'].includes(stage) ? ''
@@ -430,7 +440,7 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
     ...(stage === 'delivered' && deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(stage === 'delivered' && taker && !letterbox ? { signed_by: taker } : {}),
     ...(note ? { delivery_note: note } : {}),
-    ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
+    ...(atPoint && pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(reference ? { delivery_tracking_number: reference } : {}),
     ...(partner ? { delivery_carrier: partner } : !reference && isAnotherPostItemAtChronopost(requested) ? { delivery_carrier: 'la-poste' } : {}),

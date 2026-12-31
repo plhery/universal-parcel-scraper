@@ -165,7 +165,8 @@ usual name, street, postcode, city and country layout. A scan names it as the
 pickup point, or as the delivery point together with how the parcel is
 collected or the relay's own reference ("Point de proximité"); a delivery point
 alone can be the recipient's home. A post office can come as its name alone. A
-delivered parcel has none, collected there or not. A delivery point no scan says
+parcel collected there keeps it; one brought to the door has none, even after a
+wait at a point. A delivery point no scan says
 how to collect from is the recipient's address (`receiver_address`), except the one in the
 sender's announcement and the one in a recipient's instruction to collect ("Mise à disposition
 dans un relais Pickup"): those are the relay chosen for the parcel.

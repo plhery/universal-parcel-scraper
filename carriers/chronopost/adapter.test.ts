@@ -603,7 +603,7 @@ describe('Chronopost direct tracking', () => {
       sorted, delivered), number)).toMatchObject({ current_stage: 'delivered' });
   });
 
-  it('names the pickup point and its address only while the parcel waits there, and dates the delivery', () => {
+  it('names the pickup point and its address while the parcel waits there and once it was collected, and dates the delivery', () => {
     const arrived = scan('AB', '2026-06-27T11:07:04+02:00', 'Colis mis à disposition au point de retrait', relay);
     const dropOff = scan('RB', '2026-06-27T11:08:00+02:00', 'Colis en cours de livraison au point de retrait',
       { 'Point de retrait': relay['Point de livraison'] });
@@ -616,11 +616,20 @@ describe('Chronopost direct tracking', () => {
     const notified = scan('SM', '2026-06-27T16:05:00+02:00', 'Destinataire informé par SMS ou mail');
     const delivered = parseChronopostTrackingXml(history(prepared, arrived, collected, notified), number);
     expect(delivered).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-06-27T16:04:28+02:00', expected_delivery: null });
-    expect(delivered.pickup_point).toBeUndefined();
+    expect(delivered.pickup_point).toBe(waiting.pickup_point);
     // So does the recipient's collection at the pickup point.
     const handedOver = scan('RI', '2026-06-27T16:04:28+02:00', 'Colis remis au destinataire au point de retrait', relay);
     expect(parseChronopostTrackingXml(history(prepared, arrived, notified, handedOver), number)).toMatchObject({
-      status: 'delivered', current_stage: 'delivered', delivered_at: '2026-06-27T16:04:28+02:00', expected_delivery: null });
+      status: 'delivered', current_stage: 'delivered', delivered_at: '2026-06-27T16:04:28+02:00', expected_delivery: null,
+      pickup_point: waiting.pickup_point });
+    // Collected at another relay than the one it waited at, or taken from there to an address, a letterbox or by a step unknown.
+    const [there, other] = ['OTHER RELAY - 2 EXAMPLE STREET - 00000 - EXAMPLE CITY - FR', 'OTHER RELAY\n2 EXAMPLE STREET\n00000 EXAMPLE CITY'];
+    const after = (...scans: ReturnType<typeof scan>[]) => parseChronopostTrackingXml(history(prepared, arrived, ...scans), number).pickup_point;
+    expect(after(scan('D', '2026-06-27T16:04:28+02:00', 'Livraison effectuée', { ...relay, 'Point de livraison': there }))).toBe(other);
+    expect(after(scan('D', '2026-06-27T16:04:28+02:00', 'Livraison effectuée'))).toBe(waiting.pickup_point);
+    for (const last of [scan('D', '2026-06-27T16:04:28+02:00', 'Livraison effectuée', { 'Point de livraison': there }),
+      scan('D', '2026-06-27T16:04:28+02:00', 'Livraison effectuée (Colis livré en Boîte à lettres)')]) expect(after(last)).toBeUndefined();
+    expect(after(scan('ZZ', '2026-06-27T14:00:00+02:00', 'Example wording'), scan('D', '2026-06-27T16:04:28+02:00', 'Livraison effectuée'))).toBeUndefined();
     // The pickup point can be named as such, without a collection type. An
     // address in another layout leaves the name alone.
     const named = (point: string) => parseChronopostTrackingXml(history(prepared, scan('AB', '2026-06-27T11:07:04+02:00',
@@ -654,6 +663,25 @@ describe('Chronopost direct tracking', () => {
       expect(result.pickup_point).toBeUndefined();
       // Without a word on how it is collected, the delivery point is the recipient's address.
       expect(result.receiver_address).toBe('Type de retrait' in infos ? undefined : 'EXAMPLE RELAY\n1 EXAMPLE STREET\n00000 EXAMPLE CITY');
+    }
+  });
+
+  it('names no pickup point on a parcel delivered to the door or on its way back', () => {
+    const arrived = scan('AB', '2026-06-27T11:07:04+02:00', 'Colis mis à disposition au point de retrait', relay);
+    const takenBack = scan('TT', '2026-06-29T10:50:12+02:00', 'Colis remis par le relais Pickup au chauffeur');
+    const round = scan('TA', '2026-06-29T11:30:00+02:00', 'Colis en cours de livraison par le livreur');
+    const delivered = scan('D', '2026-06-29T14:04:28+02:00', 'Livraison effectuée');
+    const back = scan('R', '2026-06-29T12:00:00+02:00', 'Colis en retour expéditeur');
+    // Straight to the door, after a wait at a point the courier took it back from, with a round or without one.
+    for (const scans of [[outForDelivery, delivered], [arrived, takenBack, round, delivered], [arrived, round, delivered], [arrived, takenBack, delivered]]) {
+      const result = parseChronopostTrackingXml(history(prepared, ...scans), number);
+      expect(result).toMatchObject({ current_stage: 'delivered' });
+      expect(result.pickup_point).toBeUndefined();
+    }
+    for (const scans of [[arrived, back], [arrived, back, delivered]]) {
+      const result = parseChronopostTrackingXml(history(prepared, ...scans), number);
+      expect(result).toMatchObject({ current_stage: scans.length === 2 ? 'exception' : 'returned' });
+      expect(result.pickup_point).toBeUndefined();
     }
   });
 
