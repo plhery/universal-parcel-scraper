@@ -16,6 +16,8 @@ const STATUSES: Record<string, ClassifiedStatus> = {
   'payment requested': { status: 'in_transit', stage: 'customs' },
   'payment reminder': { status: 'in_transit', stage: 'customs' },
   'payment receipt': { status: 'in_transit', stage: 'in_transit' },
+  // The duty wasn't paid in time: the parcel is to go back to its sender.
+  'pending return - expired': { status: 'exception', stage: 'exception' },
   'customs cleared': { status: 'in_transit', stage: 'in_transit' },
   'export customs clearance complete': { status: 'in_transit', stage: 'in_transit' },
   'departed origin country': { status: 'in_transit', stage: 'in_transit' },

@@ -77,7 +77,8 @@ International first for a `C` in the sixth place.
   the parcel is delivered or returned.
 - "Payment Requested" and "Payment Reminder" ask the recipient for the import duties: Evri
   [collects them before the parcel leaves](https://www.evri.com/guides/us-customs-changes-2025) and holds it at
-  its hub until then. Both scans carry `recipient_action`; "Payment Receipt" is the duty paid.
+  its hub until then. Both scans carry `recipient_action`; "Payment Receipt" is the duty paid,
+  and "Pending Return - Expired" says it wasn't paid in time: the parcel goes back to its sender.
 - The courier's comment on a delivery, a missed one, a parcel to collect or a problem
   follows the event in brackets: "Delivery Attempted (No answer at the door)". Other
   comments only repeat their event.

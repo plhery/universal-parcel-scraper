@@ -209,6 +209,7 @@
     {"wording": "Payment Requested", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The duty to pay before the parcel leaves the country: its comment says \"Payment requested at LHR\".", "template": "duties_due"},
     {"wording": "Payment Reminder", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-26", "note": "The duty asked for isn't paid yet, and Evri holds the parcel until its recipient pays.", "template": "duties_due"},
     {"wording": "Attempted Processing", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "Written in the same second as the request for the duty, before it was paid: an attempt and no movement, so the parcel keeps the stage of the scan before it."},
-    {"wording": "Payment Receipt", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The duty paid, minutes later (\"Duty paid at LHR\"): the parcel goes on.", "template": "duties_paid"}
+    {"wording": "Payment Receipt", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The duty paid, minutes later (\"Duty paid at LHR\"): the parcel goes on.", "template": "duties_paid"},
+    {"wording": "Pending Return - Expired", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-31", "note": "The duty wasn't paid in time: Evri sends the parcel back to its sender."}
   ]
 }

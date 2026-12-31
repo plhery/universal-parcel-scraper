@@ -37,6 +37,13 @@ describe('Evri International parser', () => {
     expect(paid.events!.some((event) => event.recipient_action)).toBe(false);
   });
 
+  it('shows a problem once the time to pay the duties is over', () => {
+    const expired = parse(html.replaceAll('Delivery Attempted', 'Pending Return - Expired'), NUMBER);
+    expect(expired).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(expired.events![0]!.stage).toBe('exception');
+    expect(expired.events![0]).not.toHaveProperty('recipient_action');
+  });
+
   it('binds the shipment identity independently of the partner-alias form field', () => {
     const result = parse(html, NUMBER);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt',
