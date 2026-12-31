@@ -119,6 +119,7 @@ describe('Evri International parser', () => {
     ['Scheduled For Delivery', 'in_transit', 'in_transit'],
     ['Handed to Partner Carrier', 'in_transit', 'in_transit'],
     ['Received by carrier', 'in_transit', 'in_transit'],
+    ['Received by Final Mile Carrier', 'in_transit', 'in_transit'],
     ['Delayed', 'in_transit', 'in_transit'],
   ])('maps %s without confusing completion, collection and return', (label, status, stage) => {
     expect(parse(html.replaceAll('Delivery Attempted', label), NUMBER)).toMatchObject({ status, current_stage: stage });

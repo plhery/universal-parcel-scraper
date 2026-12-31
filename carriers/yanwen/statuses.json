@@ -2630,6 +2630,15 @@
       "template": "handed_to_local_carrier"
     },
     {
+      "wording": "Courier Pick-up",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "Speedy's courier in Bulgaria collecting the parcel from the destination agent, copied: an acceptance in Speedy's own map, a hand-over on the way here.",
+      "template": "handed_to_local_carrier"
+    },
+    {
       "wording": "报关中",
       "language": "zh",
       "stage": "in_transit",

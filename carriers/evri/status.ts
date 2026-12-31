@@ -22,6 +22,8 @@ const STATUSES: Record<string, ClassifiedStatus> = {
   'arrived in country': { status: 'in_transit', stage: 'in_transit' },
   'handed to partner carrier': { status: 'in_transit', stage: 'in_transit' },
   'received by carrier': { status: 'in_transit', stage: 'in_transit' },
+  // The delivering network's receipt, a minute before its move on to the local depot.
+  'received by final mile carrier': { status: 'in_transit', stage: 'in_transit' },
   'delayed': { status: 'in_transit', stage: 'in_transit' },
   'at the local depot': { status: 'in_transit', stage: 'in_transit' },
   // Paack's new delivery day or slot, relayed: the parcel waits at the depot.

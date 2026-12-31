@@ -397,6 +397,9 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Vehicle Arrives at the cargo terminal', { status: 'in_transit', stage: 'in_transit' }],
   ['Inbound', { status: 'in_transit', stage: 'in_transit' }],
   ['Local Courier Pickup', { status: 'in_transit', stage: 'in_transit' }],
+  // Speedy's courier in Bulgaria collecting the parcel from that agent, an acceptance in Speedy's own map: here it is a
+  // hand-over on the way, minutes before Yanwen's batch delivery to the carrier.
+  ['Courier Pick-up', { status: 'in_transit', stage: 'in_transit' }],
   // J&T Malaysia's collection of the parcel from the line, then its scan as the courier sets out with it.
   ['Parcel Pickup', { status: 'in_transit', stage: 'in_transit' }],
   ['Delivery Scan', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
