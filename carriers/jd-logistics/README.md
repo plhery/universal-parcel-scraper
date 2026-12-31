@@ -50,7 +50,8 @@ When a prompt mask falls outside the accepted foreground size, verification diag
 keep only its pixel count; puzzle images and mask data are not logged.
 
 JD's page now and then hangs until the helper's 20 seconds for it are over, before anything is asked, and loads at the
-next try: a lookup with 15 seconds left then opens it once more.
+next try: a lookup with 20 seconds left then opens it once more. One that hangs again ends as a transport failure, like the
+first, and only a page that had loaded runs out of the lookup's time.
 
 A declined verification is not remembered: the matcher declines puzzles, not waybills, so the
 next lookup opens a fresh session.

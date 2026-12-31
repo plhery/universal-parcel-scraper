@@ -197,8 +197,11 @@ const phoneHolds = new HoldKind('jd-logistics-phone-asked', rest);
 class PageNotLoadedError extends TransportError {
   constructor() { super(PROVIDER, 'JD domestic page did not load in the browser service'); }
 }
-/** The time a second load needs to be worth it: a lookup that works takes 11 to 20 seconds in the browser. */
-const SECOND_LOAD_MS = 15_000;
+/**
+ * The time a second load needs to be worth it: the browser stops about five seconds before the lookup's time is over, and
+ * a page that loads takes 11 to 18 seconds to its answer.
+ */
+const SECOND_LOAD_MS = 20_000;
 
 function rest(tag: string, until: number): void {
   phoneRests.delete(tag);
@@ -261,7 +264,8 @@ export async function jdDomesticBrowser(trawl: TrawlClient, number: string, sign
   const response = rows.at(-1);
   if (!response) {
     const marker = page.capturedResponses.filter(row => row.url === PAGE).at(-1);
-    if (marker?.error === 'jd-domestic-budget') throw new BudgetExceededError(PROVIDER, remainingMs);
+    // Out of time before the page came: it hung, as one the browser gave up on. No answer of JD's was cut short.
+    if (marker?.error === 'jd-domestic-budget') throw marker.status ? new BudgetExceededError(PROVIDER, remainingMs) : new PageNotLoadedError();
     if (marker?.status === 429 || page.statusCode === 429) throw new RateLimitedError(PROVIDER);
     if (marker?.status === 403 || page.statusCode === 403) throw new ChallengeError(PROVIDER);
     // The page asks for the last four digits of the recipient's or sender's phone, even for a number JD never issued:

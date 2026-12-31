@@ -422,10 +422,24 @@ describe('JD domestic recovery boundaries', () => {
     expect(scrape).toHaveBeenCalledTimes(2);
     // Too little time for another load, and a page that answered with an error of its own, are not tried again.
     scrape.mockClear();
-    await expect(jdDomesticLookup(trawl, NUMBER, signal, 14_000)).rejects.toMatchObject({ kind: 'transport' });
+    await expect(jdDomesticLookup(trawl, NUMBER, signal, 19_000)).rejects.toMatchObject({ kind: 'transport' });
     scrape.mockResolvedValue({ tier: 3, statusCode: 502, capturedResponses: [{ url: 'https://www.jdl.com/orderSearch/', status: 502, error: 'jd-domestic-navigation' }] } as never);
     await expect(jdDomesticLookup(trawl, NUMBER, signal, 45_000)).rejects.toMatchObject({ kind: 'transport' });
     expect(scrape).toHaveBeenCalledTimes(2);
+  });
+
+  it('names a second hang by the page that never came, and running out of time only once the page was there', async () => {
+    const stopped = (status: number, error: string) => ({ tier: 3, statusCode: status,
+      capturedResponses: [{ url: 'https://www.jdl.com/orderSearch/', status, error }] }) as never;
+    const signal = new AbortController().signal;
+    const { trawl, scrape } = client();
+    // The second load has less time than the browser's own limit for the page, so the lookup's time ends it.
+    scrape.mockResolvedValueOnce(stopped(0, 'jd-domestic-navigation')).mockResolvedValueOnce(stopped(0, 'jd-domestic-budget'));
+    await expect(jdDomesticLookup(trawl, NUMBER, signal, 45_000)).rejects.toMatchObject({ kind: 'transport', message: expect.stringContaining('did not load') as string });
+    expect(scrape).toHaveBeenCalledTimes(2);
+    scrape.mockClear().mockResolvedValue(stopped(200, 'jd-domestic-budget'));
+    await expect(jdDomesticLookup(trawl, NUMBER, signal, 45_000)).rejects.toMatchObject({ kind: 'budget' });
+    expect(scrape).toHaveBeenCalledTimes(1);
   });
 
   it('an older browser service or failed page setup stays a transport failure, not a false site challenge', async () => {
