@@ -13,6 +13,7 @@ import { CHECKSUMS } from '../detection/checksums.js';
 import { detectCarrierMatch } from '../detection/detect.js';
 import { normalizeTrackingNumber } from '../detection/normalize.js';
 import { repairedWaybills } from '../detection/letterRepairs.js';
+import { isBankAccountNumber } from '../detection/bankAccount.js';
 import { isPhoneNumber } from '../detection/phone.js';
 import { plainNumber } from '../detection/plainText.js';
 import { restsOnCheckDigit, ruleFits } from '../detection/rules.js';
@@ -138,8 +139,8 @@ export function recognitionCandidates(
   number: string,
   options: RecognitionOptions = {},
 ): RecognitionCandidate[] {
-  // A mobile number of the caller's country is no carrier's to confirm.
-  if (isPhoneNumber(number, options.countryHint)) return [];
+  // A mobile number of the caller's country is no carrier's to confirm, nor is a bank account.
+  if (isPhoneNumber(number, options.countryHint) || isBankAccountNumber(number)) return [];
   const detected = detectCarrierMatch(number);
   if (detected.carrier === 'unknown' && detected.candidates.length === 0) {
     return options.repairs && options.phase !== 'browser' ? repairedCandidates(number, options.skip) : [];

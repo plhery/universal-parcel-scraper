@@ -81,6 +81,7 @@
       "isAddressProblem",
       "isAmazonTrackingNumber",
       "isAppointmentNeeded",
+      "isBankAccountNumber",
       "isCpfNumber",
       "isPartialAnswer",
       "isPhoneNumber",

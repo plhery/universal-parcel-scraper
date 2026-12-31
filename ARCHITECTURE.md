@@ -112,6 +112,11 @@ request: a lookup fails as `invalid_input` with reason `placeholder_number`, and
 answers unknown. Detection
 still reads their shape, and `isPlaceholderNumber` lets a consumer refuse one at its own form.
 
+A bank account is refused in the same places and with the same reason, since it is private and no
+parcel's. `isBankAccountNumber` reads an IBAN by its country's length and layout and its check
+digits. A number that a carrier's rule accepts stays that carrier's, so a Belgian IBAN is not
+refused: it has the shape of a Royal Mail reference.
+
 A carrier whose `tracking.linkToken` is true takes the token of the link that opens the parcel
 as its number, as an [Amazon order](carriers/amazon-order/README.md) takes its Share tracking
 link's. `universalPlan()` plans no provider for it, and `UniversalTracker.fetchSource()`

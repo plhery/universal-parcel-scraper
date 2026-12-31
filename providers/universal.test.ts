@@ -339,13 +339,13 @@ describe('universal discovery chain', () => {
     expect(browserLookup).not.toHaveBeenCalled();
   });
 
-  it('sends no provider a placeholder number, under which they merge other shipments', async () => {
+  it('sends no provider a placeholder number, under which they merge other shipments, nor a bank account', async () => {
     const providers = ['Ship24', '17TRACK', 'Postal Ninja', 'UPU'] as const;
     const fetcher = vi.fn<typeof fetch>().mockRejectedValue(new Error('no request expected'));
     const browserLookup = vi.fn().mockRejectedValue(new Error('no lookup expected'));
     for (const options of [{ trawlUrl: 'http://browser.test' }, { browserLookup }]) {
       const tracker = new UniversalTracker({ providers: [...providers], enablePostalNinja: true, fetcher, ...options });
-      for (const typed of ['1234567890', '0000000000000', 'rr 0000 0000 5 cn']) {
+      for (const typed of ['1234567890', '0000000000000', 'rr 0000 0000 5 cn', 'IT60 X054 2811 1010 0000 0123 456']) {
         for (const source of providers) {
           await expect(tracker.fetchSource(source, typed, 20_000))
             .rejects.toMatchObject({ kind: 'invalid_input', provider: source, reason: 'placeholder_number' });

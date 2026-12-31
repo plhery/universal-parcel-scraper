@@ -96,7 +96,8 @@ counts are their own, and [the benchmark](../benchmark/README.md) holds what was
   before any request. [ARCHITECTURE.md](../ARCHITECTURE.md) has the split rule.
   A placeholder number, such as zeros or 123456789 (`isPlaceholderNumber`), is never
   sent either: providers merge other shipments under it, so `fetchSource()` throws
-  `invalid_input` with reason `placeholder_number` before any request.
+  `invalid_input` with reason `placeholder_number` before any request. A bank account
+  (`isBankAccountNumber`) is refused the same way.
   A number of seven characters or fewer is sent only with its carrier: many carriers issue
   numbers that short, and a provider's guess of the carrier can change between lookups, each
   time to another shipment's history. Without one, or with `unknown`, `fetchSource()` throws

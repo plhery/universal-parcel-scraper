@@ -163,7 +163,7 @@ describe('consumer dispatch', () => {
     expect(readerLanguage({ language: 42 as unknown as string }, supported)).toBeUndefined();
   });
 
-  it('refuses a placeholder number before any adapter is asked, and hands every other number on as given', async () => {
+  it('refuses a placeholder number and a bank account before any adapter is asked, and hands every other number on as given', async () => {
     // Methods that read their own adapter keep it.
     class Adapter {
       readonly id = 'test';
@@ -176,7 +176,7 @@ describe('consumer dispatch', () => {
     const instance = new Adapter();
     const registry = new AdapterRegistry({ factories: { test: () => instance as never }, carriers: { test: 'test' } }, environment);
     const adapter = registry.for('test')!;
-    for (const number of ['0000000000', 'TBA000000000000', '123456789', 'rr 123456785 cn']) {
+    for (const number of ['0000000000', 'TBA000000000000', '123456789', 'rr 123456785 cn', 'DE89 3704 0044 0532 0130 00']) {
       const refusal = { kind: 'invalid_input', provider: 'test', reason: 'placeholder_number' };
       await expect(trackCarrier('test', { number }, { registry, universal: {} as UniversalTracker })).rejects.toMatchObject(refusal);
       await expect(adapter.track({ number })).rejects.toMatchObject(refusal);

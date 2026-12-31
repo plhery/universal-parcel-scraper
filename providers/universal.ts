@@ -20,6 +20,7 @@
 import type { AdapterEnvironment, CarrierAdapter, TrackingContext } from '../core/adapter/index.js';
 import { carrierIdFromName } from '../core/catalog/hints.js';
 import { normalizeTrackingNumber } from '../core/detection/normalize.js';
+import { isBankAccountNumber } from '../core/detection/bankAccount.js';
 import { isPlaceholderNumber } from '../core/detection/placeholder.js';
 import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../core/detection/usps.js';
 import { BudgetExceededError, IndeterminateError, InvalidInputError, NoHistoryError, stillReadingMs } from '../core/errors/index.js';
@@ -218,6 +219,10 @@ export class UniversalTracker {
     // Providers merge other people's shipments under a placeholder such as 123456789.
     if (isPlaceholderNumber(number)) {
       throw new InvalidInputError(source, 'A placeholder number is not sent', { reason: 'placeholder_number' });
+    }
+    // An IBAN is private and no parcel's. Its reason is the placeholder's: a consumer says the same of both.
+    if (isBankAccountNumber(number)) {
+      throw new InvalidInputError(source, 'A bank account number is not sent', { reason: 'placeholder_number' });
     }
     // Many carriers issue a number this short. A provider guesses which one from the number alone, and
     // its guess can change from one lookup to the next, each time with another shipment's history.

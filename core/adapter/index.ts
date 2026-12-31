@@ -7,6 +7,7 @@
  * declares its steps; it reaches the network only through what the
  * `AdapterEnvironment` provides, and it reports through the `StepRecorder`.
  */
+import { isBankAccountNumber } from '../detection/bankAccount.js';
 import { REPAIRED_CARRIERS, repairedWaybill } from '../detection/letterRepairs.js';
 import { isPlaceholderNumber } from '../detection/placeholder.js';
 import { BudgetExceededError, CarrierError, InvalidInputError, NoHistoryError, UNKNOWN_ITEM_REASONS } from '../errors/index.js';
@@ -331,12 +332,15 @@ export interface RegistryDefinition {
 }
 
 /**
- * The adapter, refusing placeholder numbers before it is asked: trackers show
- * other people's shipments under them. Its lookup fails as invalid input and
- * its recognition answers unknown, without a request.
+ * The adapter, refusing numbers that are no parcel's before it is asked:
+ * trackers show other people's shipments under a placeholder, and a bank
+ * account is private. Its lookup fails as invalid input and its recognition
+ * answers unknown, without a request.
  */
-function refusingPlaceholders(adapter: CarrierAdapter): CarrierAdapter {
-  const refusal = () => new InvalidInputError(adapter.id, 'A placeholder number is not looked up', { reason: 'placeholder_number' });
+function refusingNoParcels(adapter: CarrierAdapter): CarrierAdapter {
+  const noParcels = (number: string) => isPlaceholderNumber(number) || isBankAccountNumber(number);
+  const refusal = (number: string) => new InvalidInputError(adapter.id,
+    `A ${isPlaceholderNumber(number) ? 'placeholder' : 'bank account'} number is not looked up`, { reason: 'placeholder_number' });
   const recognize = adapter.recognize?.bind(adapter);
   const recognizeWithBrowser = adapter.recognizeWithBrowser?.bind(adapter);
   // Arguments pass through as given: an adapter can tell a lookup without a context.
@@ -346,13 +350,13 @@ function refusingPlaceholders(adapter: CarrierAdapter): CarrierAdapter {
     ...(adapter.recordsSteps !== undefined && { recordsSteps: adapter.recordsSteps }),
     ...(adapter.plannedScans !== undefined && { plannedScans: adapter.plannedScans }),
     track: async (...args) => {
-      if (isPlaceholderNumber(args[0].number)) throw refusal();
+      if (noParcels(args[0].number)) throw refusal(args[0].number);
       return adapter.track(...args);
     },
     ...(recognize && { recognize: async (...args: Parameters<typeof recognize>) =>
-      isPlaceholderNumber(args[0]) ? { known: false } : recognize(...args) }),
+      noParcels(args[0]) ? { known: false } : recognize(...args) }),
     ...(recognizeWithBrowser && { recognizeWithBrowser: async (...args: Parameters<typeof recognizeWithBrowser>) =>
-      isPlaceholderNumber(args[0]) ? { known: false, lastActivityAt: null } : recognizeWithBrowser(...args) }),
+      noParcels(args[0]) ? { known: false, lastActivityAt: null } : recognizeWithBrowser(...args) }),
   };
 }
 
@@ -426,7 +430,7 @@ export class AdapterRegistry {
     if (!factory) return null;
     let instance = this.instances.get(adapterId);
     if (!instance) {
-      instance = refusingPlaceholders(factory(this.environment));
+      instance = refusingNoParcels(factory(this.environment));
       this.instances.set(adapterId, instance);
     }
     let view = this.carriers.get(carrierId);
