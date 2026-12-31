@@ -10,6 +10,9 @@ import statuses from './statuses.json' with { type: 'json' };
 // The uncoded Shenzhen hub receipt can include a trailing place and country.
 const HUB_RECEIPT = /^(深圳集散中心 已收货) *, *[^,]+, *cn$/;
 
+// The town JCEX puts before the step of its truck in the United States: "[EXAMPLE, CA]等待预约派送".
+const TOWN_BEFORE = /^\[[^[\]]{1,60}\] ?(?=[\u4e00-\u9fff])/u;
+
 // The airline's handling of the cargo, relayed without a code with the days JCEX expects it to take: "Airline dismantling
 // process, expected to take {days} days", "Cargo handling in progress with the airline,estimated {days} days".
 const AIRLINE_HANDLING = /^(?:airline dismantling process, expected to take|cargo handling in progress with the airline, ?estimated) \d+ ?[-–] ?\d+ days?$/;
@@ -61,7 +64,7 @@ export function isJcexGap(code: string | null, wording: string): boolean {
  */
 export function jcexStage(code: string | null, wording: string): Stage | undefined {
   if (isJcexGap(code, wording)) return undefined;
-  const seen = ROWS.get(key(code, code ? wording : wording.replace(HUB_RECEIPT, '$1')))
+  const seen = ROWS.get(key(code, code ? wording.replace(TOWN_BEFORE, '') : wording.replace(HUB_RECEIPT, '$1')))
     ?? (code ? undefined : ROWS.get(key(null, normalizeStatusWording(uspsLabelled(wording, '')?.description ?? chinaPostLabel(wording)))));
   if (seen || !code) return seen ?? (AIRLINE_HANDLING.test(wording) ? 'in_transit' : yweRelayedStage(wording));
   const mapped = Object.hasOwn(SUB_STAGES, code) ? SUB_STAGES[code] : undefined;

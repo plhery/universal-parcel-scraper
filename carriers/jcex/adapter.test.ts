@@ -264,6 +264,9 @@ describe('JCEX HTTP adapter', () => {
     // The driver has it on board, under the code for movement.
     expect(statusMapAnswer({ carrier: 'jcex', providerCode: 'InTransit_Other', description: 'Onboard for delivery' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     expect(statusMapAnswer({ carrier: 'jcex', providerCode: 'OutForDelivery_Other', description: 'The shipment is being prepared for delivery in the delivery depot' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // A delivery still to be booked, with the town before it; a round with a town before it stays one.
+    expect(statusMapAnswer({ carrier: 'jcex', providerCode: 'OutForDelivery_Other', description: '[EXAMPLE, CA]等待预约派送' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(statusMapAnswer({ carrier: 'jcex', providerCode: 'OutForDelivery_Other', description: '[EXAMPLE, CA]派送中' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     expect(statusMapAnswer({ carrier: 'jcex', providerCode: 'InTransit_Other', description: 'The shipment has been loaded onto the delivery vehicle' })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
     // A row with only the label before a row's Chinese names nothing.
     expect(statusMapAnswer({ carrier: 'jcex', providerCode: null, description: '(中文:)' })).toMatchObject({ kind: 'intentional_gap' });
