@@ -76,6 +76,7 @@ const DATA = new URL('./places.tsv.br', import.meta.url);
 const PINCODES = new URL('./pincodes.json', import.meta.url);
 const ZIPCODES = new URL('./zipcodes.json', import.meta.url);
 const GB_POSTCODES = new URL('./gb-postcodes.json', import.meta.url);
+const AT_POSTCODES = new URL('./at-postcodes.json', import.meta.url);
 // Words for facilities and services rather than places ("Agence DPD de La Crau", "PAKETZENTRUM", "ISC NEW YORK NY(USPS)").
 const FACILITY_WORDS = new Set(`
   agence agency air airport area branch bureau cedex cidex center centre centro centrum clasificacion colis
@@ -1183,6 +1184,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   const korean = koreanOffice(text, hints);
   if (korean) return locate(korean, { countries: ['KR'], carriers: hints.carriers ?? [] }, false);
   if (unknownLetters(text, hints)) return null;
+  const austrian = austrianPostcodePlace(text, hints);
+  if (austrian) return { place: austrian, text: true };
   const facility = facilityPlace(text);
   if (facility) return { place: facility, text: true };
   const centre = usCentre(text, hints);
@@ -1828,6 +1831,27 @@ const TOWN_WRITERS = new Set(['dhl-ecommerce-pl']);
 /** Two letters alone on such a carrier's parcel, which name no country the parcel is not known to be in: not Mali. */
 function unknownLetters(text: string, { carriers = [], countries = [] }: PlaceHints): boolean {
   return /^[A-Z]{2}$/.test(text) && !countries.includes(text) && carriers.some((carrier) => TOWN_WRITERS.has(carrier));
+}
+
+/** Austrian postcodes, "6020": the town each is named after and where its area is, `[town, latitude, longitude]`. */
+let austrianPostcodes: Record<string, [string, number, number]> | null = null;
+
+// Other countries whose postcodes are four digits.
+const FOUR_DIGIT_POSTCODES: ReadonlySet<string> = new Set([
+  'AF', 'AL', 'AM', 'AR', 'AU', 'BD', 'BE', 'BG', 'CH', 'CV', 'CY', 'DK', 'ET', 'GE', 'GL', 'GW', 'HT', 'HU', 'LI', 'LR', 'LU', 'LV',
+  'MD', 'MK', 'MZ', 'NE', 'NL', 'NO', 'NZ', 'PA', 'PH', 'PY', 'SI', 'SV', 'TN', 'VE', 'ZA',
+]);
+
+/**
+ * Austrian Post's scan placed only at a postcode, four digits alone or after "PLZ": "6020" is Innsbruck. Not on a parcel
+ * that may be in another country with such postcodes: "8010" is Graz's, and also one of Zürich's.
+ */
+function austrianPostcodePlace(text: string, { carriers = [], countries = [] }: PlaceHints): EventPlace | null {
+  const [, code] = carriers.includes('austrian-post') ? /^(?:PLZ\s+)?(\d{4})$/.exec(text) ?? [] : [];
+  if (!code || countries.some((country) => FOUR_DIGIT_POSTCODES.has(country))) return null;
+  austrianPostcodes ??= (JSON.parse(readFileSync(AT_POSTCODES, 'utf8')) as { postcodes: Record<string, [string, number, number]> }).postcodes;
+  const found = austrianPostcodes[code];
+  return found ? { latitude: found[1], longitude: found[2], precision: 'city', country: 'AT', name: found[0] } : null;
 }
 
 // A Royal Mail delivery office: "Stoke Newington DO".

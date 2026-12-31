@@ -1230,6 +1230,14 @@ describe('locatePlace', () => {
   });
 
   it('places a delivery given by its postcode alone, with its country or not', () => {
+    // Austrian Post's four digits alone, or after "PLZ", on its parcels: Innsbruck's and Graz's postcodes, not a year.
+    expect(placesForEvents(['6020', 'PLZ 8010', '0000'], { carriers: ['austrian-post'] }).map((found) => found && `${found.name}, ${found.country}`))
+      .toEqual(['Innsbruck, AT', 'Graz, AT', null]);
+    expect(placesForEvents(['1020', '1140', '1400'], { carriers: ['austrian-post'], destinationCountry: 'DE' }).map((found) => found?.name))
+      .toEqual(['Vienna', 'Vienna', 'Vienna']);
+    // Not where another country's postcodes have four digits too: 8010 is also one of Zürich's.
+    for (const destinationCountry of ['CH', 'AU']) expect(placesForEvents(['8010', '2000'], { carriers: ['austrian-post'], destinationCountry })).toEqual([null, null]);
+    expect(placesForEvents(['6020'], { carriers: ['dhl'], destinationCountry: 'AT' })).toEqual([null]);
     expect(place('60600, US')).toMatchObject({ precision: 'city', country: 'US', name: 'Chicago' });
     expect(place('60600, Illinois, US')).toMatchObject({ precision: 'city', country: 'US', name: 'Chicago' });
     for (const location of ['M1 1AE', 'm1 1ae', 'M1 1AE, GB', 'Example Post Office, M1 1AE']) {

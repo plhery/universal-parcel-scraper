@@ -253,8 +253,9 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   Parcel Hub" is not in Cameroon. Nor is such a word in a region's name a town:
   "Noord-Holland" is not Amsterdam's quarter Noord.
 - A town nothing confirms needs 15,000 people. Otherwise the scan gets no place: a wrong
-  dot is worse than none. Outside the United Kingdom and India, postcodes only confirm a name, never stand in for one. A name a
-  division's word follows ("Houjie District") is no town GeoNames counts no people in.
+  dot is worse than none. Outside the United Kingdom, India and Austrian Post's scans, postcodes only confirm
+  a name, never stand in for one. A name a division's word follows ("Houjie District") is no town GeoNames
+  counts no people in.
 - A town only its name places, in a country nothing else puts the parcel in, is a namesake
   when it is far from the other scans: more than 6,000 km off the way between the scans
   around it that hold ("Cornwall" in Ontario between two scans in England), or, where the
@@ -276,7 +277,9 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
 - A place given only by a British postcode, alone, before its country or after words that name no
   town ("SW1A 1AA", "Example Post Office, SW1A 1AA"), is at the postcode's district, the part before the
   space, from `gb-postcodes.json`, under the name of the district's town. A US ZIP Code before its
-  country ("60600, US") is read like USPS's.
+  country ("60600, US") is read like USPS's. Four digits alone on Austrian Post's scans, or after "PLZ", are an
+  Austrian postcode, at its area's middle under the name of its town (`at-postcodes.json`), unless the parcel may be in
+  another country whose postcodes have four digits.
 - A town more than 100 km from the British postcode or the Indian PIN code that ends the text is a namesake:
   "Example Hill Post Office, PO14 1AA" is by Fareham, not in Hill, by Bristol, and "Salem SO 700001" in Kolkata.
 - Text that names only a country gets that country, marked `country`, so the map shades
@@ -562,6 +565,9 @@ codes of two letters, from Unicode CLDR's subdivision validity data, former code
 codes: a ZIP Code prefix goes to the town that holds most of its codes, three or more.
 `node scripts/generate-gb-postcodes.mjs` builds `gb-postcodes.json` from the GeoNames GB postal
 codes: each district's middle, and the largest town near it, a tenfold population counting for 5 km.
+`node scripts/generate-at-postcodes.mjs` builds `at-postcodes.json`: each postcode's town from the
+regulator RTR's [open data](https://www.rtr.at/rtr/service/opendata/OpenData.de.html), its point from the GeoNames AT
+postal codes. A district's name after its town's ("Graz-Andritz") is left out.
 Then run `node scripts/generate-region-towns.mjs`: the carrier catalog keeps
 the towns of a few US states and Canadian provinces from it. `npm run test:generated`
 checks this projection.
