@@ -53,6 +53,11 @@ describe('locatePlace', () => {
     expect(locatePlace('CN+08:00', { carriers: ['shengao'] })).toMatchObject({ country: 'CN', precision: 'country' });
     expect(locatePlace('US-05:00', { carriers: ['byt'] })).toMatchObject({ country: 'US', precision: 'country' });
     expect(locatePlace('CN+08:00', { carriers: ['dhl'] })).toBeNull();
+    // Posti's sites abroad open with their country's code between dashes.
+    expect(locatePlace('-EE-SmartPosti Estonia', { carriers: ['posti'] })).toMatchObject({ country: 'EE', precision: 'country' });
+    expect(locatePlace('-LT-Kaunas', { carriers: ['posti'] })).toMatchObject({ country: 'LT', name: 'Kaunas' });
+    expect(locatePlace('-UK-London', { carriers: ['posti'] })).toMatchObject({ country: 'GB', name: 'London' });
+    expect(locatePlace('POSTNORD KARLSTAD LOVARTSGATAN UTLÄMNING', { carriers: ['postnord'] })).toMatchObject({ country: 'SE', name: 'Karlstad' });
   });
 
   it('reads the formats carriers print, with or without a country', () => {

@@ -1259,7 +1259,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   if (partner !== undefined) return partner ? countryPlace(data, partner, true) : null;
   const clock = clockCountry(text, carriers);
   if (clock) return countryPlace(data, clock, true);
-  const abroad = dpdFranceAbroad(text, carriers);
+  const abroad = dpdFranceAbroad(text, carriers) ?? postiAbroad(data, text, carriers);
   if (abroad) {
     const town = locate(abroad.town, { countries: [abroad.country], carriers }, false);
     return town?.place.country === abroad.country ? town : countryPlace(data, abroad.country, true);
@@ -1896,6 +1896,12 @@ function dpdFranceAbroad(text: string, carriers: readonly string[]): { country: 
   const [, name, town] = /^([A-Z][A-Z -]+?) \/ (\S.*?)(?:\s*\(\d+\))?$/.exec(text) ?? [];
   const country = name ? FRENCH_COUNTRIES[name] : undefined;
   return country ? { country, town: town! } : undefined;
+}
+
+/** Posti's site in a country it serves, with that country's code between dashes: "-LT-Kaunas", "-EE-SmartPosti Estonia". */
+function postiAbroad(data: Gazetteer, text: string, carriers: readonly string[]): { country: string; town: string } | undefined {
+  const [, country, town] = carriers.includes('posti') ? /^-([A-Z]{2})-(\S.*)$/.exec(text) ?? [] : [];
+  return country && data.countries.has(country) ? { country, town: town! } : undefined;
 }
 
 /** The country that byt and shengao write with its clock's offset instead of a place: "CN+08:00", "US-05:00". */

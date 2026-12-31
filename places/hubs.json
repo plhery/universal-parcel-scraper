@@ -633,7 +633,7 @@
   { "country": "ES", "carriers": ["dhl"], "names": ["Araba/Álava", "Araba"], "source": "https://www.openstreetmap.org/node/27000791" },
   { "country": "ES", "carriers": ["dhl"], "names": ["Menorca"], "source": "https://www.openstreetmap.org/relation/6076061" },
   { "country": "SE", "carriers": ["postnord"], "names": ["CENTRALLAGER VIARED"], "town": "Borås", "latitude": 57.699, "longitude": 12.836, "source": "https://www.openstreetmap.org/way/38096783" },
-  { "country": "SE", "carriers": ["dhl"], "names": ["POSTNORD KARLSTAD LOVARTSGATAN UTLÄMNING"], "town": "Karlstad", "latitude": 59.381, "longitude": 13.503, "source": "https://www.openstreetmap.org/node/25975135" },
+  { "country": "SE", "carriers": ["dhl", "postnord"], "names": ["POSTNORD KARLSTAD LOVARTSGATAN UTLÄMNING"], "town": "Karlstad", "latitude": 59.381, "longitude": 13.503, "source": "https://www.openstreetmap.org/node/25975135" },
   { "country": "CZ", "carriers": ["packeta"], "names": ["Sloup v Čechách"], "town": "Sloup v Čechách", "latitude": 50.739, "longitude": 14.589, "source": "https://www.openstreetmap.org/relation/439009" },
   { "country": "SK", "carriers": ["packeta"], "names": ["Zavar"], "town": "Zavar", "latitude": 48.352, "longitude": 17.674, "source": "https://www.openstreetmap.org/relation/2204001" }
 ]
