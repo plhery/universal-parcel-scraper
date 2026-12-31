@@ -286,6 +286,7 @@ describe('scan templates', () => {
     expect(scanTemplate('stone3pl', { description: 'Departed', stage: 'in_transit' })?.id).toBe('departed_origin_country');
     expect(scanTemplate('la-poste', { description: 'Departed', stage: 'in_transit' })?.id).toBe('departed_facility');
     expect(scanTemplate('poczta-polska', { description: 'In delivery', providerCode: 'P_ND', stage: 'failed_attempt' })?.id).toBe('delivery_failed');
+    expect(scanTemplate('poczta-polska', { description: 'In delivery', providerCode: 'P_WD', stage: 'out_for_delivery' })?.id).toBe('out_for_delivery');
     // An airport is where a parcel leaves at one carrier and where it lands at another, so neither tells the rest.
     expect(scanTemplate('nova-poshta', { description: 'Arrived at the airport', providerCode: '81', stage: 'in_transit' })?.id).toBe('arrived_destination_airport');
     expect(scanTemplate('fsqh', { description: 'Arrived at the airport', stage: 'in_transit' })?.id).toBe('arrived_origin_airport');

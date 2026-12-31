@@ -21,7 +21,8 @@
       "wording": "In delivery",
       "language": "en",
       "stage": "out_for_delivery",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "out_for_delivery"
     },
     {
       "code": "P_WDML",

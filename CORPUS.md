@@ -105,7 +105,8 @@ sender's round, wait or delivery on the way back. For a scan whose carrier nobod
 `null` and tells only the wordings no carrier's entry means another step by. Where a parser gives the same words another stage,
 as iMile's receipt at a depot when it is the first scan, `templateAt` names the template by that stage;
 an entry whose carrier alone means something else by common words, as Stone3PL's ship by "Departed", takes `"own": true`
-beside its template, which then says nothing of what the others share;
+beside its template, which then says nothing of what the others share, and holds for each of that carrier's codes with
+the words unless another entry gives a code its own;
 `node scripts/generate-scan-templates.mjs` checks the entries and indexes them.
 
 Some adapter tests replay these entries against the carrier's status map. Wording no carrier

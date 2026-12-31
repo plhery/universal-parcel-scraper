@@ -165,6 +165,7 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
   const toldByCode = (entry) => entry.code !== undefined && said.get(normalize(entry.wording))?.size > 1;
   const both = new Map();
   entries.forEach((entry, at) => {
+    if (entry.own !== undefined && (entry.own !== true || !entry.template)) problems.push(`${file} entry ${at}: own is true, beside the template it holds`);
     for (const [wording, language] of [[entry.wording, entry.language], [entry.english, 'en']]) {
       const bare = wording && (placeholder.test(wording) || wording.includes('【】')) ? withoutNames(wording) : undefined;
       if (!wording || (placeholder.test(wording) && !bare)) continue;
@@ -221,6 +222,7 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
     }
   });
   const mostWords = [...patterns].sort(([a], [b]) => b.length - a.length || a.localeCompare(b));
+  const alone = new Set(entries.filter(({ own, wording }) => own && wording).map(({ wording }) => normalize(wording)));
   const compiled = mostWords.map(([source, key]) => [new RegExp(`^${source}$`, 'u'), key]);
   entries.forEach((entry, at) => {
     if (!entry.wording) return;
@@ -231,6 +233,8 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
     const another = (key) => key && (own ? key[0] !== own[0] : entry.stage && !says(templates[key[0]], entry.stage));
     if (codes.has(code)) {
       if (another(codes.get(code)) && !open) both.set(`${code} ${words}`, own);
+    } else if (!own && alone.has(words) && another(wordings.get(words))) {
+      problems.push(`${file} entry ${at}: an entry with own gives its wording ${wordings.get(words)[0]}: name its own template`);
     } else if (!wordings.has(words) && another(compiled.find(([pattern]) => pattern.test(words))?.[1])) {
       if (!own && !open) wordings.set(words, null);
       else if (!own && code !== undefined) codes.set(code, null);
