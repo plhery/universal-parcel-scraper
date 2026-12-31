@@ -107,7 +107,8 @@ const eitherWay = new Set(['arrival', 'departure', '抵达', 'payment required',
   'item created', 'arriving at the terminal', 'shipping by courier', 'customs declaration completed', 'import customs clearance',
   'clearance in progress', 'arrived at destination', 'international transit', '已提货', '已收取',
   'arrived at airport', 'arrived at the airport', 'shipment arrived at the airport', 'arrived at international airport',
-  'arrived at the international airport', 'manifestado', 'order received from the sender', 'preparing for customer collection']);
+  'arrived at the international airport', 'arrival at the airport', 'arrive at international airport',
+  'manifestado', 'order received from the sender', 'preparing for customer collection']);
 
 const { languages, templates } = read('data/scan-templates.json');
 const stages = new Set(read('data/stages.json'));
