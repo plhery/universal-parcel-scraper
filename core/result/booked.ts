@@ -2,6 +2,7 @@
  * The delivery day a courier books in a scan's own words, as a line that relays its scans passes it on beside no
  * estimate, or beside an older one.
  */
+import { returnState } from '../status/returnState.js';
 import { calendarDay } from '../time/day.js';
 import type { CarrierEvent, CarrierResult } from './index.js';
 import { clocks } from './registration.js';
@@ -78,10 +79,12 @@ export function readBookedDay(result: CarrierResult): CarrierResult {
   const newest = clockDay(newestFirst[0]!);
   const own = result.expected_delivery?.slice(0, 10);
   let round = '';
-  for (const event of newestFirst) {
+  for (const [index, event] of newestFirst.entries()) {
     const day = bookedDeliveryDay(event.description ?? '', clockDay(event));
     if (day) {
       if (event.provider_leg === 'return' || day < newest || (round && round < day)) return result;
+      // A round booked once the parcel has turned back, as after a refusal, is the sender's.
+      if (newestFirst.slice(index).map(returnState).find(Boolean) === 'under_way') return result;
       if (own && (own >= day || (own > clockDay(event) && own >= newest))) return result;
       const booked = { ...result, expected_delivery: day };
       delete booked.expected_delivery_from;

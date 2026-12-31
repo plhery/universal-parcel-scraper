@@ -27,6 +27,13 @@ describe('a delivery day a courier books in its words', () => {
     expect(answer([MISSED, BOOKING])).toBe('2030-01-05');
     // The attempt that names the next round's day itself.
     expect(answer([scan('2030-01-03T14:10:00+08:00', '收件人地址休假停止办公，预计下次派送时间：2030-01-05 17:00', 'failed_attempt')])).toBe('2030-01-05');
+    // The same words on the way back name the sender's day, until the return is called off.
+    const CLOSED = scan('2030-01-04T14:10:00+08:00', '收件人地址休假停止办公，预计下次派送时间：2030-01-05 17:00', 'failed_attempt');
+    const GOING_BACK = scan('2030-01-02T14:10:00+08:00', '您的快件正在退回寄件人', 'exception');
+    expect(answer([CLOSED, scan('2030-01-03T14:10:00+08:00', '快件已到达【示例营业部】', 'in_transit'), GOING_BACK])).toBeUndefined();
+    // iMile's parcel only goes back to the depot.
+    expect(answer([BOOKING, scan('2030-01-03T14:10:00+01:00', 'Delivery attempt finished,return to Local logistics company warehouse.', 'failed_attempt')])).toBe('2030-01-05');
+    expect(answer([BOOKING, scan('2030-01-02T18:40:00+01:00', 'Return to sender cancelled', 'in_transit'), GOING_BACK])).toBe('2030-01-05');
     expect(answer([scan('2030-01-04T08:00:00+01:00', 'Arrived at the station', 'in_transit'), BOOKING])).toBe('2030-01-05');
     expect(answer([scan('2030-01-05T14:10:00+01:00', 'User not at home', 'failed_attempt'), BOOKING])).toBeUndefined();
     expect(answer([scan('2030-01-06T08:00:00+01:00', 'Arrived at the station', 'in_transit'), BOOKING])).toBeUndefined();
