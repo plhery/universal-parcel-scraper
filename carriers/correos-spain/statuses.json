@@ -137,7 +137,7 @@
     {"code": "M01E320R", "wording": "Immobilisé", "language": "fr", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "on_hold"},
     {"code": "L03D100R", "wording": "Incorrect address", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "address_incomplete"},
     {"code": "M01E320R", "wording": "On hold", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "on_hold"},
-    {"wording": "Pre-registered. Shipment pre-registered in the postal Correos Spain system, pending acceptance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "awaiting_delivery_company"},
+    {"wording": "Pre-registered. Shipment pre-registered in the postal Correos Spain system, pending acceptance", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "awaiting_delivery_company"},
     {"code": "A090000V", "wording": "Pré-registado", "language": "pt", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "shipment_info_received"},
     {"code": "P090000V", "wording": "Transferido para um fornecedor externo", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "handed_to_carrier"},
     {"code": "P090000V", "wording": "Transferred to an external service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "handed_to_carrier"}

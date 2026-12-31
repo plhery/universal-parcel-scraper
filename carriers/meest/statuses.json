@@ -713,7 +713,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-31",
-      "template": "arrived_sorting_center"
+      "note": "The department that hands the parcel out stands only in these words, which no text may replace."
     },
     {
       "code": "808",

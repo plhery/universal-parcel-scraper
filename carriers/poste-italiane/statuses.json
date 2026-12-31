@@ -72,6 +72,6 @@
     {"wording": "In transito, in data", "language": "it", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "on_the_way"},
     {"wording": "Presa in carico da un nostro operatore presso l'Ufficio Postale", "language": "it", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "received_by_carrier"},
     {"wording": "USCITA CENTRO POSTALE", "language": "it", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "departed_facility"},
-    {"wording": "non è stato possibile effettuare la consegna. La spedizione sarà in consegna il primo giorno lavorativo utile a partire dal <time>", "language": "it", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "delivery_failed_next_day"}
+    {"wording": "non è stato possibile effettuare la consegna. La spedizione sarà in consegna il primo giorno lavorativo utile a partire dal <time>", "language": "it", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-31", "note": "The day of the next round stands only in these words, which no text may replace."}
   ]
 }

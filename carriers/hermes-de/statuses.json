@@ -962,7 +962,7 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-31",
-      "template": "absent_next_day"
+      "template": "recipient_absent"
     },
     {
       "wording": "Shipment added to loading unit",

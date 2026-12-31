@@ -79,7 +79,7 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-31",
-      "template": "handed_to_carrier"
+      "note": "The number of the next carrier stands only in these words, which no text may replace."
     },
     {
       "wording": "The package has been picked up in <town>",

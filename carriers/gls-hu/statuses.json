@@ -95,6 +95,6 @@
     {"code": "01", "wording": "Irányítás és súly rögzítése, beérkezés", "language": "hu", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "arrived_facility"},
     {"code": "51", "wording": "Ügyfeles adat fogadva", "language": "hu", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "shipment_info_received"},
     {"code": "86", "wording": "Csomag felvéve", "language": "hu", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "picked_up"},
-    {"code": "97", "wording": "Automatában feladva", "language": "hu", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "dropped_off_locker"}
+    {"code": "97", "wording": "Automatában feladva", "language": "hu", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-25", "template": "dropped_off_locker", "templateAt": {"ready_for_pickup": "ready_at_locker"}}
   ]
 }

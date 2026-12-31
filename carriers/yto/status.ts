@@ -86,10 +86,13 @@ export const YTO_SENT_ON_CLAUSES = ['已验收成功，将由集运仓换单发�
 export const YTO_SENT_ON = 'Accepted at the forwarding warehouse, which sends it on under a new number';
 
 /**
- * A parcel on its way to such a warehouse after the branch's round, which 17TRACK relays as a delivery, as it does the signature
- * code: "您的包裹已由【<branch>】发出，正在发往下一站" and "您的包裏运输中，正在发往【<warehouse>】，由该仓发往目的地".
+ * A parcel on its way to such a warehouse after the branch's round, which YTO files under a signature's code too and 17TRACK relays
+ * as a delivery: "您的包裹已由【<branch>】发出，正在发往下一站" and "您的包裏运输中，正在发往【<warehouse>】，由该仓发往目的地".
  */
 export const YTO_MOVING_ON = /^您的包[裹裏](?:已由【[^【】]{1,100}】发出|运输中)[，,]\s*正在发往(?:下一站|【[^【】]{1,100}】)(?:[，,。]|$)/u;
+/** That step in the label's place, and its wording. */
+export const YTO_MOVING_ON_CLAUSE = '正在发往下一站';
+export const YTO_ON_ITS_WAY = 'On its way to the next stop';
 
 /** The wording of a signature on the way back: the sender took the parcel. */
 export const YTO_RETURNED = 'Returned to the sender';
@@ -109,20 +112,21 @@ const LAST_SENTENCE = /^(?:您的)?快件已(?:领取(?:$|[，,。])|投递(?:$|
 /** A centre's security check the parcel passed, as Ship24 copies it: "【<centre>】 安检扫描，安检通过，安检机（<machine>）". */
 const SECURITY_PASSED = /^【[^【】]{1,100}】\s*安检扫描[，,]\s*安检通过(?:[，,。]|$)/u;
 
-const SENT_ON: ReadonlySet<string> = new Set([YTO_SENT_ON, ...YTO_SENT_ON_CLAUSES].map(normalizeStatusWording));
+const SENT_ON: ReadonlySet<string> = new Set([YTO_SENT_ON, ...YTO_SENT_ON_CLAUSES, YTO_ON_ITS_WAY, YTO_MOVING_ON_CLAUSE]
+  .map(normalizeStatusWording));
 
 /**
  * What the map says about one scan by its operation code, where a signature
- * worded as the trip back is the return, a round worded so is the return under way, and one a forwarder's warehouse gave is
- * a parcel still on its way. Code 751 is read by a sign type the code does not carry, so the code alone gives it no stage.
+ * worded as the trip back is the return, a round worded so is the return under way, and one a forwarder's warehouse gave, or
+ * that says the parcel moves on, is a parcel still on its way. Code 751 is read by a sign type the code does not carry, so the code alone gives it no stage.
  * Without a code, as a provider relays it, a scan is read by its sentence (`YTO_MOVING_ON`, `LAST_SENTENCE`) or by its label.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
-    if (!code && (SECURITY_PASSED.test(wording) || YTO_MOVING_ON.test(wording))) return 'in_transit';
+    if (YTO_MOVING_ON.test(wording) || (!code && SECURITY_PASSED.test(wording))) return 'in_transit';
     if (!code) return !LAST_SENTENCE.test(wording) ? ytoScan(wording)?.stage : YTO_SIGNED_BACK.test(wording) ? returnLegStage('delivered') : 'delivered';
     const stage = code !== STATION ? ytoStatus(code)?.stage : undefined;
-    if (stage === 'delivered' && SENT_ON.has(wording)) return 'in_transit';
+    if ((stage === 'delivered' || code === STATION) && SENT_ON.has(wording)) return 'in_transit';
     return (stage === 'delivered' && wording === normalizeStatusWording(YTO_RETURNED))
       || (stage === 'out_for_delivery' && wording.startsWith(normalizeStatusWording(YTO_ROUND_BACK))) ? returnLegStage(stage) : stage;
   },
@@ -162,6 +166,7 @@ const SCANS: ReadonlyArray<readonly [chinese: string | null, english: string | n
   ['您的包裹即将到达商家仓库，正在验收中', null, 'in_transit', YTO_AT_WAREHOUSE],
   [YTO_SENT_ON_CLAUSES[0], null, 'in_transit', YTO_SENT_ON],
   [YTO_SENT_ON_CLAUSES[1], null, 'in_transit', YTO_SENT_ON],
+  [YTO_MOVING_ON_CLAUSE, null, 'in_transit', YTO_ON_ITS_WAY],
 ];
 
 function key(label: string): string {

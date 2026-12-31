@@ -7,7 +7,7 @@ import { returnLegStage } from '../../core/status/returnLeg.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { isYtoOverseasCode, YTO_AT_TRANSIT_WAREHOUSE, YTO_AT_WAREHOUSE, YTO_RETURNED, YTO_ROUND_BACK, YTO_SIGNED_BACK, ytoCodeLabel, ytoScan, ytoStatus } from './status.js';
+import { isYtoOverseasCode, YTO_AT_TRANSIT_WAREHOUSE, YTO_AT_WAREHOUSE, YTO_MOVING_ON, YTO_MOVING_ON_CLAUSE, YTO_RETURNED, YTO_ROUND_BACK, YTO_SIGNED_BACK, ytoCodeLabel, ytoScan, ytoStatus } from './status.js';
 import { ytoAtTransitWarehouse, ytoAtWarehouse, ytoCollectedAt, ytoDescribedPlace, ytoOverseasLabel, ytoOverseasPair, ytoPickupPoint, ytoRelayedWording, ytoSentOnClause,
   ytoSigner, ytoStationDelivers } from './wording.js';
 
@@ -67,8 +67,9 @@ export function parseYto(payload: unknown, trackingNumber: string, chinese = fal
     // The station's code also marks a warehouse checking in the parcel it is addressed to, or a transit warehouse it was brought to.
     const checkedIn = mapped?.stage !== 'ready_for_pickup' || returning ? ''
       : ytoAtTransitWarehouse(details) ? YTO_AT_TRANSIT_WAREHOUSE : ytoAtWarehouse(details) ? YTO_AT_WAREHOUSE : '';
-    // And a signature can be a forwarder's warehouse done with that check-in, which sends the parcel on.
-    const sentOn = mapped?.stage === 'delivered' && !returning ? ytoSentOnClause(details) : '';
+    // And a signature can be a forwarder's warehouse done with that check-in, which sends the parcel on; either code, the parcel leaving for it.
+    const arrived = !returning && (mapped?.stage === 'delivered' || mapped?.stage === 'ready_for_pickup');
+    const sentOn = !arrived ? '' : YTO_MOVING_ON.test(details) ? YTO_MOVING_ON_CLAUSE : mapped.stage === 'delivered' ? ytoSentOnClause(details) : '';
     // A parcel taken back out of the station can be on the station's own round to the door.
     const round = mapped?.stage === 'in_transit' && !returning && ytoStationDelivers(details);
     const stage = checkedIn || sentOn ? 'in_transit' : round ? 'out_for_delivery' : returning && mapped ? returnLegStage(mapped.stage) : mapped?.stage;

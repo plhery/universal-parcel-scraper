@@ -2,7 +2,7 @@
   "carrier": "latam-you",
   "entries": [
     {"code": "10", "wording": "Order Place", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "The merchant's order, written before the line has the parcel; its detail reads \"place order successful\"."},
-    {"code": "20", "wording": "Collected", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "The line's warehouse in China received the parcel (\"receive successful\")."},
+    {"code": "20", "wording": "Collected", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "The line's warehouse in China received the parcel (\"receive successful\").", "template": "received_by_carrier"},
     {"code": "23", "wording": "PACK", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "Packed into the line's shipment at its warehouse (\"pack order successful\")."},
     {"code": "25", "wording": "STOCKOUT", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-11-27", "note": "Left the line's warehouse."},
     {"code": "26", "wording": "EXPORT_CUSTOMS_CLEARANCE", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Export clearance in China before the flight, a routine step; the state list at /BaseData/orderStates gives it."},

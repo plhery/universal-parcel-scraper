@@ -70,7 +70,7 @@
       "confirmedBy": "live",
       "note": "Evri's label, relayed when DpdEx books a parcel for the United Kingdom."
     },
-    {"wording": "Manifestado", "language": "es", "stage": "registered", "confirmedBy": "live", "note": "The Portuguese line's label data, before the receipt."},
+    {"wording": "Manifestado", "language": "es", "stage": "registered", "confirmedBy": "live", "note": "The Portuguese line's label data, before the receipt.", "template": "shipment_info_received"},
     {"wording": "包裹派送失败，正在退回发件人。", "language": "zh", "english": "Delivery failed, on its way back to the sender", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The delivering carrier's start of the return, after its site in 【】.", "template": "returning_to_sender"},
     {"wording": "派送失败-已退回海外仓", "language": "zh", "english": "Delivery failed, returned to the overseas warehouse", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The end of the return, after the delivering carrier's own rows for it."},
     {"wording": "【…】已收到货物。", "language": "zh", "english": "【…】 has received the parcel", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-25", "note": "Under code PU, iMile's centre taking the parcel in after the import clearance, named in 【】.", "template": "arrived_facility"},
@@ -84,7 +84,7 @@
     {"wording": "起运港已收货，预计<2026-03-02 13:00:00>起飞，预计<2026-03-02 18:30:00>到达【】", "language": "zh", "english": "Received at the airport of departure, planned departure 2026-03-02 13:00:00, planned arrival 2026-03-02 18:30:00", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The cargo at the airport of departure, with the flight's planned times."},
     {"wording": "Order details received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "shipment_info_received", "note": "The order's data, before the line has the parcel."},
     {"wording": "Item distributed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "Copied from Austrian Post under code PU, hours after its logistics centre processed the parcel: sorted on to its delivery base, before the round."},
-    {"wording": "Order received from the sender", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Under code PU the day after \"Released from customs\": the delivering carrier takes in a parcel already in the destination, not the parcel's acceptance."},
+    {"wording": "Order received from the sender", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "note": "Under code PU the day after \"Released from customs\": the delivering carrier takes in a parcel already in the destination, not the parcel's acceptance.", "template": "handed_to_local_carrier"},
     {"wording": "Scheduled for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-24", "template": "delivery_scheduled", "note": "The delivering carrier plans its round, after it took the parcel in."}
   ]
 }

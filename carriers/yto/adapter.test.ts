@@ -251,6 +251,24 @@ describe('YTO domestic parser', () => {
     expect(parseYto(value, NUMBER, true)).toMatchObject({ current_stage: 'in_transit', last_status_text: transit });
     expect(statusMapAnswer({ carrier: 'yto', providerCode: '745', description: transit })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     for (const stored of ['Delivered', 'PDA正常签收扫描']) expect(policy.matches!(row(transit), row(stored)), stored).toBe(true);
+    // The parcel leaving the branch for such a warehouse is no delivery either, nor a parcel to collect.
+    for (const description of ['您的包裹已由【示例分部】发出，正在发往下一站，如有疑问请联系13000000000', '您的包裏运输中，正在发往【示例仓】，由该仓发往目的地。']) {
+      for (const [opCode, opName, extTrack] of [['745', 'PDA正常签收扫描', {}], ['751', '入柜|入库', { signType: '2' }]] as const) {
+        Object.assign(scan, { opCode, opName, extTrack, description });
+        for (const [chinese, shown] of [[false, 'On its way to the next stop'], [true, '正在发往下一站']] as const) {
+          const read = parseYto(value, NUMBER, chinese);
+          expect(read, description).toMatchObject({ current_stage: 'in_transit', last_status_text: shown });
+          for (const field of ['delivered_at', 'signed_by', 'pickup_point']) expect(read).not.toHaveProperty(field);
+          for (const wording of [shown, description]) {
+            expect(statusMapAnswer({ carrier: 'yto', providerCode: opCode, description: wording }), wording).toEqual({ kind: 'mapped', stage: 'in_transit' });
+          }
+        }
+      }
+    }
+    for (const [shown, stored] of [['On its way to the next stop', 'Delivered'], ['正在发往下一站', 'PDA正常签收扫描']] as const) {
+      expect(policy.matches!(row(shown), row(stored)), stored).toBe(true);
+    }
+    Object.assign(scan, { opCode: '745', opName: 'PDA正常签收扫描', extTrack: {} });
     // On the way back, whoever signs is the sender.
     scan.ioTypeName = '退回一次';
     expect(parseYto(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned' });

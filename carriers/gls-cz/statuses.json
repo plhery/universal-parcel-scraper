@@ -16,6 +16,6 @@
     {"code": "55", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "GLS Online: left at a ParcelShop for the recipient."},
     {"code": "05", "stage": "delivered", "confirmedBy": "live", "note": "GLS Online: delivered."},
     {"code": "54", "wording": "Doručení do ParcelLockeru", "language": "cs", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "ready_at_locker"},
-    {"code": "97", "wording": "Uloženo do Parcel Boxu", "language": "cs", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "dropped_off_locker"}
+    {"code": "97", "wording": "Uloženo do Parcel Boxu", "language": "cs", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "dropped_off_locker", "templateAt": {"ready_for_pickup": "ready_at_locker"}}
   ]
 }

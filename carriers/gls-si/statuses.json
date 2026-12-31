@@ -16,6 +16,6 @@
     {"code": "04", "stage": "out_for_delivery", "confirmedBy": "live", "note": "GLS Online: on the delivery list, with the round's window."},
     {"code": "05", "stage": "delivered", "confirmedBy": "live", "note": "GLS Online: delivered."},
     {"code": "51", "wording": "Customer data received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "shipment_data_received"},
-    {"code": "97", "wording": "Placed in GLS Locker", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "dropped_off_locker"}
+    {"code": "97", "wording": "Placed in GLS Locker", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "dropped_off_locker", "templateAt": {"ready_for_pickup": "ready_at_locker"}}
   ]
 }

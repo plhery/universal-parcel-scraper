@@ -189,6 +189,23 @@
       "code": "745"
     },
     {
+      "wording": "正在发往下一站",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "Shown in place of the label when a signature's or a station's description says the parcel is on its way to the next stop or warehouse; stored as \"On its way to the next stop\".",
+      "template": "to_next_facility"
+    },
+    {
+      "wording": "On its way to the next stop",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "template": "to_next_facility"
+    },
+    {
       "wording": "At the transit warehouse, which sends it on under a new number",
       "language": "en",
       "stage": "in_transit",

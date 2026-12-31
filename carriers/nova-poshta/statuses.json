@@ -443,6 +443,16 @@
       "template": "flight_departed"
     },
     {
+      "code": "81",
+      "wording": "Arrived at the airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "note": "The flight's landing, hours after code 80.",
+      "template": "arrived_destination_airport"
+    },
+    {
       "wording": "Arrived at parcel locker <number>",
       "language": "en",
       "stage": "ready_for_pickup",
