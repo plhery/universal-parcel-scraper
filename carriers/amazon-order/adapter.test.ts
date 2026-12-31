@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeCarrierInputs } from '../../core/catalog/inputs.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { amazonShareToken, validateAmazonShareUrl } from '../../core/catalog/urls.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -104,6 +105,28 @@ describe('Amazon shared tracking pages', () => {
     expect(parse('no-information', 'com')).toMatchObject({
       current_stage: 'in_transit', provider_code: 'NO_INFORMATION_AVAILABLE', last_status_text: 'Now arriving tomorrow',
     });
+  });
+
+  it("reads the stage from the exception on a page without a milestone, and gives none when Amazon can't follow the parcel", () => {
+    const token = /shareToken=([0-9a-f-]{36})/.exec(fixture('lost'))![1]!;
+    const read = (status: string, exception: string, line: string) => parseAmazonOrder(fixture('lost')
+      .replace('"shortStatus":"IN_TRANSIT"', `"shortStatus":"${status}"`).replace('"exceptionStateIdentifier":"LOST"', `"exceptionStateIdentifier":"${exception}"`)
+      .replace('"promiseMessage":"Delivery date currently unavailable"', `"promiseMessage":"${line}"`), token, 'es', READ_AT);
+    const undeliverable = read('UNDELIVERABLE', 'UNDELIVERABLE', 'Undeliverable');
+    expect(undeliverable).toMatchObject({ status: 'exception', current_stage: 'exception', provider_code: 'UNDELIVERABLE', last_status_text: 'Undeliverable' });
+    expect(undeliverable).not.toHaveProperty('expected_delivery');
+    expect(read('UNDELIVERABLE', 'REFUSED_BY_CUSTOMER', 'Cancelled')).toMatchObject({ current_stage: 'exception', provider_code: 'REFUSED_BY_CUSTOMER' });
+    expect(read('NO_INFORMATION_AVAILABLE', 'SHIPPING_DELAY', 'Delayed, not yet shipped'))
+      .toMatchObject({ current_stage: 'registered', provider_code: 'SHIPPING_DELAY', expected_delivery_withdrawn: true });
+    expect(read('NO_INFORMATION_AVAILABLE', 'LATE_LOST_INELIGIBLE', 'On the way, but running late'))
+      .toMatchObject({ current_stage: 'in_transit', provider_code: 'LATE_LOST_INELIGIBLE', expected_delivery_withdrawn: true });
+    for (const [status, exception, line] of [['UNTRACKABLE', 'UNTRACKABLE_POST_PROMISED_DELIVERY_DATE', 'Was expected 9 December'],
+      ['NO_INFORMATION_AVAILABLE', 'EDD_IN_THE_PAST_PRE_FRD', 'Estimated to arrive by 9 December']] as const) {
+      const unknown = read(status, exception, line);
+      expect(unknown, exception).toMatchObject({ status: 'unknown', provider_code: exception, last_status_text: line });
+      expect(unknown, exception).not.toHaveProperty('current_stage');
+      expect(statusMapAnswer({ carrier: 'amazon-order', providerCode: exception, description: line }), exception).toMatchObject({ kind: 'intentional_gap' });
+    }
   });
 
   it('reads a parcel waiting at a pickup point as ready for pickup, though its progress bar and promise line say delivered', () => {

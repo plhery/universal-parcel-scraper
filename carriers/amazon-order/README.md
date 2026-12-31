@@ -53,8 +53,9 @@ which is otherwise only visible in the buyer's account (see [Amazon Logistics](.
   A day and month is the one nearest the read, so "3 January" read on 30 December is next year's.
   A line that names no day, names one already past or more than two, or whose weekday disagrees
   with its date gives none, and so does a page with an exception or a parcel past delivery.
-  Amazon's LOST page withdraws an earlier one, and so does its passed estimate
-  (`EDD_IN_THE_PAST_PRE_FRD`) unless its line names a new day ("Estimated to arrive by 28 December").
+  Amazon's LOST page withdraws an earlier one, and so do its passed estimate
+  (`EDD_IN_THE_PAST_PRE_FRD`), an order late to ship (`SHIPPING_DELAY`) and a parcel late on its way
+  (`LATE_LOST_INELIGIBLE`), unless the line names a new day ("Estimated to arrive by 28 December").
   Languages whose months the engine names with digits, as Japanese, are read from the day's marks
   ("12月23日").
 - A delivered parcel's line gives the delivery by its day ("Delivered 31 October", "Heute zugestellt"),
@@ -77,8 +78,9 @@ which is otherwise only visible in the buyer's account (see [Amazon Logistics](.
 - There are no scans, places or times: the result is a summary, with the promised day or the day of the
   delivery.
 - A link stops working some weeks after delivery.
-- No shared page from before shipping has been seen; its codes come from open-source order
-  trackers.
+- A page with an exception can have no milestone. When Amazon can't follow the parcel
+  (`UNTRACKABLE`), or has no news and only a passed estimate, nothing on it says where the parcel
+  is: the result has Amazon's line and code, and no stage.
 
 ## Testing
 

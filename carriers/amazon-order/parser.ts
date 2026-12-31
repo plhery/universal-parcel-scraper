@@ -72,9 +72,10 @@ function namedCarrier($: CheerioAPI, store: string): string | undefined {
 // The stages whose promise line is a delivery day: a delivered, returned or lost parcel's line is not one.
 const PROMISED: ReadonlySet<Stage> = new Set(['registered', 'in_transit', 'out_for_delivery']);
 // Amazon's own codes for an estimate that no longer holds: the late parcel it apologises for, and the estimate passed,
-// whose line can name a new day ("Estimated to arrive by 28 December").
-const ESTIMATE_PASSED = 'EDD_IN_THE_PAST_PRE_FRD';
-const WITHDRAWN = new Set(['LOST', ESTIMATE_PASSED]);
+// the order not shipped yet and the parcel late on its way, whose line can name a new day ("Estimated to arrive by 28
+// December").
+const LATE = new Set(['EDD_IN_THE_PAST_PRE_FRD', 'SHIPPING_DELAY', 'LATE_LOST_INELIGIBLE']);
+const WITHDRAWN = new Set(['LOST', ...LATE]);
 
 /** The page's own clock: its `timezone`, else the store's country's when it keeps one. */
 function pageZone(state: Record<string, unknown>, store: string): string | null {
@@ -96,7 +97,7 @@ function pageLocales(state: Record<string, unknown>): ReadonlySet<string> {
 function promisedDays(line: string, state: Record<string, unknown>, store: string, stage: Stage | undefined,
   exception: string | undefined, readAt: number): AmazonPromiseWindow & Pick<CarrierResult, 'expected_delivery_withdrawn'> {
   const none = exception && WITHDRAWN.has(exception) ? { expected_delivery_withdrawn: true as const } : {};
-  if (exception && exception !== ESTIMATE_PASSED || !line || !stage || !PROMISED.has(stage)) return none;
+  if (exception && !LATE.has(exception) || !line || !stage || !PROMISED.has(stage)) return none;
   const zone = pageZone(state, store);
   if (!zone) return none;
   for (const locale of pageLocales(state)) {
