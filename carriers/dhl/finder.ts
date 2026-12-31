@@ -5,7 +5,7 @@ import { dayHours, pickupHours, type DayHours, type PickupHours } from '../../co
 import { PointDirectory, withPointAddress } from '../../core/runner/pointDirectory.js';
 import { calendarDay } from '../../core/time/index.js';
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
-import { isRecord } from '../../core/types.js';
+import { isRecord, type JsonObject } from '../../core/types.js';
 import { clean, PROVIDER } from './record.js';
 
 export const DHL_FINDER = 'https://www.dhl.de/int-postfinder/webservice/rest/v1/nearbySearch';
@@ -90,8 +90,13 @@ export function finderHours(reply: unknown, point: string, readAt = new Date()):
   const days = closedDays(told, readAt);
   if (!days || (typeof inService === 'string' && inService !== 'in Betrieb')) return null;
   const times = place.pfTimeinfos.filter(isRecord).filter(({ type }) => OPEN.has(String(type)));
+  // Friday's 18:00 to 02:00 stands as 18:00 to 24:00 and 00:00 to 02:00, both under Friday. The second is Saturday's,
+  // and falls away when a remark closes that Friday.
+  const isNight = (time: JsonObject) => time.timeFrom === '00:00' && times.some((other) => other !== time && other.weekday === time.weekday && other.timeTo === '24:00');
+  const shut = Object.keys(days).map((date) => DateTime.fromISO(date).weekday);
+  const dayOf = (time: JsonObject) => isNight(time) ? !shut.includes(Number(time.weekday)) && Number(time.weekday) % 7 + 1 : time.weekday;
   const week = WEEKDAYS.map((weekday): DayHours | null => {
-    const spans = times.filter((time) => time.weekday === weekday);
+    const spans = times.filter((time) => dayOf(time) === weekday);
     return dayHours(spans.filter((span) => span.timeFrom !== HOLIDAY && span.timeTo !== HOLIDAY).map((span) => [span.timeFrom, span.timeTo]));
   });
   // Shut today and tomorrow, it may only have its weekend or a short leave, which its week shows. Else it is shut for longer.

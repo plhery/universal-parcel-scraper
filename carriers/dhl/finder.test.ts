@@ -36,6 +36,18 @@ describe('the hours DHL’s finder gives', () => {
     expect(week({ pfTimeinfos: times })).toEqual([[['09:00', '12:30'], ['14:00', '18:00']], [], DAY, null, [], [], []]);
   });
 
+  it('have the end of a night on the day it falls on', () => {
+    const night = (weekday: number) => [time(weekday, '00:00', '02:00'), time(weekday, '18:00', '24:00')];
+    const [EVENING, NIGHT] = [['18:00', '24:00'], ['00:00', '02:00']];
+    const weekend = [time(4, '18:00', '23:00'), ...night(5), ...night(6)];
+    expect(week({ pfTimeinfos: weekend })).toEqual([[], [], [], [['18:00', '23:00']], [EVENING], [NIGHT, EVENING], [NIGHT]]);
+    expect(week({ pfTimeinfos: [time(1, '09:00', '18:30'), ...night(7)] })).toEqual([[NIGHT, ...DAY], [], [], [], [], [], [EVENING]]);
+    // A Friday a remark closes has no night either.
+    expect(week({ pfTimeinfos: weekend, pfOtherinfos: [{ type: 'strikeHintDE', content: 'Geschlossen am 14.08.' }] })?.slice(4)).toEqual([[EVENING], [EVENING], [NIGHT]]);
+    // Open without a break from Monday to Wednesday.
+    expect(week({ pfTimeinfos: [time(1, '06:00', '24:00'), time(2, '00:00', '24:00'), time(3, '00:00', '22:00')] })?.slice(0, 3)).toEqual([[['06:00', '24:00']], [['00:00', '24:00']], [['00:00', '22:00']]]);
+  });
+
   it('have the days a remark closes the place on beside the ordinary week', () => {
     const hinted = (content: string, readAt: string, other = content) => finderHours({ pfLocations: [place({ pfOtherinfos: [
       { type: 'christmasHintDE', content: ' ' }, { type: 'strikeHintDE', content }, { type: 'strikeHintEN', content: other }] })] }, BRANCH, new Date(readAt));

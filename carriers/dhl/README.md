@@ -45,10 +45,11 @@ The place's opening hours (`pickup_hours`) come from the public finder DHL's pag
 plain HTTP: a place with a number is asked by its postcode and number (`10115:999`), another by its address,
 and only the one branch at that very address counts. The finder leaves out a day the place is closed and
 writes `holiday` for a day of the shop's own leave. Its other times are the last to hand in a letter or a
-parcel. A place that is out of service, opens again on another day than its week has it, or carries a remark
-about Christmas or a strike gives none. The finder says `future` of any place shut today and tomorrow, so that
-word alone does not count. Before a public holiday nearly every branch carries "Geschlossen am 01.01." as such
-a remark, its ordinary hours unchanged: that day is told as closed, and the week stands.
+parcel. A Friday night's hours after midnight stand under Friday and are told as Saturday's. A place that is
+out of service, opens again on another day than its week has it, or carries a remark about Christmas or a
+strike gives none. The finder says `future` of any place shut today and tomorrow, so that word alone does not
+count. Before a public holiday nearly every branch carries "Geschlossen am 01.01." as such a remark, its
+ordinary hours unchanged: that day is told as closed, and the week stands.
 
 When DHL holds several shipments under the number, the record asks for the
 recipient's postcode (`plzBenoetigt`). Given one, the adapter sends it as DHL's
