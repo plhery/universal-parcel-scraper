@@ -17,6 +17,7 @@ import { runSteps } from '../../core/runner/index.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { budgetWhenOutOfTime, type TrawlClient } from '../../core/transport/trawl.js';
 import { posteItalianeCountryAbroad } from './identity.js';
+import { postePoint, STREET_WORDS } from './point.js';
 import { classifyPosteItalianeStatus, keepsPosteItalianeStage, posteItalianeMovementWording, posteItalianeStartsReturn, posteItalianeUncollected } from './status.js';
 
 // Protocol provenance:
@@ -120,7 +121,6 @@ function abroadTime(time: { iso: string; timestamp: number }, country: string): 
  * its province, stays out. The country follows the province, which would
  * otherwise read as one: "TORINO (TO)" is not in Tonga.
  */
-const STREET_WORDS = "(?:VIA|VIALE|VICOLO|PIAZZA|PIAZZALE|PIAZZETTA|CORSO|LARGO|STRADA|LUNGOMARE|LUNGOTEVERE|CONTRADA|LOCALIT(?:À|A'?)|FRAZIONE|SALITA)(?=\\s|$)";
 const STREET = new RegExp(`^${STREET_WORDS}`, 'u');
 function townLabel(value: unknown): string {
   const text = clean(value, 120).replace(/^dalla sede operativa di\s+/u, '');
@@ -128,29 +128,16 @@ function townLabel(value: unknown): string {
   return match && !STREET.test(match[1]!) ? `${match[1]} (${match[2] ?? match[3]}), IT` : '';
 }
 
-/** A point's `luogo`: its name and street, then its postcode, its town and the province, as "00000 EXAMPLE (XX)". */
-const POINT = /^(.{3,120}?),?\s+(\d{5})\s+([A-ZÀ-Ý][A-ZÀ-Ý' .-]{1,40}?)\s+\(([A-Z]{2})\)\.?$/u;
-const STREET_START = new RegExp(`\\s(?=${STREET_WORDS})`, 'gu');
-/** A name cut inside its street, as "TABACCHERIA VIALE DELLA" would be of "VIALE DELLA STRADA 3". */
-const CUT_SHORT = new RegExp(`(?:^|\\s)(?:DI|DEL|DELLA|DELLE|DEI|DEGLI|DELL'|${STREET_WORDS})$`, 'iu');
-
 /** A post office, a Punto Poste or a Kipoint as a scan writes it: the town it stands in with its postcode, and its name and address lines. */
 function pointOf(movement: Record<string, unknown>): { town: string; lines: string } | null {
-  const text = clean(movement.luogo, 240);
-  const match = POINT.exec(text);
-  if (match) {
-    const [, head, postcode, town, province] = match as unknown as [string, string, string, string, string];
-    // The street follows the name with nothing between them: it starts at the last word that opens one.
-    const start = [...head.matchAll(STREET_START)].map(({ index }) => index).reverse().find(index => !CUT_SHORT.test(head.slice(0, index)));
-    const name = start === undefined ? [head] : [head.slice(0, start), head.slice(start + 1)];
-    return { town: `${town} (${province}), ${postcode}, IT`, lines: [...name, `${postcode} ${town} (${province})`].join('\n') };
-  }
+  const point = postePoint(movement.luogo);
+  if (point) return { town: `${point.town} (${point.province}), ${point.postcode}, IT`, lines: point.lines };
   // Registered mail lists the office's fields one by one.
   const [office, street, postcode, town, province] = ['denominazioneUfficio', 'indirizzoUfficio', 'capUfficio', 'comuneUfficio', 'provinciaUfficio']
     .map(key => clean(movement[key], 80)) as [string, string, string, string, string];
   if (!office || !street || !/^\d{5}$/.test(postcode) || !town) return null;
   const place = /^[A-Z]{2}$/.test(province) ? `${town} (${province})` : town;
-  const kind = /^Ufficio Postale\s/iu.test(text) && !/^Ufficio Postale\s/iu.test(office) ? 'Ufficio Postale ' : '';
+  const kind = /^Ufficio Postale\s/iu.test(clean(movement.luogo, 240)) && !/^Ufficio Postale\s/iu.test(office) ? 'Ufficio Postale ' : '';
   return { town: `${place}, ${postcode}, IT`, lines: [`${kind}${office}`, street, `${postcode} ${place}`].join('\n') };
 }
 

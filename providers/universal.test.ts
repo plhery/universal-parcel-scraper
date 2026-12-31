@@ -457,13 +457,17 @@ describe('universal discovery chain', () => {
   });
 
   it('gives a waiting parcel the point its scan names, in the form of the carrier that wrote it, and its last day', async () => {
-    const waiting = (description: string) => new UniversalTracker({ providers: ['Ship24'], browserLookup: vi.fn().mockResolvedValue({ ...seen('Ship24', 'ready_for_pickup'),
-      events: [{ time: '2026-08-31T18:50:50.000Z', description, stage: 'ready_for_pickup' }] }) }).fetchSource('Ship24', number, 20_000);
+    const waiting = (description: string, location?: string) => new UniversalTracker({ providers: ['Ship24'], browserLookup: vi.fn().mockResolvedValue({ ...seen('Ship24', 'ready_for_pickup'),
+      events: [{ time: '2026-08-31T18:50:50.000Z', description, stage: 'ready_for_pickup', ...(location ? { location } : {}) }] }) }).fetchSource('Ship24', number, 20_000);
     for (const [description, point] of [
       ['Przesyłka oczekuje na odbiór w Automat DHL BOX 24/7:Przykładowa 1 00-000 Przykładowo Godziny otwarcia: Pon.00:00 - 23:59', 'Automat DHL BOX 24/7\nPrzykładowa 1 00-000 Przykładowo'],
       ['快件已由兔兔快递员示例快递员送达菜鸟驿站暂存,取件地址:示例路1号示例驿站,请及时取件。', '菜鸟驿站\n示例路1号示例驿站'],
       ['您的快件已到达[代收点](示例百货)示例路1号，请及时取件', '示例百货\n示例路1号'],
     ]) expect((await waiting(description!)).pickup_point, description).toBe(point);
+    // Poste Italiane's point stands in the scan's place.
+    expect((await waiting('In consegna, disponibile per il ritiro', "TABACCHERIA N. 1 VIA DELL'ESEMPIO 2, 00000 ESEMPIO (RM)")).pickup_point)
+      .toBe("TABACCHERIA N. 1\nVIA DELL'ESEMPIO 2\n00000 ESEMPIO (RM)");
+    expect(await waiting('In consegna, disponibile per il ritiro', 'ESEMPIO (RM)')).not.toHaveProperty('pickup_point');
     expect((await waiting('5 days left to pick up the parcel from the Locker')).pickup_deadline).toBe('2026-09-05');
     expect(await waiting('快件已由兔兔快递员示例快递员送达代收点暂存,请及时取件。')).not.toHaveProperty('pickup_point');
   });

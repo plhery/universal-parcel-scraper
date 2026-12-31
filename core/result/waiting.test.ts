@@ -71,5 +71,7 @@ describe('a waiting parcel whose scans name its point or last day', () => {
     const result = { current_stage: 'ready_for_pickup', events: [scan('2030-01-03T10:00:00+01:00', 'EXAMPLE FORM: Example Shop')] } as CarrierResult;
     expect(readWaiting(result, [(words) => words.split('FORM: ')[1] ?? '']).pickup_point).toBe('Example Shop');
     expect(readWaiting(result)).toBe(result);
+    const placed = { current_stage: 'ready_for_pickup', events: [scan('2030-01-03T10:00:00+01:00', 'Ready', undefined, { location: ' Example Shop ' })] } as CarrierResult;
+    expect(readWaiting(placed, [(_words, place) => place]).pickup_point).toBe('Example Shop');
   });
 });

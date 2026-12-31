@@ -67,6 +67,7 @@ import { linkTokenKept } from './linkToken.js';
 import { dhlPolandPoint } from '../carriers/dhl-ecommerce-pl/status.js';
 import { jAndTCnPickupPoint } from '../carriers/j-and-t-cn/wording.js';
 import { ytoPickupPoint } from '../carriers/yto/wording.js';
+import { posteItalianePoint } from '../carriers/poste-italiane/point.js';
 import { universalPlan, universalSourceBudget, universalSourcePatience } from './plan.js';
 
 /**
@@ -78,8 +79,8 @@ const MIN_SOURCE_BUDGET_MS = 50;
 /** The longest number providers are asked about only for a named carrier. */
 const SHORT_NUMBER_LENGTH = 7;
 
-/** Carriers whose own adapters read the pickup point from the sentence that providers pass on. */
-const POINT_READERS = [dhlPolandPoint, jAndTCnPickupPoint, ytoPickupPoint];
+/** What reads the pickup point from the sentence or the place that providers pass on: carriers' own readers. */
+export const POINT_READERS = [dhlPolandPoint, jAndTCnPickupPoint, ytoPickupPoint, posteItalianePoint];
 
 const FACTORIES = {
   'Ship24': ship24Adapter,

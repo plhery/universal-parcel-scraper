@@ -8,8 +8,8 @@ import type { CarrierEvent, CarrierResult } from './index.js';
 import { collectBy } from './pickup.js';
 import { clocks } from './registration.js';
 
-/** Reads the point a scan's description names, its address on the lines after its name, or '' for none. */
-export type PointReader = (description: string) => string;
+/** Reads the point a scan's description or place names, its address on the lines after its name, or '' for none. */
+export type PointReader = (description: string, place: string) => string;
 
 const inLines = (...parts: (string | undefined)[]): string => parts.map((part) => part?.trim()).filter(Boolean).join('\n');
 
@@ -45,7 +45,7 @@ const NAMED = [
 const IN_LOCKER = /^(?:delivered_to_locker|delivered to the parcel locker)$/i;
 const STREET = /^\p{L}[^,]{1,80} \d{1,4}(?: ?\p{L})?$/u;
 /** The street of the locker a scan's token puts the parcel in, or ''. */
-const lockerStreet = (description: string, place = ''): string => (IN_LOCKER.test(description) && STREET.test(place.trim()) ? place.trim() : '');
+const lockerStreet: PointReader = (description, place) => (IN_LOCKER.test(description) && STREET.test(place) ? place : '');
 
 function namedPoint(description: string): string {
   const [, point, address] = DELIVERED_TO.exec(description) ?? [];
@@ -100,7 +100,7 @@ function lastDay(event: CarrierEvent): string | null {
 /**
  * A waiting parcel's answer with the point its newest naming scan gives and the last day its notices give, the earliest
  * where they differ, unless the answer has its own. Only the scans since the parcel last moved count. `readers` read the
- * sentences of carriers that name their points in a form of their own.
+ * sentences and places of carriers that name their points in a form of their own.
  */
 export function readWaiting(result: CarrierResult, readers: readonly PointReader[] = []): CarrierResult {
   if (result.current_stage !== 'ready_for_pickup' || (result.pickup_point && result.pickup_deadline)) return result;
@@ -115,7 +115,7 @@ export function readWaiting(result: CarrierResult, readers: readonly PointReader
     if (!event.stage || event.stage === 'pending' || event.stage_source === 'none') continue;
     if (event.stage !== 'ready_for_pickup') break;
     const description = (event.description ?? '').trim();
-    point ||= [namedPoint, ...readers].map((read) => read(description)).find(Boolean) ?? lockerStreet(description, event.location);
+    point ||= [namedPoint, ...readers, lockerStreet].map((read) => read(description, (event.location ?? '').trim())).find(Boolean) ?? '';
     const day = lastDay(event);
     if (day) days.push(day);
   }
