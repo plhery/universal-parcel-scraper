@@ -9,7 +9,7 @@ import { languageStageStatus, type ClassifiedWording } from '../../core/status/i
 import { countryCode, explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { GLS_SPAIN_WAY_BACK, glsSpainStage } from './status.js';
+import { GLS_SPAIN_SENT_ON, GLS_SPAIN_WAY_BACK, glsSpainStage } from './status.js';
 
 export const PROVIDER = 'GLS Spain';
 
@@ -184,6 +184,18 @@ export function parseGLSSpain(payload: unknown, raw: string, readAt = new Date()
     while (listed[start]!.time && end < listed.length && listed[end]!.time === listed[start]!.time) end += 1;
     events.push(...listed.slice(start, end).reverse());
     start = end;
+  }
+  // The delivering agency's town, on the parcel's last arrival there and the rounds since: one before a parcel was sent
+  // on can be another agency's, and so can every scan of one that goes back.
+  const agency = isRecord(found.agency) && isRecord(found.agency.address) ? found.agency.address : null;
+  const town = agency ? text(agency, 'locality', 120) : '';
+  if (town && !events.some((event) => event.provider_code === GLS_SPAIN_WAY_BACK)) {
+    const location = `${town}, ${countryCode(agency!.country) ?? 'ES'}`;
+    for (const event of events) {
+      const arrival = event.provider_code === 'onTransit' && /^at delivery agency$/i.test(event.description!);
+      if (arrival || event.stage === 'out_for_delivery') event.location = location;
+      if (arrival || event.provider_code === GLS_SPAIN_SENT_ON) break;
+    }
   }
   const newest = events[0];
   // The shipment's state is what the app heads its page with; the newest scan

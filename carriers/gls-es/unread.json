@@ -1,7 +1,7 @@
 {
   "error.message": "The wording of an error whose name and details are read.",
   "error.status": "The HTTP status again.",
-  "found.agency.*": "The address, code, hours and telephones of the branch that delivers, which is not where the parcel waits.",
+  "found.agency.*": "The code, hours and telephones of the branch that delivers, which is not where the parcel waits. Its town is read.",
   "found.attributes.packageCount": "How many parcels the shipment has, for which a result has no field.",
   "found.clientReference": "The sender's reference of the order.",
   "found.destination.emails[]": "The recipient's e-mail address, which stays out.",

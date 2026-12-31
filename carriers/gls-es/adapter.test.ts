@@ -7,7 +7,7 @@ import { normalizeCarrierResult } from '../../core/result/index.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, GLS_SPAIN_ENDPOINT, GLS_SPAIN_SIGNING_SECRET, GLSSpainTracker, glsSpainLookupBody, glsSpainSignature } from './adapter.js';
 import { normalizeGLSSpainNumber, normalizeGLSSpainPostcode, parseGLSSpain, parseGLSSpainReply } from './parser.js';
-import { glsSpainStage } from './status.js';
+import { GLS_SPAIN_WAY_BACK, glsSpainStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const NUMBER = '1000000001';
@@ -40,10 +40,22 @@ describe('GLS Spain direct tracking', () => {
     ]);
     expect(result.events![0]).toEqual({ time: '2026-03-06T10:21:00Z', description: 'Delivered', provider_code: 'delivered',
       stage: 'delivered', stage_source: 'carrier_map' });
-    expect(result.events!.every((event) => /Z$/.test(event.time ?? '') && !('location' in event))).toBe(true);
+    expect(result.events!.every((event) => /Z$/.test(event.time ?? ''))).toBe(true);
+    // The delivering agency's scans are in its town, unless the parcel goes back.
+    expect(result.events!.flatMap((event) => (event.location ? [[event.description, event.location]] : [])))
+      .toEqual([['Out for delivery', 'Sample Town, ES'], ['At delivery agency', 'Sample Town, ES']]);
+    const back = parseGLSSpain(shipment((found) => { found.tracking[3]!.code = GLS_SPAIN_WAY_BACK; }), NUMBER);
+    expect(back.events!.every((event) => !event.location)).toBe(true);
+    // Its last arrival there and the rounds since: the scans before a parcel was sent on can be another agency's.
+    const trip = (...codes: string[]) => parseGLSSpain(shipment((found) => {
+      found.tracking = codes.map((code, index) => ({ ...found.tracking[0]!, code, at: `2026-03-0${9 - index}T06:22:00Z`,
+        description: { onTransit: 'At delivery agency', onDelivery: 'Out for delivery', rechannelized: 'Rechannelized' }[code]! }));
+    }), NUMBER).events!.map((event) => Boolean(event.location));
+    expect(trip('onDelivery', 'onDelivery', 'onTransit', 'onDelivery', 'onTransit')).toEqual([true, true, true, false, false]);
+    expect(trip('onDelivery', 'rechannelized', 'onDelivery', 'onTransit')).toEqual([true, false, false, false]);
     expect(result).not.toHaveProperty('canonical_tracking_number');
     expect(result).not.toHaveProperty('summary_only');
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE(?!TOWN| RECEIVER| SENDER)|SAMPLE|Sample|99998|000000000|Mon to Fri/);
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE(?!TOWN| RECEIVER| SENDER)|SAMPLE|Sample(?! Town)|99998|000000000|Mon to Fri/);
     // The reason of an incidence follows its sentence, and leaves its stage.
     expect(result.events![2]!.description).toBe('Shipment redirected to GLS Point Example Point Shop (Nobody at home)');
     const absent = (reaseon: unknown) => parseGLSSpain(shipment((found) => { found.tracking[3]!.reaseon = reaseon; }), NUMBER).events![3];

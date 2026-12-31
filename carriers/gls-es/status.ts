@@ -33,6 +33,9 @@ export const GLS_SPAIN_STATES: Readonly<Record<string, Stage>> = {
   pickupIncidence: 'exception',
 };
 
+/** The state of a parcel sent on to another address or depot. */
+export const GLS_SPAIN_SENT_ON = 'rechannelized';
+
 /** The state of a parcel on its way back to the sender. */
 export const GLS_SPAIN_WAY_BACK = 'onReturn';
 

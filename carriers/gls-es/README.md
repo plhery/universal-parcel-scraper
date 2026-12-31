@@ -54,6 +54,9 @@ carrier of its own on Lisbon's clock would also split the clock the GLS networks
 - The weight, the estimated delivery day and the name and address of the GLS point a parcel
   waits at are kept. The point is named only when the scan that left the parcel there names it
   too; otherwise the reply's point is the destination depot.
+- No scan names a place. The parcel's last arrival at the delivering agency and the rounds since
+  are in that agency's town (`agency.address.locality`). An arrival before it can be another
+  agency's, as can every scan of a parcel sent on or back.
 - The point's `schedules`, lines as "Mon to Fri, 10:00 to 14:00 and 17:00 to 20:00", are its hours
   while the parcel waits there. "Mon a Sat" is GLS's own mix of languages. No line names Sunday,
   which stays unknown, and a point with a line in its own words has no hours. The map of the
