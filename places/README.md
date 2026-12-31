@@ -59,6 +59,7 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   A shop that takes parcels has no town of its own in its name: a "BAR VITERBO" and a "High Street Post
   Office" are in Viterbo or Street only when the town scanned before or after
   them, which is no shop, lies within 100 km. A state, a province or a postcode in the text is enough too.
+  In Italy the words that say what kind of shop it is name no town ("STAZIONE DI SERVIZIO" is not Stazione).
 - A country after the last dash is taken off, as DHL Express prints it ("BENIN CITY -
   NIGERIA", "AMSTERDAM - NETHERLANDS, THE"). Georgia stays: it is also a US state. After a comma it
   is the state on a parcel in the United States and not in Georgia ("Norcross, Georgia").

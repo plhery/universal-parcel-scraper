@@ -1712,6 +1712,10 @@ describe('placesForEvents', () => {
 
   it("reads a town in a shop's name only near the towns around it", () => {
     expect(route(['Milano', 'STAZIONE DI SERVIZIO TAMOIL'], { carriers: ['poste-italiane'], destinationCountry: 'IT' })).toEqual(['Milano, IT', null]);
+    // Nor near the hamlet called Stazione: those words say what kind of shop it is.
+    expect(route(['Prato', 'STAZIONE DI SERVIZIO TAMOIL'], { carriers: ['poste-italiane'], destinationCountry: 'IT' })).toEqual(['Prato, IT', null]);
+    // With no shop's name after it, Bar is the port in Montenegro.
+    expect(route(['Bar, ME', 'BAR, MNE', 'Bar 85000', 'Bari'], { carriers: ['poste-italiane'], destinationCountry: 'IT' })).toEqual(['Bar, ME', 'Bar, ME', 'Bar, ME', 'Bari, IT']);
     expect(route(['Milano', 'BAR VITERBO'], { carriers: ['poste-italiane'], destinationCountry: 'IT' })).toEqual(['Milano, IT', null]);
     expect(route(['High Street (12) Post Office', 'Heathrow'], { carriers: ['royal-mail'], destinationCountry: 'GB' })).toEqual([null, 'Heathrow, GB']);
     // By the town the parcel came from, and the town alone.

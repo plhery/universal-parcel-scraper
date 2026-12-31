@@ -1420,6 +1420,10 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   const countryCoded = COUNTRY_CODES.has(text);
   let best: { place: Candidate; score: number; text: string; key: string; field: number; start: number; end: number; backed: boolean; region: boolean; shared: boolean; partOf: boolean } | null = null;
   const scored: { place: Candidate; score: number; key: string; text: string; field: number; start: number; end: number }[] = [];
+  // The words before a shop's name that say what kind it is. With no name after them they are no shop's: "BAR, ME" is in Montenegro.
+  const shopWords = country === 'IT' || (!country && hinted.includes('IT')) ? SHOP_NAME.IT!.exec(fields[0] ?? '')?.[0].length ?? 0 : 0;
+  const shopKind = fieldTokens[0]?.some((token) => token.start >= shopWords && namesMore(token) && !admin.includes(token.key.toUpperCase())
+    && !trackingPlace(fields[0]!.slice(token.start, token.end)).country) ? shopWords : 0;
   // Whether the text names a town at all, even one nothing confirms.
   let namesTown = false;
   // The carrier's words for each town by its own name: "Asuncion del Paraguay" is Asunción, by any of its names.
@@ -1445,6 +1449,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   });
   for (const [fieldIndex, list] of fieldPhrases.entries()) {
     for (const phrase of list) {
+      // The words that say what kind of shop it is name no town: "STAZIONE DI SERVIZIO TAMOIL" is not in Stazione.
+      if (fieldIndex === 0 && phrase.end <= shopKind) continue;
       const own = data.regions.get(phrase.key) ?? [];
       // Words of a region's name are towns of that region at most: the "Delgado"
       // of "Cabo Delgado Province" is in Mozambique or nowhere.
