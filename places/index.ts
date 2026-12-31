@@ -942,6 +942,8 @@ interface Candidate {
   own?: boolean;
   /** The town its name means in its country when the text writes no state. */
   main?: boolean;
+  /** Its own people, in thousands, which count once the text writes its state: by its name alone it is no surer than another hub. */
+  people?: number;
   /** The name is the town's whatever the carrier wrote: its words are the facility's. */
   named?: boolean;
 }
@@ -974,10 +976,10 @@ function candidates(data: Gazetteer, key: string, carriers: readonly string[]): 
   if (!hub || !point) return towns;
   return [...towns, {
     country: hub.country, admin1: hub.admin1 ?? '', admin2: '', latitude: point.latitude, longitude: point.longitude,
-    thousands: hub.main ? Math.max(HUB_THOUSANDS, people) : HUB_THOUSANDS, alternate: false, name: hub.town ?? '', hub: true,
+    thousands: HUB_THOUSANDS, alternate: false, name: hub.town ?? '', hub: true,
     ...(airport ? { site: airport.name } : hub.site ? { site: hub.site, named: true } : {}),
     ...(hub.carriers ? { own: true } : {}),
-    ...(hub.main ? { main: true } : {}),
+    ...(hub.main ? { main: true, people: Math.max(HUB_THOUSANDS, people) } : {}),
   }];
 }
 
@@ -1038,12 +1040,15 @@ function locateGlossed(location: string | null | undefined, hints: PlaceHints): 
 // Hong Kong or Macao, with which a place in it opens.
 const CHINESE_REGION = /^(?:hong\s?kong|maca[uo]|香港|澳门|澳門)(?!\p{Script=Latin})/iu;
 
-/** Whether the text is a place in Hong Kong or Macao, with no city of China after it: "Hong Kong/Shenzhen" is either. */
-function inChineseRegion(text: string): boolean {
+/** The place in Hong Kong or Macao that the text names, with no city of China after it: "Hong Kong/Shenzhen" is either. */
+function locateInChineseRegion(text: string, hints: PlaceHints): Located | null {
   const region = CHINESE_REGION.exec(text)?.[0];
-  if (!region) return false;
+  if (!region) return null;
   const after = locate(text.slice(region.length).replace(/^[^\p{L}\d]+|^\s*to\b/iu, ''), { countries: ['CN'] });
-  return !(after?.place.country === 'CN' && after.place.precision === 'city' && (after.thousands ?? 0) >= NAMESAKE_THOUSANDS);
+  if (after?.place.country === 'CN' && after.place.precision === 'city' && (after.thousands ?? 0) >= NAMESAKE_THOUSANDS) return null;
+  // The words after it can name a town abroad, which the China written there rules out: "Macao, Taiping" is not in Malaysia.
+  const found = locate(text, hints);
+  return found && ['HK', 'MO'].includes(found.place.country) ? found : null;
 }
 
 // "CEIBA, PR 00735": ZIP codes in 006, 007 and 009 are Puerto Rico's, in 008 the Virgin Islands'.
@@ -1252,7 +1257,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
       country: ownSite.country, name: ownSite.town!, ...(ownSite.site ? { site: ownSite.site } : {}) } };
   }
   // China after a place in Hong Kong or Macao: "Hongkong International Airport - China".
-  if (split && country === 'CN' && inChineseRegion(rest)) return locate(rest, hints);
+  const inRegion = split && country === 'CN' ? locateInChineseRegion(rest, hints) : null;
+  if (inRegion) return inRegion;
   // A country named after its only city, and the words of an airport: "Hong Kong International Airport".
   const cityAirport = split && country ? countryAirport(data, country, rest) : null;
   const atCityAirport = cityAirport && atAirport(cityAirport, carriers);
@@ -1325,7 +1331,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
     if (end![1] && !/,|;/.test(before) && !ambiguousAddressCodes.has(trailing) && !writtenStateCountry(data, trailing, context)) {
       country = trailing;
       looseCountry = true;
-      if (split && country === 'CN' && inChineseRegion(rest)) return locate(rest, hints);
+      const beforeCode = split && country === 'CN' ? locateInChineseRegion(rest, hints) : null;
+      if (beforeCode) return beforeCode;
     }
   }
   // The country a code after the town names, though some country has a state or an airport of these letters: "ROTTERDAM, NL"
@@ -1566,6 +1573,10 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
         if (country && !inCountry && !((looseCountry || coded) && adminMatch)) continue;
         if (served.length && !served.includes(place.country) && !hinted.includes(place.country)) continue;
         const hint = hinted.indexOf(place.country);
+        // In the first country the parcel is known for, the town a name alone means stands before one abroad that only a later one
+        // speaks for: "Salamanca" on a parcel delivered in Spain, which a Mexican carrier brought.
+        if (hint !== 0 && !country && !adminMatch && !postcodeMatch && !paired.has(townId(place)) && hinted.length
+          && towns.some((town) => town.main && town.country === hinted[0])) continue;
         // A country's name that opens the text before other words is that country, not a small town
         // named after it where the parcel goes: JS Express's "China, Sorting Center" on a parcel to the
         // United States is no China in Maine. A state written after it keeps the town: "China, ME". Nor is a word of its
@@ -1604,7 +1615,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
           && !((inCountry || hint >= 0) && place.thousands >= NAMESAKE_THOUSANDS)
           && longerAnywhere.every((other) => distanceKm(place.latitude, place.longitude, other.latitude, other.longitude) > PART_OF_NAME_KM)) continue;
         if (!place.alternate && !ownWords.has(townId(place))) ownWords.set(townId(place), phrase.text);
-        const score = Math.log10(Math.max(place.thousands, .3) * 1000)
+        const score = Math.log10(Math.max(adminMatch && place.people ? place.people : place.thousands, .3) * 1000)
           + (place.alternate ? 0 : 1.8)
           + (inCountry ? 4 : hint >= 0 ? 2.5 - Math.min(hint, 3) * .4 : 0)
           + (adminMatch ? 3 : 0) + (postcodeMatch ? 3 : 0) + (pairMatch ? 3 : 0) + (place.own ? 3 : 0)

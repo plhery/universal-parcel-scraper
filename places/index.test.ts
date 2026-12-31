@@ -327,6 +327,9 @@ describe('locatePlace', () => {
     expect(['HONGKONG CN', '香港 CN', '澳门 CN', 'HONGKONG AIRPORT CN'].map((text) => place(text)?.country)).toEqual(['HK', 'HK', 'MO', 'HK']);
     // A city of China beside them is where the parcel is or goes.
     expect(['Hong Kong/Shenzhen, China', 'Hong Kong to Guangzhou, China', 'Macao Zhuhai, CN'].map((text) => place(text)?.name)).toEqual(['Shenzhen', 'Guangzhou', 'Zhuhai']);
+    // The town after it is not one abroad of that name: Taiping is in Malaysia too.
+    expect(place('Macao, Taiping, China')?.country).not.toBe('MY');
+    expect(place('Macao, Longtan, China', ['US'])?.country).not.toBe('TW');
     // A country whose airport the table lacks stays the country.
     expect(place('Sint Maarten International Airport')).toMatchObject({ country: 'SX', precision: 'country' });
     // A Brazilian state, not Puerto Rico.
@@ -1270,6 +1273,11 @@ describe('locatePlace', () => {
     expect(placesForEvents(['Salamanca, Castilla y León', 'Madrid', 'Ciudad de México'], { destinationCountry: 'MX' }).map((found) => found?.country)).toEqual(['ES', 'ES', 'MX']);
     expect(placesForEvents(['Salamanca', 'Ciudad de México'], { destinationCountry: 'MX' }).map((found) => found?.country)).toEqual(['MX', 'MX']);
     expect(place('SALAMANCA, NY', ['ES'])).toMatchObject({ country: 'US', name: 'Salamanca' });
+    // By its name alone such a town is no surer than its namesake where the parcel is delivered: Halle near Brussels, not Halle (Saale).
+    expect(placesForEvents(['Leipzig', 'Brucargo', 'Halle'], { destinationCountry: 'BE', carriers: ['dhl', 'bpost'] }).map((found) => found?.country)).toEqual(['DE', 'BE', 'BE']);
+    expect(place('Halle, NL')).toMatchObject({ country: 'NL', name: 'Halle' });
+    // Where it is delivered it stands before one that only its carrier's country has.
+    expect(placesForEvents(['Ciudad de México', 'Madrid', 'Salamanca'], { destinationCountry: 'ES', carriers: ['estafeta'] }).map((found) => found?.country)).toEqual(['MX', 'ES', 'ES']);
     // The district by its postcode or its word.
     for (const text of ['28006 Salamanca', 'Salamanca, 28006', 'Barrio Salamanca']) expect(place(text, ['ES'])?.longitude, text).toBeCloseTo(-3.7, 1);
   });
