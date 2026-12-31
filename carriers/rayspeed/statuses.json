@@ -2,6 +2,15 @@
   "carrier": "rayspeed",
   "entries": [
     {
+      "wording": "Parcel has been delivered to buyer",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-31",
+      "stage": "delivered",
+      "note": "SPX's delivery in Malaysia, copied.",
+      "template": "delivered"
+    },
+    {
       "wording": "Shipment collected by consignee",
       "language": "en",
       "confirmedBy": "live",

@@ -370,6 +370,13 @@ describe('carrier-scoped wording', () => {
     expect(scopedWordingStage('Almacenado temporalmente', { carrier: 'tipsa', provider: '17TRACK' })).toBeUndefined();
   });
 
+  it("reads CTT's refused export, relayed with its state's title and without the code, as its map reads the code", () => {
+    const wording = 'Cancelado - A exportação do envio não foi autorizada.';
+    expect(scopedWordingStage(wording, { carrier: 'ctt', provider: 'Ship24' })).toBe('exception');
+    expect(scopedWordingStage(wording, { carrier: 'ctt-express', provider: 'Ship24' })).toBeUndefined();
+    expect(scopedWordingStage('Cancelado', { carrier: 'ctt', provider: 'Ship24' })).toBeUndefined();
+  });
+
   it("reads InPost UK's sentences on a Yodel parcel as providers relay them under Yodel's name", () => {
     expect(scopedWordingStage('Your parcel is at our national hub', { carrier: 'inpost', provider: 'Ship24' })).toBe('in_transit');
     expect(scopedWordingStage('Your parcel is with one of our drivers for delivery', { carrier: 'inpost', provider: 'Ship24' })).toBe('out_for_delivery');

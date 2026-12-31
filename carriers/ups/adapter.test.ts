@@ -589,15 +589,17 @@ describe('UPS structured response', () => {
     expect(parseUPSTrackingResponse(withScans([
       scan('L0', 'Delivery instructions have been provided by the receiver.', '20260806 18:00:00'),
     ]), TRACKING_NUMBER, TODAY).events?.[0]?.stage).toBeUndefined();
-    // L8 words the same notice, here between the round out for delivery and the delivery.
-    const outForDelivery = parseUPSTrackingResponse(withScans([
-      scan('L8', 'Delivery instructions have been provided by the receiver.', '20260807 15:28:00'),
-      scan('OF', 'Out For Delivery', '20260807 05:34:00'),
-    ], { progressBarType: 'OutForDelivery' }), TRACKING_NUMBER, TODAY);
-    expect(outForDelivery).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
-    expect(outForDelivery.events?.[0]).toMatchObject({ provider_code: 'L8', stage: 'out_for_delivery', stage_source: 'none' });
-    expect(statusMapAnswer({ carrier: 'ups', providerCode: 'L8', description: 'delivery instructions have been provided by the receiver.' }))
-      .toMatchObject({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+    // L8 and R3 word the same notice, here between the round out for delivery and the delivery.
+    for (const code of ['L8', 'R3']) {
+      const outForDelivery = parseUPSTrackingResponse(withScans([
+        scan(code, 'Delivery instructions have been provided by the receiver.', '20260807 15:28:00'),
+        scan('OF', 'Out For Delivery', '20260807 05:34:00'),
+      ], { progressBarType: 'OutForDelivery' }), TRACKING_NUMBER, TODAY);
+      expect(outForDelivery, code).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+      expect(outForDelivery.events?.[0], code).toMatchObject({ provider_code: code, stage: 'out_for_delivery', stage_source: 'none' });
+      expect(statusMapAnswer({ carrier: 'ups', providerCode: code, description: 'delivery instructions have been provided by the receiver.' }), code)
+        .toMatchObject({ kind: 'intentional_gap', note: expect.stringContaining('keeps the stage of the scan before it') });
+    }
     // A labor dispute outside UPS delays the parcel by a day, as the weather does.
     expect(statusMapAnswer({ carrier: 'ups', providerCode: 'RY', description: 'a non-ups labor dispute has delayed delivery by one business day.' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
@@ -1131,6 +1133,7 @@ describe('UPS structured response', () => {
     const handedOver = (postalServiceTrackingID: unknown) => withScans([
       scan('YC', 'Package delivered by local post office ', '20260804 15:10:00', 'EXAMPLE TOWN, NY, US'),
       scan('YH', 'Received by the local post office', '20260804 07:30:00', 'EXAMPLE TOWN, NY, US'),
+      scan('YN', 'Package received into postal network', '20260804 07:10:00'),
       scan('LX', 'Package transferred to post office', '20260803 22:05:00', 'EXAMPLE CITY, NY, US'),
     ], { additionalInformation: { serviceInformation: { serviceName: 'UPS Ground Saver&#174;' }, postalServiceTrackingID } });
     const result = parseUPSTrackingResponse(handedOver(POSTAL_PIC), TRACKING_NUMBER, TODAY);
@@ -1138,7 +1141,7 @@ describe('UPS structured response', () => {
       status: 'delivered', current_stage: 'delivered', delivered_at: '2026-08-04T15:10:00Z',
       service_name: 'UPS Ground Saver', delivery_carrier: 'usps', delivery_tracking_number: POSTAL_PIC,
     });
-    expect(result.events?.map((event) => [event.provider_code, event.stage])).toEqual([['YC', 'delivered'], ['YH', 'in_transit'], ['LX', 'in_transit']]);
+    expect(result.events?.map((event) => [event.provider_code, event.stage])).toEqual([['YC', 'delivered'], ['YH', 'in_transit'], ['YN', 'in_transit'], ['LX', 'in_transit']]);
     expect(deliveryHandoff('ups', TRACKING_NUMBER, resolveResult(result))).toEqual({ carrier: 'usps', number: POSTAL_PIC, basis: 'partner' });
     // A routing barcode keeps only the package number after its ZIP code.
     expect(parseUPSTrackingResponse(handedOver(`42000000${POSTAL_PIC}`), TRACKING_NUMBER, TODAY).delivery_tracking_number).toBe(POSTAL_PIC);

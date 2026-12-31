@@ -929,9 +929,13 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "aquiline": {
     wordings: {
       "out for delivery": ["out_for_delivery","en"],
+      "package arrived at a carrier facility.": ["arrived_facility","en"],
       "package arrived at the final delivery station": ["arrived_delivery_depot","en"],
       "package delivered.": ["delivered","en"],
+      "package is out for delivery.": ["out_for_delivery","en"],
+      "package left at a carrier facility.": ["departed_facility","en"],
       "package left the courier facility": ["departed_facility","en"],
+      "package transferred to another carrier for delivery.": ["handed_to_local_carrier","en"],
       "shipping label created. carrier awaiting item": ["awaiting_delivery_company","en"],
     },
   },
@@ -8863,6 +8867,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "departed by road to .+": ["to_next_facility","en"],
     },
   },
+  "rayspeed": {
+    wordings: {
+      "parcel has been delivered to buyer": ["delivered","en"],
+    },
+  },
   "relais-colis": {
     wordings: {
       "incident de livraison": ["delivery_problem","fr"],
@@ -11332,6 +11341,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "package processed": ["processing_at_facility","en"],
       "package processed by international carrier": ["processing_at_facility","en"],
       "package received for processing": ["received_by_carrier","en"],
+      "package received into postal network": ["handed_to_local_carrier","en"],
       "package scheduled for delivery to recipient on next business day": ["delivery_next_working_day","en"],
       "package transferred to post office": ["handed_to_local_carrier","en"],
       "package was driver released": ["delivered_no_handover","en"],
@@ -15687,6 +15697,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "package is received at a straightship station": ["arrived_facility","en"],
   "package is received by customer": ["delivered_to_recipient","en"],
   "package leaves processing center": ["departed_facility","en"],
+  "package left at a carrier facility": ["departed_facility","en"],
   "package left first processing warehouse": ["departed_facility","en"],
   "package left sorting center of transit": ["departed_sorting_center","en"],
   "package left the courier facility": ["departed_facility","en"],
@@ -15717,6 +15728,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "package received for processing": ["received_by_carrier","en"],
   "package received in operation hub": ["received_by_carrier","en"],
   "package received in warehouse": ["arrived_facility","en"],
+  "package received into postal network": ["handed_to_local_carrier","en"],
   "package return, received by shipper": ["returned_to_sender","en"],
   "package returned to gofo facility": ["returned_to_depot","en"],
   "package returned to warehouse. outbound success": ["returning_to_sender","en"],
@@ -15728,6 +15740,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "package shipped from the warehouse": ["departed_facility","en"],
   "package shipped out from warehouse": ["departed_facility","en"],
   "package sorting": ["at_sorting_center","en"],
+  "package transferred to another carrier for delivery": ["handed_to_local_carrier","en"],
   "package transferred to post office": ["handed_to_local_carrier","en"],
   "package was driver released": ["delivered_no_handover","en"],
   "package was forwarded to go21 local delivery station": ["to_next_facility","en"],
@@ -15852,6 +15865,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "parcel has been delivered": ["delivered","en"],
   "parcel has been delivered successfully": ["delivered","en"],
   "parcel has been delivered to a safe place": ["delivered_safe_place","en"],
+  "parcel has been delivered to buyer": ["delivered","en"],
   "parcel has been delivered.(front door)": ["delivered_door","en"],
   "parcel has been delivered.(other secured locations)": ["delivered_safe_place","en"],
   "parcel has been delivered.(personally accepted)": ["delivered_to_recipient","en"],

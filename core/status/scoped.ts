@@ -100,6 +100,11 @@ export const SCOPED_WORDINGS: readonly ScopedWordingRule[] = [
     note: "CTT Express's status 1700, as providers relay its wording without the code: the parcel held at the depot after a "
       + "failed delivery, until a new round or a return, as CTT Express's map reads the code. Elsewhere a parcel can be stored on its way.",
   },
+  {
+    carrier: 'ctt', wording: 'cancelado - a exportação do envio não foi autorizada.', stage: 'exception',
+    note: "CTT's state 3 on an item for abroad whose export was refused, as Ship24 relays it, its title before the sentence and "
+      + "without the code: the return follows, as CTT's own map reads the code with this sentence.",
+  },
   // PTT's Turkish statuses in a provider's English, as 17TRACK relays them: each as PTT's own map reads the Turkish.
   {
     carrier: 'ptt', wording: 'ptt in the workplace', stage: 'ready_for_pickup',

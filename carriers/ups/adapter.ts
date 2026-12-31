@@ -879,7 +879,7 @@ function apiDeliveryDate(detail: JsonObject, ...types: string[]): string | null 
 }
 
 // The post office's part of a parcel UPS hands over: the hand-off, its receipt and its delivery.
-const POSTAL_LEG: ReadonlySet<string> = new Set(['LX', 'YH', 'YC']);
+const POSTAL_LEG: ReadonlySet<string> = new Set(['LX', 'YN', 'YH', 'YC']);
 // UPS on its way to the door itself: "UPS will be in your area and will deliver your package a day early.", then "Out For
 // Delivery Today". "Out For Delivery" (OF) can be the post office's round.
 const OWN_ROUND: ReadonlySet<string> = new Set(['2U', 'OT']);

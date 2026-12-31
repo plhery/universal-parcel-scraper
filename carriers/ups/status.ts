@@ -191,8 +191,8 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['O1', 'in_transit'], ['O3', 'in_transit'], ['MF', 'in_transit'], ['UG', 'in_transit'], ['7L', 'in_transit'],
   ['ZA', 'in_transit'], ['ZB', 'in_transit'], ['ZC', 'in_transit'],
   // Ground Saver's hand-off to the post office: moving there, transferred, and
-  // received by it.
-  ['ZW', 'in_transit'], ['LX', 'in_transit'], ['YH', 'in_transit'],
+  // received by the post, then by the local office.
+  ['ZW', 'in_transit'], ['LX', 'in_transit'], ['YN', 'in_transit'], ['YH', 'in_transit'],
   // Collected back from an access point, or moved off one that is closing.
   ['3P', 'in_transit'], ['6B', 'in_transit'],
   // Prepared for clearance, duties or taxes due, the parcel held until the
@@ -376,7 +376,7 @@ export function upsActivityStage(code: string, description = ''): Stage | undefi
 
 /**
  * Codes of notices that are no scan: the receiver's delivery instructions,
- * under either code, seen while UPS had only the label and between the
+ * under any of their codes, seen while UPS had only the label and between the
  * round out for delivery and the delivery, the warehouse scan, which UPS
  * writes minutes after a customs hold as the held parcel goes into its
  * warehouse, and the record of a UPS Mobile shipment linked to the number (9C),
@@ -384,7 +384,7 @@ export function upsActivityStage(code: string, description = ''): Stage | undefi
  * or a refund. A notice keeps the stage of the scan before it, and the newest
  * other scan decides the parcel's.
  */
-const NOTICE_CODES = new Set(['L0', 'L8', 'WH', '9C', ...PUBLISHED_NOTES.split(' ')]);
+const NOTICE_CODES = new Set(['L0', 'L8', 'R3', 'WH', '9C', ...PUBLISHED_NOTES.split(' ')]);
 
 /**
  * Requests the map reads in transit because the parcel goes on after them: an address correction, the receiver's
@@ -456,7 +456,7 @@ export const statusMap: CarrierStatusMap = {
     return code ? upsActivityStage(code, english) : upsBannerStage(english) ?? upsUncodedScanStage(english);
   },
   gaps: [
-    ...['L0', 'L8'].map((code) => ({ code, note: "The receiver's delivery instructions, a notice and no scan: it keeps the stage of the scan before it, and the newest other scan decides the parcel's." })),
+    ...['L0', 'L8', 'R3'].map((code) => ({ code, note: "The receiver's delivery instructions, a notice and no scan: it keeps the stage of the scan before it, and the newest other scan decides the parcel's." })),
     { code: 'WH', note: "A warehouse scan, minutes after a customs hold: the held parcel goes into UPS's warehouse and moves nothing, so it keeps the stage of the scan before it, and the newest other scan decides the parcel's." },
     { code: '9C', note: "The record of a UPS Mobile shipment linked to the tracking number, in the second after the drop-off: data, not a scan, so it keeps the stage of the scan before it, and the newest other scan decides the parcel's." },
     ...PUBLISHED_NOTES.split(' ').map((code) => ({ code, note: 'A call, a message, a claim, a refund or an adjusted bill: it moves nothing, so it keeps the stage of the scan before it.' })),

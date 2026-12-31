@@ -15,6 +15,9 @@ const OWN = wordings(true);
 // The partners' codes mean different steps on different lines (30 is a delivery round on a US line and
 // processing in Canada), so their rows are read by their wording.
 const RELAYED = wordings(false);
+// GOFO's first hub, after the flight. GOFO's own map takes it for the acceptance, whose text every carrier relaying the
+// words shares: another stage in statuses.json would take that text from them.
+RELAYED.set('arrived at gofo regional origin hub', 'in_transit');
 
 /**
  * The stage DealerSend's map gives a row by its `normalizeStatusWording`
