@@ -159,6 +159,12 @@ describe('mailing tools\' click redirects', () => {
       await expect(resolveShopTrackingLink({ platform: 'redirect', url: link }, { fetcher }), link).resolves.toMatchObject({ status: 'resolved', parcels: [{ trackingNumber: UPS, carrier: 'ups' }] });
       expect(urls()).toEqual([]);
     }
+    // An address whose base64 holds a `/`, as one third of the shops' pages with a query does, in either alphabet.
+    const slashed = `https://shops.example/apps/parcelpanel?nums=${UPS}`;
+    expect(btoa(slashed)).toContain('/');
+    for (const link of [click(slashed), click(slashed).replace(btoa(slashed), btoa(slashed).replace(/\//g, '%2F')), click(slashed).replace(btoa(slashed), btoa(slashed).replace(/\//g, '_'))]) {
+      expect(carriedLink(link), link).toBe(slashed);
+    }
     // Every link of the email has this shape: the shop's own pages are no parcel's.
     expect(shopTrackingLink(click('https://shop.example/collections/new'), 'Shop now')).toBeUndefined();
     // Fewer ids, another path or a last segment that is no address is no such link.

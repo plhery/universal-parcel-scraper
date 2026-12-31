@@ -46,7 +46,8 @@ function clickRedirect(url: URL): boolean {
 // A `/lnk/` link ends with its address in URL-safe base64, which starts `aHR0` for "http":
 // `secure.dhlecommerce.nl/lnk/<token>/1/<token>/aHR0cHM6Ly9teS5kaGxlY29tbWVyY2UubmwvZ28tdHJhY2stdHJhY2U_…`.
 // So does Omnisend's, after five ids of 24 hexadecimal digits or a UUID: `/ae/c/<id>/<id>/<id>/<id>/<id>/aHR0…?sig=…`.
-const BASE64_CARRIED = /^\/(?:lnk\/[\w-]+\/\d+\/[\w-]+|ae\/c(?:\/(?:[\da-f]{24}|[\da-f-]{36})){5})\/(aHR0[\w-]+)(?:=|%3[Dd])*\/?$/;
+// Its alphabet isn't known to be the URL-safe one, so a `/` or `+` in its address is read too, escaped or not.
+const BASE64_CARRIED = /^\/(?:lnk\/[\w-]+\/\d+\/[\w-]+\/(aHR0[\w-]+)|ae\/c(?:\/(?:[\da-f]{24}|[\da-f-]{36})){5}\/(aHR0(?:[\w+/-]|%2[BbFf])+?))(?:=|%3[Dd])*\/?$/;
 
 /**
  * The address a link writes into itself: Amazon SES' `…awstrack.me/L0/<the address, escaped>/1/…`, or `/CL0/…` on the sender's host, a `/lnk/`
@@ -56,7 +57,8 @@ const BASE64_CARRIED = /^\/(?:lnk\/[\w-]+\/\d+\/[\w-]+|ae\/c(?:\/(?:[\da-f]{24}|
 export function carriedDestination(url: URL): URL | undefined {
   try {
     const escaped = pathCarriedAddress(url);
-    const encoded = escaped ? undefined : BASE64_CARRIED.exec(url.pathname)?.[1];
+    const written = escaped ? undefined : BASE64_CARRIED.exec(url.pathname);
+    const encoded = written && decodeURIComponent((written[1] ?? written[2])!);
     if (!escaped && !encoded) return parcelLabClickDestination(url) ?? shortLinkDestination(url);
     const address = escaped
       ?? new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(encoded!.replace(/-/g, '+').replace(/_/g, '/')), (char) => char.charCodeAt(0)));
