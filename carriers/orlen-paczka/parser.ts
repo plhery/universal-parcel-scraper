@@ -69,8 +69,12 @@ function clock(raw: unknown): { time?: string; local_time?: string; provider_tim
   return { time: parsed.toISO({ suppressMilliseconds: true }) };
 }
 
-/** The sorting centre a scan's wording names, as in "przyjęta w sortowni Gdańsk". */
+/**
+ * The town of the sorting centre a scan's wording names, as in "przyjęta w sortowni Gdańsk". The central one is in Stryków:
+ * https://superbiz.se.pl/wiadomosci/orlen-paczka-inwestuje-setki-milionow-7-nowych-centrow-i-sortery-gotowe-na-swiateczny-szczyt-aa-MKWR-ZoPy-iStQ.html
+ */
 function sortingCentre(wording: string): string | undefined {
+  if (/^w sortowni centralnej$|\bprzyjęta (?:w|do) sortowni centralnej$/iu.test(wording)) return 'Stryków';
   return /\bw sortowni (\p{Lu}[\p{L}.' -]{0,60}\p{L})$/u.exec(wording)?.[1];
 }
 

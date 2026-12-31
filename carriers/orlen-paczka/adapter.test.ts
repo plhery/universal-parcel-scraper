@@ -46,7 +46,7 @@ describe('ORLEN Paczka parser', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-01-16T20:00:00+01:00' });
     expect(result.delivered_at).toBeUndefined();
     expect(result.events?.map(event => [event.provider_code, event.stage, event.location])).toEqual([
-      ['690', 'in_transit', undefined], ['300', 'in_transit', undefined], ['100', 'in_transit', undefined],
+      ['690', 'in_transit', undefined], ['300', 'in_transit', 'Stryków'], ['100', 'in_transit', undefined],
       ['210', 'accepted', undefined], ['200', 'registered', undefined],
     ]);
     const collected = parseOrlenPaczka(envelope([scan('16-01-2026, 20:00', '690', 'Paczka przekazana do przewoźnika w innym kraju. Dalszą drogę możesz śledzić w aplikacji Vinted'),
@@ -68,6 +68,14 @@ describe('ORLEN Paczka parser', () => {
     expect(result).toMatchObject({ current_stage: 'returned', current_stage_source: 'carrier_map', last_status_text: 'Paczka odebrana' });
     expect(result.delivered_at).toBeUndefined();
     expect(result.events?.map(event => [event.provider_code, event.stage])).toEqual([['1200', 'returned'], ['300', 'in_transit'], ['210', 'accepted']]);
+  });
+
+  it('places the central sorting centre in Stryków and leaves a regional one without its name unplaced', () => {
+    for (const [wording, place] of [['Paczka przyjęta w sortowni centralnej', 'Stryków'], ['W Sortowni Centralnej', 'Stryków'],
+      ['Twoja paczka została przyjęta do sortowni centralnej', 'Stryków'], ['Paczka przyjęta w sortowni regionalnej', undefined],
+      ['Paczka w drodze do sortowni centralnej', undefined]] as const) {
+      expect(parseOrlenPaczka(envelope([scan('04-03-2026, 09:00', '100', wording)]), NUMBER).events?.[0]?.location, wording).toBe(place);
+    }
   });
 
   it("reads the codes of ORLEN's list, and what follows an uncollected parcel as its way back", () => {

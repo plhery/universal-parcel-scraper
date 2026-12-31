@@ -48,22 +48,25 @@ Scan clocks are Polish wall time without an offset. They are read in `Europe/War
 scan comes from a point or sorting centre of the Polish network, and the service stamps its
 own current time in that zone. A wall clock the zone repeats or skips stays local.
 
-Each scan has a numeric code, a short category and a sentence. The sentence is kept as the
-scan's wording and the code sets its stage; parcels of some services carry an older sentence
-for the same code. A parcel handed to another country's carrier arrives under the code and
-category of a parcel waiting at its point, so that wording, a shorter one saying the parcel
-is in another country, or one saying ORLEN has finished with a parcel whose transport to the
-destination country Vinted organises, keeps it in transit. None of them names the next carrier
-or its number, and Vinted Go's service does not know a parcel under ORLEN's number. Code 1200, a collected return parcel, ends a
-customer's return at the merchant's warehouse: ORLEN's
-[API documentation](https://www.orlenpaczka.pl/wp-content/uploads/2026/08/API_ORLENPaczka_v_1_26_004_ENG.pdf)
-gives it only to returns to the sender's warehouse, so it reads as returned under the same short
-category as a recipient's collection. The same list settles the codes no parcel has shown: a parcel not collected in time
-(`709`) or on its way back (`900`) goes to its sender, whose collection at the point then carries the recipient's code
-(`1000`), so it reads as returned. The town a
-sorting-centre scan names becomes its location. A code the map does not know keeps its
-wording without a stage. When the reply says its history is not `full`, the official page
-shows the newest scan alone and the result is marked partial.
+Each scan has a numeric code, a short category and a sentence. The sentence is kept as
+the scan's wording and the code sets its stage; parcels of some services carry an older
+sentence for the same code. A parcel handed to another country's carrier arrives under
+the code and category of a parcel waiting at its point, so that wording, a shorter one
+saying the parcel is in another country, or one saying ORLEN has finished with a parcel
+whose transport to the destination country Vinted organises, keeps it in transit. None of
+them names the next carrier or its number, and Vinted Go's service does not know a parcel
+under ORLEN's number. Code 1200, a collected return parcel, ends a customer's return at
+the merchant's warehouse: ORLEN's [API
+documentation](https://www.orlenpaczka.pl/wp-content/uploads/2026/08/API_ORLENPaczka_v_1_26_004_ENG.pdf)
+gives it only to returns to the sender's warehouse, so it reads as returned under the
+same short category as a recipient's collection. The same list settles the codes no
+parcel has shown: a parcel not collected in time (`709`) or on its way back (`900`) goes
+to its sender, whose collection at the point then carries the recipient's code (`1000`),
+so it reads as returned. The town a sorting-centre scan names becomes its location, and
+Stryków that of the central sorting centre ("sortownia centralna"), which goes by no
+town. A regional one without a name ("sortownia regionalna") has none. A code the map
+does not know keeps its wording without a stage. When the reply says its history is not
+`full`, the official page shows the newest scan alone and the result is marked partial.
 
 ## Limitations
 
