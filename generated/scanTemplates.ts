@@ -6763,6 +6763,25 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "estimated flight departure: .+\\.": ["flight_booked","en"],
     },
   },
+  "jykj": {
+    wordings: {
+      "arrived at gofo delivery station": ["arrived_delivery_depot","en"],
+      "arrived at the receiving point": ["received_by_carrier","en"],
+      "customs export clearance completed": ["export_customs_cleared","en"],
+      "customs import clearance completed, awaiting pickup by local carrier": ["import_customs_cleared","en"],
+      "departed gofo regional hub": ["departed_facility","en"],
+      "out for delivery": ["out_for_delivery","en"],
+      "package departed from the warehouse": ["departed_facility","en"],
+      "package handed over to airline": ["handed_to_airline","en"],
+      "package picked up by last-mile carrier": ["handed_to_local_carrier","en"],
+      "package received & scanned at warehouse": ["received_by_carrier","en"],
+      "parcel departed from facility.": ["departed_facility","en"],
+      "shipment information received": ["shipment_info_received","en"],
+      "shipping label created": ["label_created","en"],
+      "shipping order created.": ["shipment_info_received","en"],
+      "到达收货点": ["received_by_carrier","zh"],
+    },
+  },
   "jytd": {
     wordings: {
       "customs clearance completed": ["customs_cleared","en"],

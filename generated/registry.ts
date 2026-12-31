@@ -1579,6 +1579,7 @@ import { adapter as justShipSg } from '../carriers/just-ship-sg/adapter.js';
 import { adapter as juxinInternational } from '../carriers/juxin-international/adapter.js';
 import { adapter as juyuanwuliu } from '../carriers/juyuanwuliu/adapter.js';
 import { adapter as jyExpress } from '../carriers/jy-express/adapter.js';
+import { adapter as jykj } from '../carriers/jykj/adapter.js';
 import { adapter as jytd } from '../carriers/jytd/adapter.js';
 import { adapter as jytwl } from '../carriers/jytwl/adapter.js';
 import { adapter as kLineRoro } from '../carriers/k-line-roro/adapter.js';
@@ -4933,6 +4934,7 @@ export const REGISTRY: RegistryDefinition = {
     "juxin-international": juxinInternational,
     "juyuanwuliu": juyuanwuliu,
     "jy-express": jyExpress,
+    "jykj": jykj,
     "jytd": jytd,
     "jytwl": jytwl,
     "k-line-roro": kLineRoro,
@@ -9276,7 +9278,7 @@ export const REGISTRY: RegistryDefinition = {
     "jxsf": "universal",
     "jxyd": "universal",
     "jy-express": "jy-express",
-    "jykj": "universal",
+    "jykj": "jykj",
     "jym-express": "universal",
     "jytd": "jytd",
     "jytwl": "jytwl",

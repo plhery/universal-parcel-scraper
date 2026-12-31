@@ -1987,7 +1987,6 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"juyuanwuliu":"https://wx.lqfast.com/wx/waybillquery/"',
   '"jwtnl":"https://www.jwtnl.com/"',
   '"jy-express":"https://jieyou.nextsls.com/tracking/app"',
-  '"jykj":"https://jykjwl.cn/"',
   '"jym-express":"https://www.jym56.cn/"',
   '"k-line-roro":"https://apps.klineglobalroro.com/tracking/search"',
   '"kaigen-logistics":"https://www.kaigenlogistics.com/"',

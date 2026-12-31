@@ -2205,7 +2205,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"juxin-international":{"trackingSearchUrl":"https://jxgj56.ollogistic.com/tracking"}',
   '"juyuanwuliu":{"trackingSearchUrl":"https://wx.lqfast.com/Pub/UnitCheck?CompanyId=qZJ95M%2BX79Zm18r4Z8kW4g%3D%3D"}',
   '"jy-express":{"trackingSearchUrl":"https://jieyou.nextsls.com/tracking/app#/tracking"}',
-  '"jykj":{"helpUrl":"https://jykjwl.cn/text_lists_536.html"}',
+  '"jykj":{"trackingSearchUrl":"http://121.5.23.112:8082/trackIndex.htm","helpUrl":"https://jykjwl.cn/text_lists_536.html"}',
   '"jym-express":{"trackingSearchUrl":"https://www.jym56.cn/web/trackQuery.html","helpUrl":"https://www.jym56.cn/web/contact.html"}',
   '"jytd":{"trackingSearchUrl":"http://123.207.50.250:8082/trackIndex.htm","helpUrl":"https://www.jytd88.cn/company-contact.html"}',
   '"jytwl":{"trackingSearchUrl":"http://118.195.157.162:8082/trackIndex.htm"}',

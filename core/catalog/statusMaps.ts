@@ -1342,6 +1342,7 @@ import { statusMap as ctlGroupPl } from '../../carriers/ctl-group-pl/status.js';
 import { statusMap as szctc } from '../../carriers/szctc/status.js';
 import { statusMap as luluExpress } from '../../carriers/lulu-express/status.js';
 import { statusMap as chengchain } from '../../carriers/chengchain/status.js';
+import { statusMap as jykj } from '../../carriers/jykj/status.js';
 import { statusMap as jytd } from '../../carriers/jytd/status.js';
 import { statusMap as kekeInternational } from '../../carriers/keke-international/status.js';
 import { statusMap as xysLogistics } from '../../carriers/xys-logistics/status.js';
@@ -1875,6 +1876,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   szctc,
   'lulu-express': luluExpress,
   chengchain,
+  jykj,
   jytd,
   'keke-international': kekeInternational,
   'xys-logistics': xysLogistics,

@@ -10,10 +10,10 @@ const TERMS: ReadonlyArray<readonly [RegExp, string]> = ([
   ['西班牙', 'Spain'], ['波兰', 'Poland'], ['墨西哥', 'Mexico'], ['荷兰', 'Netherlands'], ['澳加', 'Australia and Canada'],
   ['法国', 'France'], ['瑞士', 'Switzerland'], ['加拿大', 'Canada'], ['日本', 'Japan'], ['巴西', 'Brazil'], ['南美', 'South America'],
   ['香港', 'Hong Kong'], ['欧盟', 'EU'], ['小国家', 'Smaller Countries'],
-  // How it travels: a dedicated line, a fast or an economy one, a small parcel, registered or not, air freight, bulk
+  // How it travels: a dedicated line, one on time, a fast or an economy one, a small parcel, registered or not, air freight, bulk
   // cargo, road freight run on a timetable (卡航, "truck flights") and a commercial carrier's delivery, not the post's.
   ['挂号', 'Registered'], ['特快', 'Priority'], ['极速', 'Rapid'], ['空运', 'Air Freight'], ['商派', 'Commercial Delivery'], ['联邦', 'FedEx'],
-  ['专线', 'Line'], ['快线', 'Express Line'], ['慢线', 'Economy Line'], ['经济', 'Economy'], ['小包', 'Small Parcel'], ['空派', 'Air Freight'],
+  ['专线', 'Line'], ['准时', 'On-Time'], ['快线', 'Express Line'], ['慢线', 'Economy Line'], ['经济', 'Economy'], ['小包', 'Small Parcel'], ['空派', 'Air Freight'],
   ['大货', 'Bulk Cargo'], ['卡航', 'Road Freight'], ['邮政', 'Post'],
   // What it carries and how it is priced: batteries, sensitive or special goods, general goods,
   // shoe boxes, shoes and bags, apparel, a saver or standard tier, duties paid and customs cleared at both ends (双清).
