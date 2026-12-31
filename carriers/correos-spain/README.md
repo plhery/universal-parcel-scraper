@@ -153,8 +153,13 @@ Correos de Chile (`correos-chile`) are separate carriers.
 
 ## Limitations
 
-- No delivery estimate and no event locations. The keyless search gives each scan's unit code
-  (`codired`) but no name or town, and the locator finds offices by place, not by code.
+- No delivery estimate. Only the newest scan has a place, the town in the name of the envelope's unit
+  (`nom_codired`), and the next reply lists it without one: a consumer that stores scans keeps the place it
+  had (`placesNewestScanOnly` in `identity.ts`). A unit named by its number alone ("UNIDAD DE REPARTO 8")
+  has none, nor has a scan another country's post made, nor a delivery or an attempt at the recipient's or the
+  sender's door, a Citypaq locker or a pickup point, which can be in another town than the unit. The keyless
+  search gives each scan's unit code (`codired`) but no name or town, and the locator finds offices by place,
+  not by code.
   `GET https://api1.correos.es/admissions/admmae/api/v1/deliveryUnit/{codired}` gives any unit's
   street, postcode and town, but answers 401 without the client keys correos.es sends, and no
   agreement covers those.

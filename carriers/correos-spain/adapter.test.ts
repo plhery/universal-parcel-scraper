@@ -87,6 +87,51 @@ describe('Correos Spain response parsing', () => {
     ]);
   });
 
+  it("places the newest scan in the town of the envelope's unit", () => {
+    const places = (overrides: Record<string, unknown>) => parseCorreosSpainTrackingResponse([envelope(overrides)], TRACKING_NUMBER)
+      .events?.map(({ location }) => location);
+    const sorted = event('P040000V', '28/04/2026', '15:52:17', 'Clasificado');
+    const latest = (name: string, codired = '2800001') => places({ codired, nom_codired: name, eventos: [sorted] })?.[0];
+    expect(places({ codired: '1826094', nom_codired: 'UD ALBOLOTE-ATARFE', eventos: [event('A010000V', '27/04/2026', '23:03:58', 'Admitido'), sorted] }))
+      .toEqual(['ALBOLOTE-ATARFE, ES', '']);
+    for (const [name, town] of [['BLANES', 'BLANES'], ['CEUTA OP', 'CEUTA'], ['CTA MADRID', 'MADRID'], ['CAM 4 MADRID ADT', 'MADRID'],
+      // The branch in Madrid's Ibiza street.
+      ['MADRID SUC 21. IBIZA', 'MADRID'], ['MADRID USE 6', 'MADRID'], ['SABADELL UNIDAD DE REPARTO 2', 'SABADELL'], ['ARONA CIRCULAR 07', 'ARONA'],
+      ['URP TORREJÓN DE ARDOZ', 'TORREJÓN DE ARDOZ'], ['CENTRO LOGISTICO INTEGRADO DE BARCELONA', 'BARCELONA'],
+      ['CABECERA DE ZONA ADUANERA DE CEUTA', 'CEUTA']] as const) expect(latest(name), name).toBe(`${town}, ES`);
+    for (const name of ['UNIDAD DE REPARTO 8', 'UAM DE CLI EXAMPLE', 'OFICINA CAMBIO AVION', 'CORREOS EXPRESS PORTUGAL', 'CEX DELEG. SINTRA', '']) {
+      expect(latest(name), name).toBe('');
+    }
+    // The unit's town is no delivery's nor attempt's: its rounds go to other towns too. A parcel collected at the office was there.
+    expect(places({ codired: '1700001', nom_codired: 'BLANES' })).toEqual(['', '', '', '']);
+    expect(places({ codired: '1700001', nom_codired: 'BLANES', eventos: [sorted, event('H010930R', '29/04/2026', '10:12:00', 'Intento de entrega')] })).toEqual(['', '']);
+    expect(places({ codired: '1700001', nom_codired: 'BLANES', eventos: [sorted, event('H01I330V', '29/04/2026', '16:00:00', 'A disposición del destinatario'),
+      event('I01H210V', '30/04/2026', '11:05:00', 'Entregado')] })).toEqual(['BLANES, ES', '', '']);
+    // So on the way back: at the sender's door or at the office. A locker or a pickup point can be in another town too.
+    const blanes = (...codes: string[]) => places({ codired: '1700001', nom_codired: 'BLANES',
+      eventos: [sorted, ...codes.map((code, day) => event(code, `0${day + 1}/05/2026`, '10:00:00', 'Escaneado'))] })?.[0];
+    for (const codes of [['O140000V', 'H020000V', 'I01H210V'], ['I020000V'], ['O140000V', 'H010930R'], ['H260800V'], ['H260800V', 'I01H210V'],
+      ['GPUDO01V'], ['GPUDO01V', 'I01H210V'], ['X380000V']]) expect(blanes(...codes), codes.join(' ')).toBe('');
+    for (const codes of [['O140000V'], ['O140000V', 'H01I330V'], ['O140000V', 'H01I330V', 'I01H210V'], ['G01L020V', 'I010000V'],
+      ['H070000V', 'I010000V'], ['O140000V', 'I01H230V']]) {
+      expect(blanes(...codes), codes.join(' ')).toBe('BLANES, ES');
+    }
+    // Another post's office number, an office of exchange's code and a parcel not yet handed over name no unit in Spain.
+    for (const codired of ['045000', '8799988', 'ESMADC', 'NO_OFI']) expect(latest('BLANES', codired), codired).toBe('');
+    expect(places({ codired: '1700001', nom_codired: 'BLANES', eventos: [event('A090000V', '27/04/2026', '23:03:58', 'Prerregistrado')] })).toEqual(['']);
+    // An item from abroad is not in Spain while its origin post scans it, whatever unit the envelope names.
+    const inbound = (code: string) => parseCorreosSpainTrackingResponse([envelope({ codEnvio: 'RR123456785IN', codired: '2800001', nom_codired: 'BLANES',
+      eventos: [event(code, '29/09/2026', '16:56:00', 'Escaneado')] })], 'RR123456785IN').events?.map(({ location }) => location);
+    expect([inbound('B030000V'), inbound('D050000V')]).toEqual([[''], ['BLANES, ES']]);
+    // A later reply without the place is no new wording of the stored row, which a consumer can keep.
+    expect(sameInstantIdentityPolicy('correos-spain', { supportsScanMatching: true })?.placesNewestScanOnly).toBe(true);
+    const scan = { stage: 'in_transit', description: 'Clasificado', providerCode: 'P040000V' };
+    const { matches } = sameInstantIdentityPolicy('correos-spain', { supportsScanMatching: true })!;
+    expect(matches!({ ...scan, location: '' }, { ...scan, location: 'BLANES, ES' })).toBe(false);
+    expect(matches!({ ...scan, location: 'BLANES, ES' }, { ...scan, location: '' })).toBe(true);
+    expect(matches!({ ...scan, location: '' }, { ...scan, description: 'Classified', location: '' })).toBe(true);
+  });
+
   it('maps documented event codes and reports unmapped ones as unknown', () => {
     const cases: Array<[string, string, string]> = [
       ['A090000V', 'pending', 'registered'],

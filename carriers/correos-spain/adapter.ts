@@ -53,6 +53,12 @@ const MAX_EVENTS_TO_RETURN = 100;
 /** The whole text of a row that is no scan, its placeholder-like code. */
 const PLACEHOLDER = 'A1234568';
 const HOUR_MS = 60 * 60 * 1000;
+// The kinds of unit Correos opens a name with, before the town: a delivery unit, a sorting centre, a customs office.
+const UNIT_KIND = /^(?:UD|URP|USE|CTA|CAM \d+|CENTRO LOG[IÍ]STICO INTEGRADO DE|CABECERA DE ZONA ADUANERA DE)\s+/;
+// What tells a town's units apart after its name, with a branch's street or quarter.
+const UNIT_NUMBER = /\s+(?:OP|ADT|(?:SUC|USE|CIRCULAR|UNIDAD DE REPARTO)\b.*)$/;
+// Names without a town, or, as a "UAM DE CLI", that can hold a client's instead.
+const NO_UNIT_TOWN = /^(?:$|(?:UNIDAD|OFICINA|CENTRO|CORREOS|CEX|CAM|UAM|USE|SUC|CIRCULAR)\b)|\d/;
 
 const STAMP_FORMAT = 'dd/MM/yyyy HH:mm:ss';
 
@@ -203,6 +209,21 @@ function wordsOf(row: JsonObject, code: string): string {
 /** The reply's shipment, in a single-element array, or bare as some error bodies come. */
 const envelopeOf = (payload: unknown): unknown => (Array.isArray(payload) ? payload[0] : payload);
 
+// The waits at a Correos office, and the return handed over at one. A Citypaq locker (H260800V) or a pickup point (GPUDO01V)
+// can be in another town than the unit that left the parcel there.
+const AT_OFFICE: ReadonlySet<string> = new Set(['H01I350V', 'H01I330V', 'G01L020V', 'H070000V', 'I01H230V']);
+
+/**
+ * The town a unit of Correos in Spain is named after, or '': "UD EXAMPLE" is a delivery unit, "EXAMPLE SUC 21. IBIZA" the
+ * city's branch in Ibiza street. The first two of its code's seven digits are a province. Correos numbers units abroad
+ * another way, and another post's office number can be a Spanish unit's in its table.
+ */
+function unitTown(unit: unknown, name: unknown): string {
+  if (!/^(?:0[1-9]|[1-4]\d|5[0-2])\d{5}$/.test(cleanScalar(unit, 16))) return '';
+  const town = clean(name, 300).toUpperCase().replace(UNIT_KIND, '').replace(UNIT_NUMBER, '').trim();
+  return NO_UNIT_TOWN.test(town) ? '' : town;
+}
+
 const scanRows = (envelope: JsonObject): JsonObject[] => (Array.isArray(envelope.eventos) ? envelope.eventos : []).filter(isRecord).slice(0, 500);
 
 /** The country the search's reply gives a unit of, for a scan among `scans`, or null. */
@@ -326,8 +347,19 @@ function parseTracking(payload: unknown, trackingNumber: string, expeditionCode?
     entry.classified = classifyCorreosSpainStatus(code, true);
     entry.event = { ...entry.event, ...(entry.classified ? { stage: entry.classified.stage } : {}), provider_leg: 'return' };
   }
-  const events = parsed.slice(0, MAX_EVENTS_TO_RETURN).map(({ event }) => event);
+  // The envelope's unit is the newest scan's. Another post's scans, at either end, are in none of Spain's, and a door, the
+  // sender's too, can be in another town than the unit that goes there: only a parcel collected at its office was handed
+  // over in it.
   const latest = parsed[0];
+  const [newest = '', before = ''] = parsed.slice(0, 2).map(({ event }) => event.provider_code ?? '');
+  const stage = classifyCorreosSpainStatus(newest)?.stage;
+  const handedOver = stage === 'delivered' || stage === 'returned';
+  const atDoor = !AT_OFFICE.has(newest) && (stage === 'failed_attempt' || stage === 'ready_for_pickup' || (handedOver && !AT_OFFICE.has(before)));
+  const inSpain = latest && !abroad.has(latest.row) && latest.event.stage !== 'registered'
+    && correosOriginZone(requested, { code: latest.event.provider_code ?? '' }) === undefined;
+  const town = inSpain && !atDoor ? unitTown(envelope.codired, envelope.nom_codired) : '';
+  if (latest && town) latest.event = { ...latest.event, location: `${town}, ES` };
+  const events = parsed.slice(0, MAX_EVENTS_TO_RETURN).map(({ event }) => event);
   // Office name (nom_codired), weight (peso grams) and dimensions travel on
   // the envelope. The office is only a pickup signal when the parcel is
   // actually awaiting collection; weight/dims are operational parcel data.

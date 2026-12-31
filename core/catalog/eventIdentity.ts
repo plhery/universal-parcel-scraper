@@ -190,6 +190,11 @@ export interface SameInstantIdentityPolicy {
    * earlier, whenever the row was stored.
    */
   readonly redatedScans?: { readonly withinHours: number; readonly scan: (scan: SameInstantScan) => boolean };
+  /**
+   * The source tells the place of its newest scan alone: the next answer lists that scan without it. A consumer can
+   * keep the stored row with the place instead of taking the bare scan for a new reading of it.
+   */
+  readonly placesNewestScanOnly?: boolean;
 }
 
 const policies: ReadonlyMap<string, SameInstantIdentityPolicy> = new Map(
