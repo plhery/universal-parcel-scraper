@@ -167,7 +167,10 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   country whose nearest scans before and after it place towns there ("NE" between "OMAHA, NE"
   and "DUBUQUE, IA" is Nebraska, not Niger), unless a scan places the parcel in the country of
   those letters. At either end of the history, the scan beside it must write that state.
-- iMile Brazil's centres hold their state's code, "RDC-BA1": Brazil, with that `region`.
+- iMile Brazil's centres hold their state's code, "RDC-BA1": Brazil, with that `region`. Its centres, transit
+  points and stations ("CDC-GU", "TP IMN", "DS VAR") are in the towns `imile-brazil.json` gives, from its public map, on its
+  parcels in Brazil, and so are its drop-off points by the prefix of their town ("Drop LUZ 1" is São Paulo's, not Luz in Minas
+  Gerais). A prefix that two towns share places only the points the map names.
 - A town another scan of the parcel writes with its state or postcode ("HOLCOMB, MS 38940") is the
   one a scan names alone ("HOLCOMB"), unless the scans write two towns of that name.
 - A forwarder based in China or Hong Kong writes some of its cities by two letters that are also

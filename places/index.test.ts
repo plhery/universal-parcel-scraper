@@ -581,8 +581,20 @@ describe('locatePlace', () => {
   it("reads the state in the name of iMile Brazil's centres, on its Brazilian parcels", () => {
     const centres = (destinationCountry: string, carrier: string) => placesForEvents(['CDC-SP', 'RDC-BA1', 'DC-MT2', 'CDC-GU', 'DC-BA'],
       { destinationCountry, carriers: [carrier] }).map((found) => found && [found.country, found.precision, found.region]);
-    expect(centres('BR', 'imile')).toEqual([['BR', 'country', 'SP'], ['BR', 'country', 'BA'], ['BR', 'country', 'MT'], null, ['BR', 'country', 'BA']]);
+    // Centres a public source places in a town are there: CDC-SP in Barueri, RDC-BA1 in Feira de Santana, CDC-GU in Guarulhos.
+    expect(centres('BR', 'imile')).toEqual([['BR', 'city', 'SP'], ['BR', 'city', 'BA'], ['BR', 'country', 'MT'], ['BR', 'city', 'SP'], ['BR', 'country', 'BA']]);
     expect(centres('MX', 'imile')).toEqual([null, null, null, null, null]);
+  });
+
+  it("puts iMile Brazil's sites and drop-off points in their towns, from its public map", () => {
+    const sites = (destinationCountry: string, carrier: string) => placesForEvents(
+      ['CDC-GU', 'TP IMN', 'CC IMN', 'DS FM CLZ', 'DS VAR', 'Drop LUZ 1', 'DROP STN 18', 'Drop CAM 3'],
+      { destinationCountry, carriers: [carrier] }).map((found) => found && `${found.name}${found.site ? ` (${found.site})` : ''}`);
+    expect(sites('BR', 'imile')).toEqual(['Guarulhos', 'São Paulo (Vila Maria)', 'São Paulo (Vila Maria)', 'São Paulo (Luz)',
+      'São Paulo (Freguesia do Ó)', 'São Paulo (Luz)', 'Santo André', null]);
+    expect(sites('MX', 'imile')).toEqual([null, null, null, null, null, null, null, null]);
+    // Another carrier's "Drop LUZ 1" is not iMile's.
+    expect(sites('BR', 'correios')[5]).toBe('Luz');
   });
 
   it("puts a line's hub named by an airport's code at that airport, where the parcel is", () => {

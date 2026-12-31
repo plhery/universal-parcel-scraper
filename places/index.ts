@@ -8,6 +8,7 @@ import { countryCode, timeZoneCountry, usStateTimeZone } from '../core/time/inde
 import { ambiguousAddressCodes, militaryPostOffice, stateFormName, trackingPlace } from './trackingLocation.js';
 import facilityList from './facilities.json' with { type: 'json' };
 import hubList from './hubs.json' with { type: 'json' };
+import imileBrazil from './imile-brazil.json' with { type: 'json' };
 import { CHINESE_CITY_CODES } from './chineseCityCodes.js';
 import { nameKey, nameKeys } from './names.mjs';
 import { COUNTRY_CODES } from './alpha3.js';
@@ -1264,6 +1265,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
     const town = locate(abroad.town, { countries: [abroad.country], carriers }, false);
     return town?.place.country === abroad.country ? town : countryPlace(data, abroad.country, true);
   }
+  const imileSite = carriers.includes('imile') && context.includes('BR') ? imileBrazilSite(text) : null;
+  if (imileSite) return imileSite;
   // iMile Brazil's distribution centre by its state, "RDC-BA1" in Bahia: the state is known, the town is not.
   const stateCode = carriers.includes('imile') && context.includes('BR') ? IMILE_BRAZIL_CENTRE.exec(text)?.[1] : undefined;
   if (stateCode && ADMIN_CODES.BR![stateCode]) {
@@ -2340,6 +2343,22 @@ function ownSiteOf(text: string, countries: readonly string[], carriers: readonl
   const name = AIRPORT_HUB.test(text) ? text.replace(/\s+\d{5}$/, '') : text;
   return HUBS.get(nameKey(name))?.find((hub) => hub.town && hub.latitude !== undefined && hub.longitude !== undefined
     && hub.carriers?.some((carrier) => own.includes(carrier)));
+}
+
+/** iMile Brazil's sites and drop-off points' prefixes, from its public map: `[state, town, latitude, longitude, district?]`. */
+const IMILE_BRAZIL_SITES: Readonly<Record<string, readonly (string | number)[]>> = imileBrazil.sites;
+const IMILE_BRAZIL_DROPS: Readonly<Record<string, readonly (string | number)[]>> = imileBrazil.drops;
+
+/**
+ * An iMile Brazil site by its code: a centre ("CDC-GU"), a transit point ("TP IMN", "CC IMN"), a first-mile station ("DS FM CLZ"), a
+ * delivery station ("DS VAR"), or a drop-off point by its town's prefix ("Drop LUZ 1" is in São Paulo, not Luz in Minas Gerais).
+ */
+function imileBrazilSite(text: string): Located | null {
+  const key = text.trim().replace(/\s+/g, ' ').toUpperCase();
+  const [state, town, latitude, longitude, site] = IMILE_BRAZIL_SITES[key] ?? IMILE_BRAZIL_DROPS[/^DROP ([A-Z]{3})(?: \d+)?$/.exec(key)?.[1] ?? ''] ?? [];
+  if (typeof town !== 'string' || typeof latitude !== 'number' || typeof longitude !== 'number') return null;
+  return { text: true, place: { latitude, longitude, precision: 'city', country: 'BR', name: town, region: String(state),
+    ...(typeof site === 'string' ? { site } : {}) } };
 }
 
 /** iMile Brazil's centres by the state they are in and a number: "RDC-SP2", "DC-MT2", "CDC-SP". */
