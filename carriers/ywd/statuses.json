@@ -43,6 +43,7 @@
     {"wording": "Arrived at destination airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-27", "template": "arrived_destination_airport"},
     {"wording": "The package is being submitted for customs clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-28", "template": "in_customs", "note": "The import clearance starting, a day after the arrival at the destination airport, under the code IMCS."},
     {"wording": "Arrive at transit country or district.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-30", "template": "arrived_transit_country", "note": "The parcel at a stop on its way to the last mile, after the import clearance."},
+    {"wording": "Parcel outbound from transit facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-31", "template": "departed_facility", "note": "The parcel leaving that stop, hours after its arrival there."},
     {"wording": "The package has been cleared through customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-29", "template": "customs_cleared", "note": "The end of that clearance, the next day: the parcel goes on."},
     {"wording": "Leave the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The departure from the origin warehouse."}
   ]

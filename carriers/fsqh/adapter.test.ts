@@ -583,6 +583,13 @@ describe('Foshan Qianhe tracking adapter', () => {
       expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
       expect(scanTemplate('fsqh', { description, stage: 'in_transit' })?.id, description).toBe(template);
     }
+    // GOFO's scans in the Netherlands from its regional hub on, in English.
+    for (const [description, stage, template] of [['Departed from the regional hub', 'in_transit', 'departed_facility'],
+      ['Arrived in your region', 'in_transit', 'arrived_delivery_region'], ['Preparing for delivery', 'in_transit', 'delivery_in_preparation'],
+      ['Out for delivery with the courier', 'out_for_delivery', 'out_for_delivery'], ['Delivered at the delivery address.', 'delivered', 'delivered']] as const) {
+      expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+      expect(scanTemplate('fsqh', { description, stage })?.id, description).toBe(template);
+    }
     // Its delivery station in the United States, then the round minutes later.
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Arrived at GOFO Delivery Station' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'fsqh', providerCode: null, description: 'Delivered, Door/Yard.' })).toEqual({ kind: 'mapped', stage: 'delivered' });
