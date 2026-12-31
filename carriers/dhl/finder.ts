@@ -1,4 +1,5 @@
 /** When a branch or Packstation is open, from the finder DHL's tracking page links it to (`dhl-standorte-finden`). */
+import { DateTime } from 'luxon';
 import type { CarrierResult } from '../../core/result/index.js';
 import { dayHours, pickupHours, type DayHours, type PickupHours } from '../../core/result/pickupHours.js';
 import { PointDirectory, withPointAddress } from '../../core/runner/pointDirectory.js';
@@ -11,6 +12,7 @@ export const DHL_FINDER = 'https://www.dhl.de/int-postfinder/webservice/rest/v1/
 const MAX_BYTES = 500_000;
 /** The places asked around a branch's address: the branch itself and what stands nearest to it, letter boxes included. */
 const NEAREST = 15;
+const ZONE = 'Europe/Berlin';
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
 /** The types that hand out parcels over a counter. The finder also lists letter boxes and stamp sellers. */
 const BRANCHES: ReadonlySet<string> = new Set(['RETAIL_OUTLET', 'PAKETSHOP', 'POSTBANK_FINANCE_CENTER']);
@@ -59,6 +61,15 @@ function closedDays(facts: readonly (readonly [type: unknown, content: unknown])
   return days;
 }
 
+/** The next day the week has a place open, today while it hasn't closed, as the finder writes a date (`04.01.`). */
+function nextOpenDay(week: readonly (DayHours | null)[], now: DateTime): string | null {
+  for (let away = 0; away <= week.length; away += 1) {
+    const day = now.plus({ days: away });
+    if (week[day.weekday - 1]?.some(([, until]) => away > 0 || until > now.toFormat('HH:mm'))) return day.toFormat('dd.MM.');
+  }
+  return null;
+}
+
 /** The hours in the finder's reply of the one place the point names, or null when it isn't sure which, or when it is open. */
 export function finderHours(reply: unknown, point: string, readAt = new Date()): PickupHours | null {
   const [, name = '', address = '', postcode] = POINT.exec(point) ?? [];
@@ -77,15 +88,17 @@ export function finderHours(reply: unknown, point: string, readAt = new Date()):
   const facts = new Map(told);
   const inService = facts.get('packstation_betriebsstatus');
   const days = closedDays(told, readAt);
-  // A place that opens again later than tomorrow, or on no day, is shut for a time.
-  if (!days || facts.get('nextAction_day') === 'future' || (typeof inService === 'string' && inService !== 'in Betrieb')) return null;
+  if (!days || (typeof inService === 'string' && inService !== 'in Betrieb')) return null;
   const times = place.pfTimeinfos.filter(isRecord).filter(({ type }) => OPEN.has(String(type)));
   const week = WEEKDAYS.map((weekday): DayHours | null => {
     const spans = times.filter((time) => time.weekday === weekday);
     return dayHours(spans.filter((span) => span.timeFrom !== HOLIDAY && span.timeTo !== HOLIDAY).map((span) => [span.timeFrom, span.timeTo]));
   });
+  // Shut today and tomorrow, it may only have its weekend or a short leave, which its week shows. Else it is shut for longer.
+  const opens = nextOpenDay(week, DateTime.fromJSDate(readAt, { zone: ZONE }));
+  if (facts.get('nextAction_day') === 'future' && facts.get('nextAction_openFrom') !== opens) return null;
   // A day without a time is one the place is closed, unless it has none on any.
-  return week.some((day) => day?.length) ? pickupHours({ time_zone: 'Europe/Berlin', read_at: readAt.toISOString(), week, days }) : null;
+  return opens ? pickupHours({ time_zone: ZONE, read_at: readAt.toISOString(), week, days }) : null;
 }
 
 /** Tells when the place a parcel waits at is open. The history and the place stand without it. */

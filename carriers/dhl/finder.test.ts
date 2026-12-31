@@ -56,6 +56,20 @@ describe('the hours DHL’s finder gives', () => {
     }
   });
 
+  it('stand over a weekend or a leave the week shows, not when the place opens again on another day', () => {
+    const read = (readAt: string, openFrom: string, times?: unknown[], remark = ' ') => finderHours({ pfLocations: [place({ ...(times && { pfTimeinfos: times }), pfOtherinfos: [
+      { type: 'strikeHintDE', content: remark }, { type: 'nextAction_day', content: 'future' }, { type: 'nextAction_openFrom', content: openFrom }] })] }, BRANCH, new Date(readAt));
+    const later = (...asked: [string, string, unknown[]?]) => read(...asked)?.week;
+    const [OPEN, CLOSED] = ['2027-01-02T11:30:00Z', '2027-01-02T12:30:00Z']; // A Saturday at 12:30 and 13:30 in Berlin.
+    expect(later(CLOSED, '04.01.')).toEqual([DAY, DAY, DAY, DAY, DAY, SATURDAY, []]);
+    expect(later('2026-12-31T09:00:00Z', '04.01.', [time(1, '09:00', '18:30'), ...[4, 5, 6].map((day) => time(day, 'holiday', 'holiday'))])).toEqual([DAY, [], [], [], [], [], []]);
+    expect(later(CLOSED, '09.01.', [time(6, '09:00', '13:00')])).toEqual([[], [], [], [], [], SATURDAY, []]);
+    // The finder counts a day its own remark closes.
+    expect(read('2026-12-30T09:00:00Z', '01.01.', [time(5, '09:00', '18:30')], 'Geschlossen am 01.01.')).toMatchObject({ week: [[], [], [], [], DAY, [], []], days: { '2027-01-01': [] } });
+    expect(later(OPEN, '04.01.')).toBeUndefined();
+    expect(later(CLOSED, '18.01.')).toBeUndefined();
+  });
+
   it('are none while the place is shut, has another remark or gives no time', () => {
     const info = (type: string, content: string) => ({ pfOtherinfos: [{ type, content }] });
     for (const shut of [info('nextAction_day', 'future'), info('strikeHintDE', 'Ein Hinweis'), info('christmasHintDE', 'Andere Zeiten'), { pfTimeinfos: [] }, { pfTimeinfos: null }]) {
