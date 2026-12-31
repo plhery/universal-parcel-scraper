@@ -1299,6 +1299,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   const station = stationPlace(data, text, context, carriers);
   if (station) return station;
   // A station code no airport places names no town either: iMile's Italian "CAN 01" is not Çan, in Turkey.
+  const depot = germanDepotPlace(data, text, context);
+  if (depot) return depot;
   if (STATION.test(text) || GERMAN_DEPOT.test(text)) return null;
   // "CAN" on a parcel to Canada: a country's three-letter code, where the parcel is, is that country.
   const countryCode = split ? countryCodePlace(data, text, context) : null;
@@ -2248,6 +2250,17 @@ const round = (value: number) => Math.round(value * 1000) / 1000;
 
 // J&T Express Germany's depots, by the state they are in and a number: "C.BAY018" and "BAY018" are Bavaria's, not in a town called Bay.
 const GERMAN_DEPOT = /^(?:C\.[A-Z]{3}|BAY)\d{3}$/;
+// The state of those letters, a usual German abbreviation of its name, by its ISO 3166-2 code.
+const GERMAN_DEPOT_STATES: Readonly<Record<string, string>> = {
+  BAW: 'BW', BAY: 'BY', BER: 'BE', HAM: 'HH', HES: 'HE', NDS: 'NI', NRW: 'NW', RLP: 'RP', SAR: 'SL', THU: 'TH',
+};
+
+/** Germany, in the state of a J&T Express Germany depot's letters, on a parcel in Germany: "C.NRW004" is in North Rhine-Westphalia. */
+function germanDepotPlace(data: Gazetteer, text: string, countries: readonly string[]): Located | null {
+  const state = countries.includes('DE') ? GERMAN_DEPOT_STATES[/^(?:C\.)?([A-Z]{3})\d{3}$/.exec(text)?.[1] ?? ''] : undefined;
+  const germany = state ? countryPlace(data, 'DE', true) : null;
+  return germany && { ...germany, place: { ...germany.place, region: state } };
+}
 // A station a carrier names by its town's airport code and a number: "BLQ 01", "NAP02".
 const STATION = /^([A-Z]{3})[\s_-]?\d{1,2}$/;
 // An airport's code and the word hub or warehouse, with the site's ZIP Code or not, "LAX HUB", "EWR-HUB", "ATL Warehouse 30300",

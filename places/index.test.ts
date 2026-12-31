@@ -561,10 +561,21 @@ describe('locatePlace', () => {
     expect(placesForEvents(['Shenzhen', 'Milan center', 'CAN 01', 'CAN 01'], { destinationCountry: 'IT', carriers: ['four-px'] })
       .map((found) => found?.name ?? null)).toEqual(['Shenzhen', 'Milan', null, null]);
     expect(placesForEvents(['Shenzhen', 'CAN 01', 'Milan center'], { destinationCountry: 'IT', carriers: ['four-px'] })[1]).toMatchObject({ country: 'CN' });
-    // J&T Express Germany's depot in Bavaria is in no town called Bay.
-    expect(place('C.BAY018', ['DE'])).toBeNull();
+    // J&T Express Germany's depot in Bavaria is in no town called Bay: it is in Bavaria, on a parcel in Germany.
+    expect(place('C.BAY018', ['DE'])).toMatchObject({ country: 'DE', precision: 'country', region: 'BY' });
+    expect(place('BAY018', ['DE'])).toMatchObject({ country: 'DE', region: 'BY' });
+    expect(place('C.NRW004', ['DE'])).toMatchObject({ country: 'DE', region: 'NW' });
+    expect(place('C.BAY018', ['FR'])).toBeNull();
+    expect(place('C.XYZ001', ['DE'])).toBeNull();
     expect(placesForEvents(['Milan center', 'Milan center', 'BLQ 01', 'BLQ 01'], { destinationCountry: 'IT', carriers: ['imile'] })
       .map((found) => found?.name)).toEqual(['Milan', 'Milan', 'Bologna', 'Bologna']);
+  });
+
+  it("puts J&T Express Germany's hubs whose town is known in it, not in the cities they are named after", () => {
+    const hubs = (carrier: string) => placesForEvents(['Dusseldorf HUB', 'Frankfurt HUB', 'Berlin HUB', 'Munich HUB'],
+      { destinationCountry: 'DE', carriers: [carrier] }).map((found) => found?.name);
+    expect(hubs('js-express')).toEqual(['Langenfeld', 'Kelsterbach', 'Großbeeren', 'Munich']);
+    expect(hubs('dhl')).toEqual(['Dusseldorf', 'Frankfurt', 'Berlin', 'Munich']);
   });
 
   it("reads the state in the name of iMile Brazil's centres, on its Brazilian parcels", () => {
