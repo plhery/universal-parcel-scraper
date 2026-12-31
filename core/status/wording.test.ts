@@ -1128,6 +1128,7 @@ describe('classifyWording', () => {
     // round with the parcel waiting, a parcel already abroad.
     expect(wordingStage('Parcel ready to be picked up by the courier')).not.toBe('ready_for_pickup');
     expect(wordingStage('New delivery attempt failed')).toBe('failed_attempt');
+    expect(wordingStage('Your shipment delivery attempt failed [Parcel lost]')).toBe('exception');
     expect(wordingStage('We missed each other, ready for collection at the sorting centre')).toBe('ready_for_pickup');
     expect(wordingStage('Item not yet received at the destination office')).not.toBe('registered');
   });
@@ -2167,7 +2168,7 @@ it.each([
   ['正在为您寻找更合适的快递员，如有疑问请联系【示例集配站】，营业部电话：10000000000', 'registered'],
   ['寄件人正在准备货物，预计下次取件时间：2030-01-22 23:00-2030-01-23 00:00，快递员电话：10000000000', 'registered'],
   ['您的快件因【客户改约】操作再取，预计下次取件时间：2030-01-22 23:00', 'registered'],
-  ['京东快递 已收取快件', 'accepted'], ['京东快递已取件，感谢您的信任', 'accepted'], ['您的快件已由揽收完成', 'accepted'], ['您的生鲜快件已揽收完成', 'accepted'],
+  ['京东快递 已收取快件', 'accepted'], ['京东快递已取件，感谢您的信任', 'accepted'], ['叮咚！京东快递已取件，感谢您的信任', 'accepted'], ['您的快件已由揽收完成', 'accepted'], ['您的生鲜快件已揽收完成', 'accepted'],
   ['您的快件已由示例揽收完成。', 'accepted'], ['您的生鲜快件已由【示例服务站】揽收完成', 'accepted'],
   // The parcel left at a point for the carrier, not for a recipient.
   ['Pacco depositato al punto di ritiro Il pacco è stato consegnato al Locker o Punto di partenza e presto il nostro corriere verrà a ritirarlo.', 'accepted'],
