@@ -176,6 +176,10 @@ describe('Temu step stages', () => {
     ] as const) expect(temuOrderStage(heading, wording)?.stage, wording).toBe(stage);
     expect(temuOrderStage('Something new', 'Words nobody maps')).toBeNull();
     // A heading that agrees settles a relayed wording; one that doesn't leaves it to the shared rules.
+    // Another authority's yes to an import is no wait at the customs; the carrier that fetches the parcel takes it in.
+    expect(temuOrderStage('In Transit', 'Checked and approved by Partner Government Agency')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    expect(temuOrderStage('In Transit', "Package has been received at the pickup carrier's warehouse."))
+      .toEqual({ stage: 'accepted', source: 'carrier_map' });
     // The delivery carrier's waybill comes with its number.
     expect(temuOrderStage('In Transit', 'Waybill Generated for EX000000001')).toEqual({ stage: 'registered', source: 'carrier_map' });
     expect(temuOrderStage('Delivered', 'Delivered, Mail Room.')).toEqual({ stage: 'delivered', source: 'carrier_map' });

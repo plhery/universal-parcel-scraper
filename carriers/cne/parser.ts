@@ -34,6 +34,8 @@ const WORDING: Readonly<Record<string, Stage>> = {
   'Your shipment has been processed at sorting center and ready for shipping': 'in_transit',
   'Your shipment has departed from the transit origin': 'in_transit', 'Your shipment has arrived at the transit destination': 'in_transit',
   'Your shipment is out for delivery': 'out_for_delivery',
+  // Royal Mail's scan at the delivery office on the day of the round, in its older words.
+  'Due to be delivered today': 'out_for_delivery',
   // The French last mile's sentence in English, before its round.
   'Your parcel is transiting through our logistics platforms.': 'in_transit',
   // La Poste's next steps in the same English: its local sorting site, the delivery site getting the parcel ready for the

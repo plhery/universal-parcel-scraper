@@ -734,6 +734,16 @@
     },
     {
       "code": "2",
+      "wording": "Due to be delivered today",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "template": "out_for_delivery_today",
+      "note": "Royal Mail's scan at the delivery office on the day of the round, which CNE copies in Royal Mail's older words."
+    },
+    {
+      "code": "2",
       "wording": "Your parcel has arrived at its delivery hub. We are preparing its delivery.",
       "language": "en",
       "stage": "out_for_delivery",

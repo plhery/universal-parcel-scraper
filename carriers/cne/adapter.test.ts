@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { carrierDefinition } from '../../core/catalog/index.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/index.js';
 import { viewerText } from '../../testing/viewerText.js';
@@ -387,6 +388,14 @@ describe('CNE response projection', () => {
       Object.assign(latest, { details, state });
       expect(parseCne(payload, HANDOFF_NUMBER).events?.[0]).toMatchObject({ stage, stage_source: 'carrier_map' });
     }
+  });
+
+  it("reads Royal Mail's scan of the day's round as Royal Mail's own map does", () => {
+    const payload = handoffFixture();
+    Object.assign(payload.trackingEventList.at(-1), { details: 'Due to be delivered today', state: 2 });
+    expect(parseCne(payload, HANDOFF_NUMBER).events?.[0]).toMatchObject({ stage: 'out_for_delivery', stage_source: 'carrier_map' });
+    expect(scanTemplate('cne', { providerCode: '2', description: 'Due to be delivered today', stage: 'out_for_delivery' }))
+      .toMatchObject({ id: 'out_for_delivery_today' });
   });
 
   it("reads Sagawa's rows in Japan: its pickup after the import release, the round and the parcel box", () => {
