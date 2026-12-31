@@ -322,6 +322,7 @@ describe('Straightship status vocabulary', () => {
   it('reads the wording universal providers relay, with the place still in it', () => {
     for (const [wording, stage] of [
       ['package information is created in the system', 'registered'],
+      ['handed over to the last-mile carrier', 'in_transit'],
       ['package received with origin scan warehouse (sampleton, bc)', 'accepted'],
       ['package is received at a straightship station (sampleton)', 'in_transit'],
       ['package will be delivered before 9:00pm (testville, ab)', 'out_for_delivery'],

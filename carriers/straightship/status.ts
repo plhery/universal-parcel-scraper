@@ -12,6 +12,8 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   // The shipper's details, before Straightship has the parcel.
   [/^package information is created in the system$/, 'registered'],
   [/^ready ?for ?shipping$/, 'registered'],
+  // The shipper's line in China passing the parcel on to it, before the flight: under way, not yet at Straightship.
+  [/^handed over to the last-mile carrier$/, 'in_transit'],
   // Relayed by universal providers between the label and the first scan in Canada.
   [/^customs released$/, 'in_transit'],
   // Customs holding the parcel before its release, after a rejection or for an examination.

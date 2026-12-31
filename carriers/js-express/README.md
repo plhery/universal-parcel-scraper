@@ -88,9 +88,10 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
 - DHL Paket's rows in DHL's own words without a place, its notice of the sender's data before the
   flight among them, are on Germany's clock whatever offset they carry: read on Beijing's, the
   notice came seven hours before DHL's own of the same minute.
-- In a history that names Straightship, its rows are on UTC, the clock of Straightship's own
-  page: those that name it, those whose wording ends with a town and a Canadian province, and its
-  placeless "Package information is created in the system", which its page shows on the same wall
+- In a history that names Straightship, or when the waybill gives a number of Straightship's, its
+  rows are on UTC, the clock of Straightship's own page: those that name it, those whose wording
+  ends with a town and a Canadian province, and its placeless "Package information is created in
+  the system" and "Handed over to the last-mile carrier", which its page shows on the same wall
   clock.
   Straightship's record of the parcel's data comes within a minute of the Chinese warehouse's
   inbound scan only when the one is read on UTC and the other on Beijing time, and its

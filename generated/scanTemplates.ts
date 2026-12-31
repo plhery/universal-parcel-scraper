@@ -10401,6 +10401,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   "straightship": {
     wordings: {
       "customs released": ["import_customs_cleared","en"],
+      "handed over to the last-mile carrier": ["handed_to_local_carrier","en"],
       "package arrived at transit station": ["arrived_facility","en"],
       "package information is created in the system": ["shipment_info_received","en"],
       "package is in transit to a straightship station": ["to_next_facility","en"],

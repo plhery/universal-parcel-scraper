@@ -209,6 +209,22 @@ describe('JS Express tracking adapter', () => {
       .toEqual([['2026-05-03T21:10:00', 'Sample Town, BC'], ['2026-05-02T08:00:00', 'Sample City, BC'], ['2026-04-28T19:00:00', undefined]]);
   });
 
+  it('dates Straightship\'s first rows on UTC as soon as the waybill gives its number, before a station names it', () => {
+    const rows = [row('2026-05-02 02:10:00', 'Dongguan General Warehouse-Operation Center', 'Item outbound in sorting center.'),
+      row('2026-05-01 12:30:00', '', 'Handed over to the last-mile carrier'),
+      row('2026-05-01 17:20:05', 'Dongguan General Warehouse-Operation Center', 'Item inbound in sorting center.'),
+      row('2026-05-01 09:21:30', '', 'Package information is created in the system'),
+      row('2026-05-01 08:05:00', 'Dongguan General Warehouse-Operation Center', 'Electronic notification of order creation received.')];
+    const clocks = (trackNo: string) => parseJsExpress(waybill(rows, { trackNo, country: 'Canada' }), DELIVERED).events!
+      .filter(event => !event.location).map(event => [event.time ?? event.local_time, event.description, event.stage]);
+    // The record of the data comes within two minutes of the Chinese warehouse taking the parcel in, 17:20:05 in Beijing.
+    expect(clocks('STRCA0000000000018')).toEqual([
+      ['2026-05-01T12:30:00Z', 'Handed over to the last-mile carrier', 'in_transit'],
+      ['2026-05-01T09:21:30Z', 'Package information is created in the system', 'in_transit']]);
+    // Another courier's number says nothing of those rows' clock.
+    expect(clocks('6A12345678905').map(([at]) => at)).toEqual(['2026-05-01T12:30:00', '2026-05-01T09:21:30']);
+  });
+
   it('follows the newest row\'s instant with the last update, and a dated delivery\'s with the delivery time', () => {
     const read = (...rows: Row[]) => {
       const { current_stage, last_update, last_update_local, delivered_at } = parseJsExpress(withList(rows), DELIVERED);

@@ -65,8 +65,9 @@ const RECEIVER_NAME = /\b(?:(?:(?:signed|received|collected|accepted)(?:\s+for)?
 const PLACE = /\s*\(([^()]{1,120})\)$/;
 // Straightship, the Canadian courier, names itself in its station rows and its delivery attempts.
 const STRAIGHTSHIP = /straightship/i;
-// Straightship's record of the parcel's data, its first row on its own page, in the same words and without a place.
-const STRAIGHTSHIP_RECORD = /^package information is created in the system$/i;
+// Straightship's first rows on its own page, copied in the same words and without a place: its record of the parcel's
+// data and the hand-over to it, days before one of its stations scans the parcel.
+const STRAIGHTSHIP_RECORD = /^(?:package information is created in the system|handed over to the last-mile carrier)$/i;
 // A town and the code of its province or state, as a courier's wording ends with them.
 const PROVINCE = /,\s*([A-Z]{2})$/;
 // USPS's scans, relayed from three feeds: to the minute with the town, state and postal code, on the town's clock, to
@@ -566,12 +567,13 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
   const scans = known.filter((scan) => !countryCode(scan.location) || !known.some((other) => other.local === scan.local
     && other.whole === scan.whole && AIRPORT.test(other.location)));
 
-  const straightship = scans.some((scan) => STRAIGHTSHIP.test(scan.description));
+  const partner = handoff(waybill, number, country, scans.map((scan) => scan.description));
+  // Straightship's rows are its own from the first, before a station names it: the waybill gives its number by then.
+  const straightship = partner.delivery_carrier === 'straightship' || scans.some((scan) => STRAIGHTSHIP.test(scan.description));
   // USPS's feed to the second: on its towns' clocks when it writes them "Town,ST", else on UTC.
   const uspsFeed = uspsFeedOf(scans);
   // Emile, delivering in Canada, states Toronto's clock for each of its scans.
   const emile = relaysEmile(scans.map((scan) => scan.description));
-  const partner = handoff(waybill, number, country, scans.map((scan) => scan.description));
   const privateUs = country === 'US' && partner.delivery_carrier !== 'usps' && !scans.some((scan) => USPS.test(scan.description));
   const usCouriers = privateUs && Boolean(partner.delivery_tracking_number);
   const receivers = new Map<CarrierEvent, string>();
