@@ -97,6 +97,9 @@ export const YTO_ON_ITS_WAY = 'On its way to the next stop';
 /** The wording of a signature on the way back: the sender took the parcel. */
 export const YTO_RETURNED = 'Returned to the sender';
 
+/** The wording of a wait at a locker or station on the way back. */
+export const YTO_LOCKER_BACK = 'In a parcel locker or station on its way back';
+
 /** The wording of a round on the way back, followed by its courier in brackets. */
 export const YTO_ROUND_BACK = 'Out for delivery back to the sender';
 

@@ -7,7 +7,7 @@ import { returnLegStage } from '../../core/status/returnLeg.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { isYtoOverseasCode, YTO_AT_TRANSIT_WAREHOUSE, YTO_AT_WAREHOUSE, YTO_MOVING_ON, YTO_MOVING_ON_CLAUSE, YTO_RETURNED, YTO_ROUND_BACK, YTO_SIGNED_BACK, ytoCodeLabel, ytoScan, ytoStatus } from './status.js';
+import { isYtoOverseasCode, YTO_AT_TRANSIT_WAREHOUSE, YTO_AT_WAREHOUSE, YTO_LOCKER_BACK, YTO_MOVING_ON, YTO_MOVING_ON_CLAUSE, YTO_RETURNED, YTO_ROUND_BACK, YTO_SIGNED_BACK, ytoCodeLabel, ytoScan, ytoStatus } from './status.js';
 import { ytoAtTransitWarehouse, ytoAtWarehouse, ytoCollectedAt, ytoDescribedPlace, ytoOverseasLabel, ytoOverseasPair, ytoPickupPoint, ytoRelayedWording, ytoSentOnClause,
   ytoSigner, ytoStationDelivers } from './wording.js';
 
@@ -68,11 +68,13 @@ export function parseYto(payload: unknown, trackingNumber: string, chinese = fal
     const checkedIn = mapped?.stage !== 'ready_for_pickup' || returning ? ''
       : ytoAtTransitWarehouse(details) ? YTO_AT_TRANSIT_WAREHOUSE : ytoAtWarehouse(details) ? YTO_AT_WAREHOUSE : '';
     // And a signature can be a forwarder's warehouse done with that check-in, which sends the parcel on; either code, the parcel leaving for it.
-    const arrived = !returning && (mapped?.stage === 'delivered' || mapped?.stage === 'ready_for_pickup');
-    const sentOn = !arrived ? '' : YTO_MOVING_ON.test(details) ? YTO_MOVING_ON_CLAUSE : mapped.stage === 'delivered' ? ytoSentOnClause(details) : '';
+    const arrived = mapped?.stage === 'delivered' || mapped?.stage === 'ready_for_pickup';
+    const sentOn = !arrived ? '' : YTO_MOVING_ON.test(details) ? YTO_MOVING_ON_CLAUSE
+      : mapped.stage === 'delivered' && !returning ? ytoSentOnClause(details) : '';
     // A parcel taken back out of the station can be on the station's own round to the door.
     const round = mapped?.stage === 'in_transit' && !returning && ytoStationDelivers(details);
-    const stage = checkedIn || sentOn ? 'in_transit' : round ? 'out_for_delivery' : returning && mapped ? returnLegStage(mapped.stage) : mapped?.stage;
+    const read = checkedIn || sentOn ? 'in_transit' : round ? 'out_for_delivery' : mapped?.stage;
+    const stage = returning && read ? returnLegStage(read) : read;
     // A parcel that moves on leaves its point, and a signature before that is an earlier leg's.
     if (stage === 'accepted' || stage === 'in_transit' || stage === 'out_for_delivery') signer = pickup = '';
     if (stage === 'delivered') {
@@ -83,9 +85,9 @@ export function parseYto(payload: unknown, trackingNumber: string, chinese = fal
     if (stage === 'ready_for_pickup') pickup = ytoPickupPoint(details) || pickup;
     const shown = sentOn || label;
     const wording = chinese ? shown : checkedIn || (ytoScan(shown)?.wording ?? shown);
-    const description = returning && mapped?.stage === 'delivered' ? YTO_RETURNED
-      : returning && mapped?.stage === 'out_for_delivery' ? YTO_ROUND_BACK
-        : returning && mapped?.stage === 'ready_for_pickup' ? 'In a parcel locker or station on its way back' : wording;
+    const description = returning && read === 'delivered' ? YTO_RETURNED
+      : returning && read === 'out_for_delivery' ? YTO_ROUND_BACK
+        : returning && read === 'ready_for_pickup' ? YTO_LOCKER_BACK : wording;
     const clock = clean(raw.opTime, 64);
     const parsed = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(clock)
       ? zonedTime(clock, 'yyyy-MM-dd HH:mm:ss', ZONE) : null;

@@ -265,13 +265,21 @@ describe('YTO domestic parser', () => {
         }
       }
     }
-    for (const [shown, stored] of [['On its way to the next stop', 'Delivered'], ['正在发往下一站', 'PDA正常签收扫描']] as const) {
-      expect(policy.matches!(row(shown), row(stored)), stored).toBe(true);
+    for (const [shown, stored, code] of [['On its way to the next stop', 'Delivered', '745'], ['正在发往下一站', 'PDA正常签收扫描', '745'],
+      ['On its way to the next stop', 'In a parcel locker or pickup station', '751'], ['正在发往下一站', '入柜|入库', '751'],
+      ['On its way to the next stop', 'Returned to the sender', '745'], ['On its way to the next stop', '正在发往下一站', '751']] as const) {
+      expect(policy.matches!(row(shown, code), row(stored, code)), stored).toBe(true);
     }
-    Object.assign(scan, { opCode: '745', opName: 'PDA正常签收扫描', extTrack: {} });
-    // On the way back, whoever signs is the sender.
+    expect(policy.matches!(row('On its way to the next stop'), row('Out for delivery'))).toBe(false);
+    // It can be on its way back then, and the sender has it only once they sign.
     scan.ioTypeName = '退回一次';
-    expect(parseYto(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    for (const [opCode, opName, extTrack] of [['745', 'PDA正常签收扫描', {}], ['751', '入柜|入库', { signType: '2' }]] as const) {
+      Object.assign(scan, { opCode, opName, extTrack, description: '您的包裹已由【示例分部】发出，正在发往下一站，如有疑问请联系13000000000' });
+      expect(parseYto(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'On its way to the next stop' });
+      expect(parseYto(value, NUMBER).events![0]).toMatchObject({ stage: 'exception', provider_leg: 'return' });
+    }
+    Object.assign(scan, { opCode: '745', opName: 'PDA正常签收扫描', extTrack: {}, description: '您的快件已签收，签收人：示例' });
+    expect(parseYto(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned to the sender' });
   });
 
   it('reads a station that brings the parcel to the door as the round, not as a parcel back on its way', () => {
