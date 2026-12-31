@@ -181,6 +181,16 @@ function told(text: string): ScanTemplate | undefined {
   return first && { id: first.id, language: mixed(first.language, sentence) ? NOBODYS : first.language };
 }
 
+const AT_ADDRESS: ReadonlySet<string> = new Set([NEIGHBOR, RECEPTION, MAILBOX, DOOR, SAFE_PLACE, NO_HANDOVER]);
+/** "Brought up to the door" and "delivered to the address", which name no spot. */
+const UP_TO_DOOR = /送货上门|按址投递/u;
+
+/** Whether the words of a delivery put it at an address, by its door, box, desk or neighbour: whatever scan came before, nobody collected the parcel. */
+export function broughtToAddress(description: string | undefined): boolean {
+  const text = description ?? '';
+  return AT_ADDRESS.has(told(text)?.id ?? '') || UP_TO_DOOR.test(text.slice(0, AFTERWORDS.exec(text)?.index));
+}
+
 /**
  * The template of a scan whose entries name `template` for it, or none: of a delivery they say nothing more of, the handover its
  * words tell. In words of another language than the entry's, the template is for every reader.

@@ -1,8 +1,9 @@
 /**
- * Where a parcel waits for its recipient and the last day to collect it, as its own scans' words say, for an answer
- * that names neither: a line that relays another carrier's scans passes on the sentence without the field.
+ * Where a parcel waits for its recipient, or was collected, and the last day to collect it, as its own scans say, for an
+ * answer that names neither: a line that relays another carrier's scans passes on the sentence without the field.
  */
 import { DateTime } from 'luxon';
+import { broughtToAddress } from '../status/deliveredTo.js';
 import { calendarDay, firstOccurrence } from '../time/index.js';
 import type { CarrierEvent, CarrierResult } from './index.js';
 import { collectBy } from './pickup.js';
@@ -99,24 +100,41 @@ function lastDay(event: CarrierEvent): string | null {
 
 /**
  * A waiting parcel's answer with the point its newest naming scan gives and the last day its notices give, the earliest
- * where they differ, unless the answer has its own. Only the scans since the parcel last moved count. `readers` read the
- * sentences and places of carriers that name their points in a form of their own.
+ * where they differ, unless the answer has its own. Only the scans since the parcel last moved count. One collected
+ * right after such scans has the point alone: not one its delivery puts at an address, nor a place where it was not delivered. `readers` read what carriers that name their points in a form of their own write.
  */
 export function readWaiting(result: CarrierResult, readers: readonly PointReader[] = []): CarrierResult {
-  if (result.current_stage !== 'ready_for_pickup' || (result.pickup_point && result.pickup_deadline)) return result;
+  const collected = result.current_stage === 'delivered';
+  if (collected ? result.pickup_point : result.current_stage !== 'ready_for_pickup' || (result.pickup_point && result.pickup_deadline)) return result;
   const listed = result.events ?? [];
   // By clock where every scan has one, else as listed: an adapter lists its newest scan first.
   const at = clocks(listed);
   const newestFirst = at.includes(null) ? listed
     : listed.map((event, index) => ({ event, at: at[index]! })).sort((a, b) => b.at - a.at).map(({ event }) => event);
-  let point = '';
+  let point = '', waited = false, delivered = false;
+  const deliveredAt: string[] = [];
   const days: string[] = [];
   for (const event of newestFirst) {
-    if (!event.stage || event.stage === 'pending' || event.stage_source === 'none') continue;
+    const unread = !event.stage || event.stage_source === 'none';
+    // A scan nothing reads may be the round that brought a delivered parcel to the door.
+    if (delivered && unread) break;
+    if (event.stage === 'pending') continue;
+    if (unread) {
+      if (collected) break;
+      continue;
+    }
+    if (collected && event.stage === 'delivered' && !waited) {
+      if (broughtToAddress(event.description)) break;
+      delivered = true;
+      if (event.location) deliveredAt.push(event.location);
+      continue;
+    }
     if (event.stage !== 'ready_for_pickup') break;
-    const description = (event.description ?? '').trim();
-    point ||= [namedPoint, ...readers, lockerStreet].map((read) => read(description, (event.location ?? '').trim())).find(Boolean) ?? '';
-    const day = lastDay(event);
+    waited = true;
+    const elsewhere = deliveredAt.length && !deliveredAt.includes(event.location ?? '');
+    const words = [(event.description ?? '').trim(), elsewhere ? '' : (event.location ?? '').trim()] as const;
+    point ||= [namedPoint, ...readers, lockerStreet].map((read) => read(...words)).find(Boolean) ?? '';
+    const day = collected ? null : lastDay(event);
     if (day) days.push(day);
   }
   const deadline = days.sort((a, b) => Date.parse(a) - Date.parse(b))[0];

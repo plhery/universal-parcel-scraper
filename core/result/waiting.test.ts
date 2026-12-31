@@ -63,8 +63,27 @@ describe('a waiting parcel whose scans name its point or last day', () => {
     expect(answer([shop, scan('2030-01-03T09:00:00+01:00', NOTICE)], own)).toEqual(['Example Shop', '2030-01-09']);
     expect(answer([shop, scan('2030-01-03T09:00:00+01:00', NOTICE)], { pickup_point: 'Example Shop' })).toEqual(['Example Shop', '2030-01-18']);
     expect(answer([scan('2030-01-05T10:00:00+01:00', 'Ready for collection'), scan('2030-01-04T10:00:00+01:00', 'Sent on to another point', 'in_transit'), shop])).toEqual([undefined, undefined]);
-    expect(answer([scan('2030-01-05T10:00:00+01:00', 'Delivered', 'delivered'), shop], { current_stage: 'delivered' })).toEqual([undefined, undefined]);
     expect(answer([scan('2030-01-05T10:00:00+01:00', 'Label printed', 'ready_for_pickup', { stage_source: 'none' }), shop])[0]).toBe('SuperEksempel Eksempelvej');
+  });
+
+  it('gives a collected parcel the point it was collected from, and none to one brought to the door', () => {
+    const [shop, notice] = [scan('2030-01-03T10:00:00+01:00', 'The parcel has arrived at SuperEksempel Eksempelvej.'), scan('2030-01-03T09:00:00+01:00', NOTICE)];
+    const delivered = scan('2030-01-05T10:00:00+01:00', 'Delivered', 'delivered');
+    const collected = (...events: unknown[]) => answer(events, { current_stage: 'delivered' });
+    expect(collected(delivered, shop, notice)).toEqual(['SuperEksempel Eksempelvej', undefined]);
+    expect(collected(scan('2030-01-05T11:00:00+01:00', 'Text message sent', 'pending', { stage_source: 'none' }), delivered, shop)[0]).toBe('SuperEksempel Eksempelvej');
+    expect(collected(delivered, scan('2030-01-04T10:00:00+01:00', 'Out for delivery', 'out_for_delivery'), shop)).toEqual([undefined, undefined]);
+    expect(collected(delivered, scan('2030-01-04T10:00:00+01:00', 'Example wording', 'in_transit', { stage_source: 'none' }), shop)).toEqual([undefined, undefined]);
+    expect(answer([delivered, shop], { current_stage: 'delivered', pickup_point: 'Example Shop' })).toEqual(['Example Shop', undefined]);
+    // A notice nothing reads stands between, or the delivery's own words say where the parcel was left.
+    expect(collected(delivered, scan('2030-01-04T10:00:00+01:00', 'Example wording', 'pending', { stage_source: 'none' }), shop)[0]).toBeUndefined();
+    expect(collected(delivered, scan('2030-01-04T10:00:00+01:00', 'Text message sent', 'pending'), shop)[0]).toBe('SuperEksempel Eksempelvej');
+    expect(collected(scan('2030-01-05T10:00:00+01:00', 'Delivered - Left in a safe place', 'delivered'), shop)[0]).toBeUndefined();
+    // A point its place names, and a delivery at another or at none it tells.
+    const at = (location: string | null, place = 'Example Shop, 1 Example Street') => readWaiting({ current_stage: 'delivered', events: [
+      scan('2030-01-05T10:00:00+01:00', 'Delivered', 'delivered', { location }), scan('2030-01-03T10:00:00+01:00', 'Ready', undefined, { location: place })] },
+    [(_words, location) => location]).pickup_point;
+    expect([at('Example Shop, 1 Example Street'), at(null), at('Example Town depot')]).toEqual(['Example Shop, 1 Example Street', 'Example Shop, 1 Example Street', undefined]);
   });
 
   it('reads a carrier\'s own form with the readers it is given', () => {

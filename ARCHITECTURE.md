@@ -567,7 +567,7 @@ letters restored, local clocks dated, a UPU office of exchange's code ("DEFRAA")
 town, repeats read once, late registrations and an unstaged newest scan read as no step back, a
 USPS partner's rows written ahead of the parcel read as its pre-advice
 ([preAdvice.ts](places/preAdvice.ts)), a missed delivery whose address was corrected since read as on its way
-([answered.ts](core/result/answered.ts)), and the pickup point and last day a waiting parcel's own scans name read
+([answered.ts](core/result/answered.ts)), and the pickup point and last day that the scans of a waiting or collected parcel name are read
 where the answer has none ([waiting.ts](core/result/waiting.ts)), as in universal providers' answers. A network
 that delivers in one country alone and never names it gives that country as the destination, except on a return
 ([homeDestination.ts](places/homeDestination.ts)). It and

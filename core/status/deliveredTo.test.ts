@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { broughtToAddress } from './deliveredTo.js';
 import { scanTemplate } from './templates.js';
 
 /** The template of a delivery in these words, of a carrier that has no entry for them. */
@@ -85,6 +86,15 @@ describe('how a delivery was handed over', () => {
       ['Delivered in Porch Street, left in mailbox', 'delivered_mailbox'], ['Entregue no locker', 'delivered_locker'],
       ['Nicht an der Haustür übergeben, bei einem Nachbarn abgegeben', 'delivered_neighbor'],
     ] as const) expect(told(words)?.id, words).toBe(id);
+  });
+
+  it('tells a delivery at an address from a collection', () => {
+    for (const words of ['Delivered - Left in a safe place', 'Votre colis a été livré en boîte aux lettres', '您的快件已送货上门，签收人：本人', '包裹已按址投递！', 'Zugestellt an Ihren Nachbarn']) {
+      expect(broughtToAddress(words), words).toBe(true);
+    }
+    for (const words of [undefined, 'Delivered', 'Votre colis a été retiré au point relais', '您的快件已签收，如需送货上门请联系快递员', 'Delivered. If you did not get it, ask your neighbour', 'Collected from locker']) {
+      expect(broughtToAddress(words), words).toBe(false);
+    }
   });
 
   it('gives every reader the template where the words are in two languages', () => {
