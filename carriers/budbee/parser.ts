@@ -6,7 +6,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { stateCode, statusMap, stateText, type BudbeeOrderType } from './status.js';
+import { receivedFrom, stateCode, statusMap, stateText, type BudbeeOrderType } from './status.js';
 
 export const PROVIDER = 'Budbee';
 export const MAX_BYTES = 1_000_000;
@@ -188,28 +188,42 @@ export function withLockerHistory(order: CarrierResult, box: Row, payload: Row):
 const message = (value: unknown): string => clean(clean(value, 4000).replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
   .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*\*|__|`/g, ''), 1000);
 
+/** What a message in known words tells of a parcel on its way to the recipient: the shop's notice, or Budbee's receipt from that very shop. */
+function toldStage(description: string, merchant: string): Stage | undefined {
+  const from = receivedFrom(description);
+  if (from) return merchant && from.toLowerCase() === merchant.toLowerCase() ? 'accepted' : undefined;
+  return statusMap.stage(null, description) === 'registered' ? 'registered' : undefined;
+}
+
 /**
- * A door order: its current state as the newest scan, and the messages the tracker shows beside it, which carry no
- * state. A message about the recipient is left out, and so is every one while Budbee hides who that is.
+ * A door order: its current state as the newest scan, and the messages the tracker shows beside it. Most are free text
+ * and carry no stage. One about the recipient is left out, and while Budbee hides who that is, so is every one whose
+ * words are not known.
  */
 export function parseBudbeeDoor(payload: Row, id: string): CarrierResult {
   const order = isRecord(payload.conspectus) ? payload.conspectus : payload;
   const { code, stage, text, goesToShop, result } = currentState(order, 'DELIVERY', record(order.status).state, id);
-  const at = time(record(order.status).date);
   const personal = recipientFilter(order);
-  const messages: CarrierEvent[] = (opened(order) && Array.isArray(order.events) ? order.events.slice(0, 500) : []).filter(isRecord)
+  const messages: CarrierEvent[] = (Array.isArray(order.events) ? order.events.slice(0, 500) : []).filter(isRecord)
     .flatMap(row => {
       const sent = time(row.date);
       const description = message(row.message);
-      return sent && description && !personal(description) ? [{ time: sent, description }] : [];
+      if (!sent || !description) return [];
+      const told = goesToShop ? undefined : toldStage(description, shown(record(order.merchant).name));
+      if (told) return [{ time: sent, description, stage: told, stage_source: 'carrier_map' }];
+      return opened(order) && !personal(description) ? [{ time: sent, description }] : [];
     });
-  const events: CarrierEvent[] = [...(at ? [{ time: at, description: text, provider_code: code, ...(stage ? { stage, stage_source: 'carrier_map' } : {}) }] : []), ...messages]
+  // A parcel Budbee has taken over can still stand as `NotStarted`, whose date is not that of the receipt: the message about it is.
+  const takenOver = stage === 'accepted';
+  const receipt = takenOver ? messages.find(event => event.stage === 'accepted') : undefined;
+  const at = takenOver ? receipt?.time ?? null : time(record(order.status).date);
+  const events: CarrierEvent[] = [...(at && !receipt ? [{ time: at, description: text, provider_code: code, ...(stage ? { stage, stage_source: 'carrier_map' } : {}) }] : []), ...messages]
     .sort((left, right) => Date.parse(right.time!) - Date.parse(left.time!)).slice(0, MAX_EVENTS);
   const window = ON_THE_WAY.has(stage) ? record(order.consignment) : {};
   const from = time(window.start);
   const to = time(window.stop) ?? from;
   const country = goesToShop ? null : countryCode(record(order.address).countryCode);
-  return { ...result, last_status_text: text, last_update: at, ...(stage === 'delivered' && at ? { delivered_at: at } : {}),
+  return { ...result, last_status_text: receipt?.description ?? text, last_update: at, ...(stage === 'delivered' && at ? { delivered_at: at } : {}),
     ...(to ? { expected_delivery: to } : {}), ...(from && to && from !== to ? { expected_delivery_from: from } : {}),
     ...(country ? { destination_country: country } : {}),
     // The order states where it stands and not each scan before.

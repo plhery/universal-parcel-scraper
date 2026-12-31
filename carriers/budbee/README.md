@@ -30,22 +30,26 @@ The two kinds share state names and not their meaning: `Delivered` is a parcel w
 locker, and at the door one its recipient has. The status map keys them `BOX/…` and `DELIVERY/…`.
 
 A locker history that cannot be read leaves the order's current state (`summary`). A door delivery
-states where it stands and no earlier scan; its messages are free text, so they carry no stage.
+states where it stands and no earlier scan. Its messages are free text and carry no stage, but for the
+shop's notice and Budbee's "We have received your parcel from …", whose words are known. The state is
+still `NotStarted` once Budbee has the parcel, under an older date, so that receipt dates it; without
+one the pickup from the shop has no date.
 
 A locker order's `deliveredAt` does not say whether it is when the locker got the parcel or when the
 recipient took it. It dates the state and is not given as the delivery time, which a history tells.
 
 The recipient's name, contact and home address are never kept, even where Budbee shows them. A
 history row or message that names them, or holds a code, a postcode, an email address or a phone
-number, is left out, and a door delivery's messages are read only through an accepted link: while
-the recipient is hidden, one that names them cannot be told. Locker and door codes, the parcel's PIN
+number, is left out. While the recipient is hidden, one that names them cannot be told: of a door
+delivery's messages only those in known words are then kept, the receipt when it names the order's own
+shop. Locker and door codes, the parcel's PIN
 and identity checks are left out too. An error about an unknown reply names its fields, never their
 values, and request diagnostics are dropped because they can hold the link's code.
 
 ## Limitations
 
-No reply to an accepted link and none for a door delivery has been seen: a locker's history and a door
-delivery's fields are as the tracker's script reads them. A door delivery Budbee refuses under its
+No reply to an accepted link has been seen: a locker's history and what a door delivery then adds are as
+the tracker's script reads them. A door delivery Budbee refuses under its
 number alone ends as `input_required` for the link.
 
 Budbee's messages carry a `bdb.ee` short link, which does not name the parcel, so it is not a

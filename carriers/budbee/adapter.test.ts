@@ -6,7 +6,8 @@ import { NOOP_RECORDER, type StepRecord } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter } from './adapter.js';
 import { budbeeReplyShape } from './parser.js';
-import { statusMap } from './status.js';
+import { receivedFrom, statusMap } from './status.js';
+import statuses from './statuses.json' with { type: 'json' };
 
 const number = '9900000000017';
 const code = 'synthetic-link-code';
@@ -187,6 +188,43 @@ describe('Budbee', () => {
     const delivered = await tracker({ [META]: meta('DELIVERY'), [ORDER]: envelope(order({ status: { state: 'Delivered', date: '2031-04-18T17:00:00Z' }, events: null })) }).track(door);
     expect(delivered).toMatchObject({ current_stage: 'delivered', delivered_at: '2031-04-18T17:00:00Z', events: [{ stage: 'delivered' }] });
     expect(delivered).not.toHaveProperty('expected_delivery');
+  });
+
+  it('keeps a hidden door delivery’s messages in known words, and dates the parcel’s receipt by its own', async () => {
+    const say = (date: string, message: string, sender = 'Budbee') => ({ date, sender, message, icon: 'PRIVATE' });
+    const receipt = say('2031-04-17T16:45:10.000Z', 'Vi har mottagit ditt paket från **Example Merchant**');
+    const others = [say('2031-04-16T10:00:05.000Z', 'Vi har fått information om en kommande leverans', 'Example Merchant'),
+      say('2031-04-16T10:00:05.000Z', 'Robin, we call you on *****'), say('2031-04-17T17:00:00.000Z', 'Vi har mottagit ditt paket från Robin')];
+    const hidden = (events: unknown, changes: Record<string, unknown> = {}) => order({ authorized: false, consumer: masked().consumer, address: { countryCode: 'SE', city: HIDDEN },
+      status: { state: 'NotStarted', date: '2031-04-16T13:20:30.000Z' }, orderLocation: { parcelsPickedUpFromMerchant: true }, events, ...changes });
+    const read = (payload: unknown, link?: string) => tracker({ [META]: meta('DELIVERY'), [ORDER]: envelope(payload) }).track(link);
+    const received = { time: '2031-04-17T16:45:10Z', description: 'Vi har mottagit ditt paket från Example Merchant', stage: 'accepted', stage_source: 'carrier_map' };
+    const notice = { time: '2031-04-16T10:00:05Z', description: 'Vi har fått information om en kommande leverans', stage: 'registered', stage_source: 'carrier_map' };
+    const result = await read(hidden([receipt, ...others]));
+    expect(result).toMatchObject({ current_stage: 'accepted', last_status_text: received.description, last_update: received.time, history_truncated: true });
+    expect(result.events).toEqual([received, notice]);
+    expect(JSON.stringify(result)).not.toMatch(/Robin|PRIVATE/);
+    // `NotStarted` keeps the date it began at: without the receipt the pickup from the shop has none.
+    const undated = await read(hidden(others));
+    expect(undated).toMatchObject({ current_stage: 'accepted', last_status_text: 'Picked up from the merchant', last_update: null, summary_only: true, events: [notice] });
+    // On its way, the state leads and the receipt is a scan before it.
+    const riding = await read(hidden([receipt, ...others], { status: { state: 'OnRouteDelivery', date: '2031-04-18T15:00:00.000Z' } }));
+    expect(riding.events?.map(event => [event.time, event.stage])).toEqual([
+      ['2031-04-18T15:00:00Z', 'out_for_delivery'], [received.time, 'accepted'], [notice.time, 'registered'],
+    ]);
+    // A link Budbee takes opens the free text too, and adds nothing to what the known words tell.
+    const linked = await read(order({ events: [receipt, say('2031-04-17T18:00:00.000Z', 'We come tomorrow')] }), door);
+    expect(linked.events?.map(event => event.stage)).toEqual(['out_for_delivery', undefined, 'accepted']);
+    // The recipient's own return keeps its state alone: a receipt from a shop is none of its steps.
+    expect((await read(hidden([receipt], { consignment: { type: 'RETURN' } }))).events).toEqual([]);
+  });
+
+  it('reads the receipt in every language of the tracker', () => {
+    for (const { wording, stage } of statuses.entries.filter(entry => entry.wording?.includes('…'))) {
+      expect(statusMap.stage(null, wording!.replace('…', 'Example Merchant')), wording).toBe(stage);
+      expect(receivedFrom(wording!.replace('…', 'Example Merchant')), wording).toBe('Example Merchant');
+    }
+    expect(receivedFrom('We have received your parcel')).toBeNull();
   });
 
   it('reads a locker parcel by its number alone, and asks for no history', async () => {

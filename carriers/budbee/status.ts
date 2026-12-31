@@ -42,8 +42,23 @@ export function stateText(type: BudbeeOrderType, state: string): string {
   return TEXTS[stateCode(type, state)] ?? words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** Budbee's lockers run on Instabox's system, so the words of its tracker are read in a locker parcel's history. */
+// "We have received your parcel from {merchant}" in each language of the tracker's script.
+const RECEIVED = [
+  /^Vi har mottagit ditt paket från (.+)$/iu, /^Vi har modtaget din pakke fra (.+)$/iu, /^Vi har mottatt pakken din fra (.+)$/iu,
+  /^Olemme vastaanottaneet tilauksesi kaupasta (.+)$/iu, /^We hebben je aankopen van (.+) ontvangen$/iu, /^We have received your parcel from (.+)$/iu,
+];
+
+/** The shop Budbee says it received the parcel from, or null for any other message. */
+export function receivedFrom(wording: string): string | null {
+  return RECEIVED.map(pattern => pattern.exec(wording)?.[1]).find(Boolean) ?? null;
+}
+
+/**
+ * Budbee's lockers run on Instabox's system, so the words of its tracker are read in a locker parcel's history. A door
+ * delivery's messages open with the shop's notice in the same words, then tell the receipt in Budbee's own.
+ */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code && Object.hasOwn(STAGES, code) ? STAGES[code] : code ? undefined : instabox.stage(null, wording)),
+  stage: (code, wording) => (code && Object.hasOwn(STAGES, code) ? STAGES[code] : code ? undefined
+    : receivedFrom(wording) ? 'accepted' : instabox.stage(null, wording)),
   gaps: [],
 };

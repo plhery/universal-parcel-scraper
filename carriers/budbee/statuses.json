@@ -35,6 +35,12 @@
     {"code": "DELIVERY/ReturnedToTerminal", "stage": "in_transit", "confirmedBy": "bundle", "note": "State of a door order in the tracker's script."},
     {"code": "DELIVERY/ReturnedToMerchant", "stage": "returned", "confirmedBy": "bundle", "note": "State of a door order in the tracker's script. The end of a consumer return, which reads `delivered`."},
     {"wording": "Delivered to neighbour", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "Status label in the tracker's script."},
-    {"wording": "Ready to be picked up", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "Status label in the tracker's script for a locker parcel."}
+    {"wording": "Ready to be picked up", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "Status label in the tracker's script for a locker parcel."},
+    {"wording": "Vi har mottagit ditt paket från …", "stage": "accepted", "language": "sv", "confirmedBy": "live", "note": "Message of a door delivery, with the shop's name after it."},
+    {"wording": "Vi har modtaget din pakke fra …", "stage": "accepted", "language": "da", "confirmedBy": "bundle", "note": "Message of the tracker's script, with the shop's name in it."},
+    {"wording": "Vi har mottatt pakken din fra …", "stage": "accepted", "language": "nb", "confirmedBy": "bundle", "note": "Message of the tracker's script, with the shop's name in it."},
+    {"wording": "Olemme vastaanottaneet tilauksesi kaupasta …", "stage": "accepted", "language": "fi", "confirmedBy": "bundle", "note": "Message of the tracker's script, with the shop's name in it."},
+    {"wording": "We hebben je aankopen van … ontvangen", "stage": "accepted", "language": "nl", "confirmedBy": "bundle", "note": "Message of the tracker's script, with the shop's name in it."},
+    {"wording": "We have received your parcel from …", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "Message of the tracker's script, with the shop's name in it."}
   ]
 }
