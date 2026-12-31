@@ -134,17 +134,19 @@ export function roundCodeOnFailedAttempt(code: string, description = ''): boolea
 
 // JD Logistics's parcel at its delivery station, before a courier has it: "您的快件已到达【…站】，电话：…".
 const AT_STATION = /^您的(?:生鲜|医药冷链)?快件已(?:到达|抵达)【[^【】]{1,60}(?:站|营业部)】(?:[，,](?:联系)?电话[：:][^，,。]{0,40})?[。.]?$/u;
+// The box it travels in, taken in at one of its sorting centers: "<center>分拣中心已收箱，箱号…".
+const BOX_TAKEN_IN = /分拣中心已收箱[，,]\s*箱号/u;
 
 /**
  * The stage of a scan in Chinese filed under the delivery round's code whose words end the round or come before it:
  * China Post's attempt that found no full address ("收件人详细地址待确认，待…与收件人再次联系"), and JD Logistics's delivery of
  * fresh goods ("您的生鲜快件已送达，签收后…"), its courier who could not reach the recipient and names another day, the
- * new time agreed with them, and its arrival at the delivery station.
+ * new time agreed with them, and its arrival at a sorting center or at the delivery station.
  */
 export function chineseStageUnderRound(code: string, description = ''): Stage | undefined {
   if (SUB_STAGES[code] !== 'out_for_delivery') return undefined;
   const wording = description.trim();
-  if (AT_STATION.test(wording)) return 'in_transit';
+  if (AT_STATION.test(wording) || BOX_TAKEN_IN.test(wording)) return 'in_transit';
   const stage = chineseFinalStage(wording);
   return stage === 'delivered' || stage === 'failed_attempt' || stage === 'in_transit' ? stage : undefined;
 }
