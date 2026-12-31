@@ -1272,8 +1272,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   }
   // A carrier's own site by its whole name, whatever its words name elsewhere: Mondial Relay's "Palau - solità i
   // Plegamans" is not in Palau.
-  const ownSite = HUBS.get(nameKey(text))?.find((hub) => hub.town && hub.latitude !== undefined && hub.longitude !== undefined
-    && hub.carriers?.some((carrier) => owners.includes(carrier)));
+  const ownSite = ownSiteOf(text, context, owners);
   if (ownSite) {
     return { text: true, place: { latitude: round(ownSite.latitude!), longitude: round(ownSite.longitude!), precision: 'city',
       country: ownSite.country, name: ownSite.town!, ...(ownSite.site ? { site: ownSite.site } : {}) } };
@@ -2311,6 +2310,23 @@ const AIR_CARGO_CARRIERS: ReadonlySet<string> = new Set([
  */
 function airportCode(data: Gazetteer, code: string): Airport | undefined {
   return /^[A-Z]{3}$/.test(code) && code !== 'USA' && !FACILITY_WORDS.has(code.toLowerCase()) ? data.airports.get(code) : undefined;
+}
+
+/** Lines that copy SwiftX's scans into their own record, in SwiftX's words: on a parcel in the United States, SwiftX's sites in `hubs.json` are theirs too. */
+const SWIFTX_RELAYS: ReadonlySet<string> = new Set([
+  'benben', 'cne', 'dhlink', 'huahan', 'jcex', 'js-express', 'kun-express', 'pwb', 'rongding', 'shengao', 'sxw-express',
+  'techlink', 'wanbexpress', 'yilong-logistics',
+]);
+
+/**
+ * A carrier's own site in `hubs.json` by its whole name, with its town and point. A hub's or a warehouse's ZIP Code
+ * can follow the name: "LAX HUB 91752" is SwiftX's "LAX HUB".
+ */
+function ownSiteOf(text: string, countries: readonly string[], carriers: readonly string[]): Hub | undefined {
+  const own = countries.includes('US') && carriers.some((carrier) => SWIFTX_RELAYS.has(carrier)) ? [...carriers, 'swiftx'] : carriers;
+  const name = AIRPORT_HUB.test(text) ? text.replace(/\s+\d{5}$/, '') : text;
+  return HUBS.get(nameKey(name))?.find((hub) => hub.town && hub.latitude !== undefined && hub.longitude !== undefined
+    && hub.carriers?.some((carrier) => own.includes(carrier)));
 }
 
 /** iMile Brazil's centres by the state they are in and a number: "RDC-SP2", "DC-MT2", "CDC-SP". */
