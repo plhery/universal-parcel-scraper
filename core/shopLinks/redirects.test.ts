@@ -146,6 +146,27 @@ describe('mailing tools\' click redirects', () => {
     expect(shopTrackingLink('https://secure.dhlecommerce.nl/lnk/AUkAAAbcDEF/1/ox7LabcDEF/abcDEF', 'Volg je pakket')).toBeUndefined();
   });
 
+  it("reads the shop's page Omnisend's click link writes in base64, on any host, with no request", async () => {
+    const id = '0a1b2c3d4e5f0a1b2c3d4e5f';
+    const page = `https://shop.example/apps/parcelpanel?nums=${UPS}`;
+    const click = (address: string, fifth = id, host = 'mail.shop.example') => `https://${host}/ae/c/${`${id}/`.repeat(4)}${fifth}/${btoa(address)}?sig=${'0f'.repeat(32)}`;
+    const uuid = '0a1b2c3d-4e5f-4a1b-8c3d-4e5f0a1b2c3d';
+    expect(btoa(page)).toMatch(/=$/);
+    for (const link of [click(page), click(page, uuid), click(page).replace(/=+\?/, '%3D?'), click(page).replace(/=*\?.*/, '')]) {
+      expect(carriedLink(link), link).toBe(page);
+      expect(shopTrackingLink(link, 'Track'), link).toMatchObject({ platform: 'parcelpanel' });
+      const { urls, fetcher } = recording({});
+      await expect(resolveShopTrackingLink({ platform: 'redirect', url: link }, { fetcher }), link).resolves.toMatchObject({ status: 'resolved', parcels: [{ trackingNumber: UPS, carrier: 'ups' }] });
+      expect(urls()).toEqual([]);
+    }
+    // Every link of the email has this shape: the shop's own pages are no parcel's.
+    expect(shopTrackingLink(click('https://shop.example/collections/new'), 'Shop now')).toBeUndefined();
+    // Fewer ids, another path or a last segment that is no address is no such link.
+    for (const other of [click(page).replace(`${id}/`, ''), click(page).replace('/ae/c/', '/ae/d/'), click(page, 'shop'), click('mailto:a@shop.example')]) {
+      expect(carriedLink(other), other).toBeUndefined();
+    }
+  });
+
   it('hands back the address a link writes into itself, two levels in, with no words and no request', () => {
     const base64 = (text: string) => btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     const dhl = `https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=${DHL}`;

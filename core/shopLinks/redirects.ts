@@ -8,8 +8,8 @@
  * Such a link is taken only with its words, and only when they read like tracking or like viewing the order and
  * nothing in it reads like unsubscribing. Its redirects are followed with no cookie and no body read, up to the first address that is no
  * mailing tool's: that page is never loaded. A redirect to an address that reads like unsubscribing or managing mail,
- * as Salesforce's subscription centre, ends there without requesting it. Amazon SES, the `/lnk/` links and parcelLab's counter write the address
- * into the link, which is read with no request; a shop platform's page so written is that platform's link, words or not.
+ * as Salesforce's subscription centre, ends there without requesting it. Amazon SES, the `/lnk/` links, Omnisend's `/ae/c/` on the sender's
+ * host and parcelLab's counter write the address into the link, which is read with no request; a shop platform's page so written is that platform's link, words or not.
  * A carrier's short link that writes its parcel's code, as Airmee's `airm.ee`, is read the same way (shortLinks.ts).
  * One that redirects to the parcel's page, as Budbee's or Zara's delivery link, is followed like a click redirect, words or not.
  */
@@ -36,7 +36,7 @@ function clickRedirect(url: URL): boolean {
     || (under(host, 'list-manage.com') && /^\/track\/click\/?$/i.test(path)) // Mailchimp
     || /(?:^|\.)klclick\d*\.com$/.test(host) // Klaviyo
     || ((/^(?:click|cl)\./.test(host) || under(host, 'exct.net')) && url.searchParams.has('qs')) // Salesforce Marketing Cloud
-    || carriedDestination(url) !== undefined // Amazon SES
+    || carriedDestination(url) !== undefined // Amazon SES, Omnisend
     || /^\/_t\/c\/./.test(path) // Shopify
     || (under(host, 'attentivemail.com') && /^\/e\/c\/./.test(path)) // Attentive
     || SPARKPOST_CLICK.test(path) // SparkPost, Narvar
@@ -45,11 +45,12 @@ function clickRedirect(url: URL): boolean {
 
 // A `/lnk/` link ends with its address in URL-safe base64, which starts `aHR0` for "http":
 // `secure.dhlecommerce.nl/lnk/<token>/1/<token>/aHR0cHM6Ly9teS5kaGxlY29tbWVyY2UubmwvZ28tdHJhY2stdHJhY2U_…`.
-const BASE64_CARRIED = /^\/lnk\/[\w-]+\/\d+\/[\w-]+\/(aHR0[\w-]+)=*\/?$/;
+// So does Omnisend's, after five ids of 24 hexadecimal digits or a UUID: `/ae/c/<id>/<id>/<id>/<id>/<id>/aHR0…?sig=…`.
+const BASE64_CARRIED = /^\/(?:lnk\/[\w-]+\/\d+\/[\w-]+|ae\/c(?:\/(?:[\da-f]{24}|[\da-f-]{36})){5})\/(aHR0[\w-]+)(?:=|%3[Dd])*\/?$/;
 
 /**
  * The address a link writes into itself: Amazon SES' `…awstrack.me/L0/<the address, escaped>/1/…`, or `/CL0/…` on the sender's host, a `/lnk/`
- * link's, in base64 as its last segment, parcelLab's counter's, in its `to`, and the parcel page of a carrier's short
+ * link's or Omnisend's, in base64 as its last segment, parcelLab's counter's, in its `to`, and the parcel page of a carrier's short
  * link, as Airmee's.
  */
 export function carriedDestination(url: URL): URL | undefined {
