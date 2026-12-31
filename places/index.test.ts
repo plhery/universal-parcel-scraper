@@ -670,14 +670,16 @@ describe('locatePlace', () => {
   });
 
   it("puts SwiftX's hubs and warehouses in their towns, on its parcels and those of the lines that copy its scans", () => {
-    const swiftx = (carrier: string) => placesForEvents(['LAX HUB', 'LA_TOK Warehouse', 'EWR HUB', 'EWR_PHL Warehouse', 'LAX HUB 91752'],
+    const swiftx = (carrier: string) => placesForEvents(['LAX HUB', 'EWR HUB', 'EWR_PHL Warehouse', 'LAX HUB 91752'],
       { destinationCountry: 'US', carriers: [carrier] }).map((found) => found?.name);
-    expect(swiftx('swiftx')).toEqual(['Eastvale', 'Tok', 'Carteret', 'Riverton', 'Eastvale']);
-    expect(swiftx('js-express')).toEqual(['Eastvale', 'Tok', 'Carteret', 'Riverton', 'Eastvale']);
+    expect(swiftx('swiftx')).toEqual(['Eastvale', 'Carteret', 'Riverton', 'Eastvale']);
+    expect(swiftx('js-express')).toEqual(['Eastvale', 'Carteret', 'Riverton', 'Eastvale']);
+    // A warehouse no public page puts in a town is in the country, not at Tok in Alaska.
+    expect(placesForEvents(['LA_TOK Warehouse'], { destinationCountry: 'US', carriers: ['js-express'] })[0]).toMatchObject({ precision: 'country', country: 'US' });
     // Such a line's own parcel elsewhere never was in one.
     expect(placesForEvents(['LAX HUB'], { destinationCountry: 'GB', carriers: ['cne'] })).toEqual([null]);
     // Another line's hub of the same name stays at the airport.
-    expect(swiftx('yunexpress')).toEqual(['Los Angeles', 'Tok', 'Newark', 'Philadelphia', 'Los Angeles']);
+    expect(swiftx('yunexpress')).toEqual(['Los Angeles', 'Newark', 'Philadelphia', 'Los Angeles']);
   });
 
   it('puts a code with an airport word, or with its country or state, at that airport', () => {
