@@ -554,13 +554,21 @@ describe('locatePlace', () => {
     expect(place('BLQ 0123', ['IT'])).toBeNull();
     // Nor a town that shares a station's letters: iMile's Italian "CAN 01", whose code is Guangzhou's airport, is not
     // Çan, in Turkey.
+    // On iMile's own parcel it is one of its stations, somewhere in Italy.
     expect(placesForEvents(['Milan center', 'CAN 01'], { destinationCountry: 'IT', carriers: ['imile'] })).toEqual([
-      expect.objectContaining({ country: 'IT', name: 'Milan' }), null]);
+      expect.objectContaining({ country: 'IT', name: 'Milan' }), expect.objectContaining({ country: 'IT', precision: 'country' })]);
     expect(place('CAN 01', ['IT', 'TR'])).toBeNull();
     // Copied by a carrier from China, it is no station of Guangzhou's once the parcel is in Italy, and one before it leaves.
     expect(placesForEvents(['Shenzhen', 'Milan center', 'CAN 01', 'CAN 01'], { destinationCountry: 'IT', carriers: ['four-px'] })
       .map((found) => found?.name ?? null)).toEqual(['Shenzhen', 'Milan', null, null]);
     expect(placesForEvents(['Shenzhen', 'CAN 01', 'Milan center'], { destinationCountry: 'IT', carriers: ['four-px'] })[1]).toMatchObject({ country: 'CN' });
+    // iMile's Italian stations whose town reviews print are in that town, on its parcels and those it delivers for others.
+    const italy = (texts: string[], carriers: string[], destinationCountry = 'IT') =>
+      placesForEvents(texts, { destinationCountry, carriers }).map((found) => found && [found.name ?? null, found.site ?? null, found.precision]);
+    expect(italy(['ROM 07', 'ACI 01', 'NAP01-Local', 'MON 02', 'BLQ 01'], ['imile'])).toEqual([
+      ['Roma', null, 'city'], ['Roma', 'Acilia', 'city'], ['Napoli', null, 'city'], ['Italy', null, 'country'], ['Bologna', null, 'city']]);
+    expect(italy(['ROM 07', 'MON 02'], ['four-px'])).toEqual([['Roma', null, 'city'], null]);
+    expect(italy(['ROM 07', 'MON 02'], ['imile'], 'FR')).toEqual([null, null]);
     // J&T Express Germany's depot in Bavaria is in no town called Bay: it is in Bavaria, on a parcel in Germany.
     expect(place('C.BAY018', ['DE'])).toMatchObject({ country: 'DE', precision: 'country', region: 'BY' });
     expect(place('BAY018', ['DE'])).toMatchObject({ country: 'DE', region: 'BY' });

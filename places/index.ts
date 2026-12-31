@@ -1299,8 +1299,12 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
     return { text: true, place: { latitude: round(hubPoint.latitude), longitude: round(hubPoint.longitude), precision: 'city',
       country: alone.country, name: alone.town, ...(hubAirport ? { site: hubAirport.name } : alone.site ? { site: alone.site } : {}) } };
   }
+  const italian = imileItalyStation(text, context, carriers);
+  if (italian) return italian;
   const station = stationPlace(data, text, context, carriers);
   if (station) return station;
+  // iMile's other Italian stations, whose letters fit several towns ("MON 02"), are in Italy.
+  if (carriers.includes('imile') && context.includes('IT') && IMILE_ITALY_STATION.test(text)) return countryPlace(data, 'IT', true);
   // A station code no airport places names no town either: iMile's Italian "CAN 01" is not Çan, in Turkey.
   const depot = germanDepotPlace(data, text, context);
   if (depot) return depot;
@@ -2273,6 +2277,24 @@ const AIRPORT_HUB = /^(?:(?:[A-Z]{2,3}_)?([A-Z]{3})[\s_-]+(?:HUB|Hub|WAREHOUSE|W
 const AIRPORT_GATEWAY = /^([A-Z]{2}) ([A-Z]{3}) [Gg]ateway(?: \p{L}+)?$/u;
 // "ORD USPS ISC": USPS's international service centre at the airport its code names.
 const USPS_SERVICE_CENTRE = /^([A-Z]{3}) USPS ISC$/;
+
+// iMile's Italian stations, by the first letters of their town and a number, "ROM 07", "NAP01-Local".
+const IMILE_ITALY_STATION = /^([A-Z]{3}) ?\d{2}(?:-Local)?$/;
+// Those that reviews print with their town (https://it.trustpilot.com/reviews/6b2935b47a765e11ad0ddfa4,
+// https://it.trustpilot.com/reviews/6b215ebff5fae31f54c31993, https://it.trustpilot.com/reviews/6b1676de5db5a7a25ee2d763).
+const IMILE_ITALY_TOWNS: Readonly<Record<string, EventPlace>> = {
+  ROM: { latitude: 41.893, longitude: 12.483, precision: 'city', country: 'IT', name: 'Roma' },
+  ACI: { latitude: 41.783, longitude: 12.365, precision: 'city', country: 'IT', name: 'Roma', site: 'Acilia' },
+  NAP: { latitude: 40.836, longitude: 14.249, precision: 'city', country: 'IT', name: 'Napoli' },
+};
+// Lines whose parcels iMile delivers in Italy, which copy its scans.
+const IMILE_ITALY_RELAYS: ReadonlySet<string> = new Set(['four-px', 'js-express', 'wanbexpress', 'yanwen', 'yunexpress']);
+
+/** The town of an iMile station in Italy whose letters reviews prove, on a parcel in Italy, ahead of an airport of those letters. */
+function imileItalyStation(text: string, countries: readonly string[], carriers: readonly string[]): Located | null {
+  const town = countries.includes('IT') ? IMILE_ITALY_TOWNS[IMILE_ITALY_STATION.exec(text)?.[1] ?? ''] : undefined;
+  return town && carriers.some((carrier) => carrier === 'imile' || IMILE_ITALY_RELAYS.has(carrier)) ? { text: true, place: town } : null;
+}
 
 /**
  * The town of a station a carrier names by an airport's code and a number, as iMile names its

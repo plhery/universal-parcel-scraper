@@ -498,7 +498,9 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   location of that country answers to them.
 - A station named by an airport's code and a number, as iMile names its Italian ones ("BLQ
   01"), is in that airport's town, when the parcel is in the airport's country. Elsewhere the
-  code places nothing, not even a town whose name is its letters ("CAN 01" is not Çan). A depot
+  code places nothing, not even a town whose name is its letters ("CAN 01" is not Çan). iMile's own letters
+  name the town, not an airport: those reviews print ("ROM 07", "ACI 01" for Acilia, "NAP01-Local") are in that
+  town, also on the lines whose parcels it delivers there, and its others are Italy on its parcels in Italy. A depot
   code of J&T Express Germany's, a state's usual letters and a number with or without "C." ("C.BAY018", "BAY018",
   Bavaria's), is Germany, with the state in `region`, on a parcel in Germany, and nothing elsewhere. Its hubs whose
   town its job posts give are rows of `hubs.json` ("Dusseldorf HUB" is in Langenfeld).
