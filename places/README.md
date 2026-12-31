@@ -369,6 +369,27 @@ The gazetteer loads once per process, from the packaged asset. `preloadPlaces()`
 ahead of the first lookup. Results are cached in memory; consumers decide whether to
 persist them or serve a parcel when place resolution fails.
 
+## Collection points
+
+`pointPlace(point, { countries })` is the town of a collection point, by its name and address on lines
+of their own: "Tabac Exemple\n1 Rue Exemple\n63300 THIERS" is in Thiers. The scan that says a parcel
+waits there often names the depot it left, or the country alone. It gives `null` rather than a town another can be meant by:
+
+- A postcode tells the town from its namesakes: `postcode-areas.json` says where the postcodes that
+  start alike are, and the town has to be there. A postcode that starts like none of a country's is
+  another country's, and no other word of the address is read for the town once one led nowhere.
+- The countries given are the likely ones, or the address ends with its own. A postcode can fit any of them, an
+  address without one only the first, and two that both have such a town give none: give one country where it is known.
+  Two letters at the end are no country where addresses close with a state or a province ("Vitória, ES").
+- Without a postcode the town must be the only one of its name in the country, hamlets fifty times
+  smaller than a city aside. A province that closes the address after its town ("Ripollet, Barcelona") is not the
+  town, nor is one written before it ("İstanbul, Gebze").
+- `EVERY_LOCALITY` lists the countries whose every postal locality the gazetteer has. Elsewhere a village can
+  share the name of a town, so the town needs 5,000 people beside a postcode or a province, and 20,000 without, or
+  where `postcode-areas.json` has no area (Greece, Kazakhstan) or a rough one (`ROUGH_AREAS`: many postcodes of
+  Russia and Ukraine are misplaced in the source).
+- A Chinese address gives none: it starts with the province and city, and its scans name them too.
+
 ## Clocks
 
 `placeTimeZone` gives the zone a place keeps its clock on: its country's, or in a country of
@@ -600,6 +621,10 @@ codes: each district's middle, and the largest town near it, a tenfold populatio
 `node scripts/generate-at-postcodes.mjs` builds `at-postcodes.json`: each postcode's town from the
 regulator RTR's [open data](https://www.rtr.at/rtr/service/opendata/OpenData.de.html), its point from the GeoNames AT
 postal codes. A district's name after its town's ("Graz-Andritz") is left out.
+`node scripts/generate-postcode-areas.mjs` builds `postcode-areas.json` from the GeoNames postal codes of
+29 countries: the middle of the postcodes that share their first two digits (three in Russia and the United States), and of
+those that share three where two are spread wide (four in Portugal), and how far from it the farthest lies, misplaced
+ones aside.
 Then run `node scripts/generate-region-towns.mjs`: the carrier catalog keeps
 the towns of a few US states and Canadian provinces from it. `npm run test:generated`
 checks this projection.

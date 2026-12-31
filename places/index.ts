@@ -13,9 +13,11 @@ import subdivisionData from './subdivisions.json' with { type: 'json' };
 import { CHINESE_CITY_CODES } from './chineseCityCodes.js';
 import { nameKey, nameKeys } from './names.mjs';
 import { COUNTRY_CODES } from './alpha3.js';
+import { placeOfPoint, type NamedTown, type PointHints } from './pointPlace.js';
 import { REGION_CLOCK_COUNTRIES, mainZone, otherRegionZones, pointZone, regionZone, splitRegionZone } from './zones.js';
 
 export { carrierHomeZone, dateLocalClocks, type ZoneBasis } from './clocks.js';
+export type { PointHints } from './pointPlace.js';
 
 /** Where a scan happened, as precisely as its free-text location allows. */
 export interface EventPlace {
@@ -375,6 +377,16 @@ function countryPlaces(country: string): readonly number[] {
     });
   }
   return data.byCountry.get(country) ?? [];
+}
+
+/** Every town of a country that goes by exactly this name, its spelling aside: "ST ETIENNE" gives each Saint-Étienne of France. */
+function townsNamed(name: string, country: string): NamedTown[] {
+  const data = gazetteer();
+  const key = nameKey(name);
+  const found = new Set([key, saintsWritten(key)].flatMap((written) => data.keys.get(written) ?? []).map((entry) => (entry < 0 ? ~entry : entry)));
+  return [...found].filter((index) => data.codes[data.country[index]!] === country).map((index) => ({
+    latitude: data.latitude[index]!, longitude: data.longitude[index]!, precision: 'city', country, name: data.names[index]!, thousands: data.population[index]!,
+  }));
 }
 
 /** How far a point is from a country: from the nearest of its towns. */
@@ -1015,6 +1027,11 @@ export function locatePlace(location: string | null | undefined, hints: PlaceHin
   const found = locateGlossed(location, hints);
   // Alone, a name two towns of a country share alike says neither.
   return found && !found.twins ? found.place : null;
+}
+
+/** Where a collection point is, by its name and address on lines of their own, or null when its town is not certain. */
+export function pointPlace(point: string | null | undefined, hints: PointHints = {}): EventPlace | null {
+  return placeOfPoint(point, hints, { townsNamed, locatePlace });
 }
 
 // A Chinese site's name with its English after it in brackets, as Cainiao writes its sites abroad:

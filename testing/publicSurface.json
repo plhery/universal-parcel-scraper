@@ -429,6 +429,7 @@
       "nameExchangeOffices",
       "placeTimeZone",
       "placesForEvents",
+      "pointPlace",
       "preloadPlaces",
       "restoreLostLetters",
       "splitRegionTownZone"
@@ -437,6 +438,7 @@
       "EventPlace",
       "EventPoint",
       "PlaceHints",
+      "PointHints",
       "ZoneBasis"
     ]
   },

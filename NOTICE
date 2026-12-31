@@ -39,8 +39,8 @@ license in core/transport/text-captcha-model/LICENSE and the corresponding dist
 folder. See that folder's README for provenance.
 
 The places gazetteer, the US ZIP Code areas (places/zipcodes.json), the British
-postcode districts (places/gb-postcodes.json) and the Austrian postcodes (places/at-postcodes.json)
-include GeoNames data (https://www.geonames.org),
+postcode districts (places/gb-postcodes.json), the Austrian postcodes (places/at-postcodes.json) and the
+postcode areas of 29 countries (places/postcode-areas.json) include GeoNames data (https://www.geonames.org),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 The Austrian postcodes' towns are open data of Rundfunk und Telekom
 Regulierungs-GmbH, RTR (https://www.rtr.at/rtr/service/opendata/OpenData.de.html).
