@@ -612,6 +612,21 @@ describe('locatePlace', () => {
     expect(sites('BR', 'correios')[5]).toBe('Luz');
   });
 
+  it("puts iMile Mexico's sites in the town they name in their airport's state, else in that airport's town", () => {
+    const mexico = (texts: string[], destinationCountry = 'MX', carrier = 'imile') =>
+      texts.map((text) => placesForEvents([text], { destinationCountry, carriers: [carrier] })[0]).map((found) => found && [found.name, found.precision]);
+    expect(mexico(['TGZ-OCOSINGO FRA.DS', 'TGZ-FRA YAJALON OCURRE.DS', 'MZT-Villa Union.DS', 'VER-Bruno Pagliai.HUB', 'QRO-Hercules.DS',
+      'HQ-MEX.DS', 'MEX- Centro Primero .PD.DS', 'SLC-San Antonio.HUB', 'AZC-Obrera PD.DS'])).toEqual([
+      ['Ocosingo', 'city'], ['Yajalón', 'city'], ['Villa Union', 'city'], ['Veracruz', 'city'], ['Querétaro', 'city'],
+      ['Mexico City', 'city'], ['Mexico City', 'city'], ['Mexico', 'country'], ['Mexico', 'country']]);
+    // Or in a town near it, in another state.
+    expect(mexico(['MEX-Naucalpan.DS', 'MEX-Ecatepec.DS', 'MEX-Toluca.DS'])).toEqual([['Naucalpan', 'city'], ['Ecatepec', 'city'], ['Toluca', 'city']]);
+    expect(mexico(['VER-Bruno Pagliai.HUB', 'SLC-San Antonio.HUB'], 'US')[0]).toBeNull();
+    // On a line's parcel that iMile delivers too, and on no other carrier's.
+    expect(mexico(['VER-Bruno Pagliai.HUB'], 'MX', 'yunexpress')).toEqual([['Veracruz', 'city']]);
+    expect(mexico(['VER-Bruno Pagliai.HUB'], 'MX', 'estafeta')).not.toEqual([['Veracruz', 'city']]);
+  });
+
   it("puts a line's hub named by an airport's code at that airport, where the parcel is", () => {
     expect(place('LAX HUB', ['US'])).toMatchObject({ country: 'US', name: 'Los Angeles', site: 'Los Angeles International Airport' });
     expect(place('EWR-HUB', ['CN', 'US'])).toMatchObject({ country: 'US', name: 'Newark', site: 'Newark Liberty International Airport' });

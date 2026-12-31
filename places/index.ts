@@ -1268,6 +1268,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   }
   const imileSite = carriers.includes('imile') && context.includes('BR') ? imileBrazilSite(text) : null;
   if (imileSite) return imileSite;
+  const mexican = context.includes('MX') && deliveredByImile(carriers) ? imileMexicoSite(data, text, carriers) : null;
+  if (mexican) return mexican;
   // iMile Brazil's distribution centre by its state, "RDC-BA1" in Bahia: the state is known, the town is not.
   const stateCode = carriers.includes('imile') && context.includes('BR') ? IMILE_BRAZIL_CENTRE.exec(text)?.[1] : undefined;
   if (stateCode && ADMIN_CODES.BR![stateCode]) {
@@ -2302,13 +2304,14 @@ const IMILE_ITALY_TOWNS: Readonly<Record<string, EventPlace>> = {
   ACI: { latitude: 41.783, longitude: 12.365, precision: 'city', country: 'IT', name: 'Roma', site: 'Acilia' },
   NAP: { latitude: 40.836, longitude: 14.249, precision: 'city', country: 'IT', name: 'Napoli' },
 };
-// Lines whose parcels iMile delivers in Italy, which copy its scans.
-const IMILE_ITALY_RELAYS: ReadonlySet<string> = new Set(['four-px', 'js-express', 'wanbexpress', 'yanwen', 'yunexpress']);
+// Lines whose parcels iMile delivers, which copy its scans.
+const IMILE_RELAYS: ReadonlySet<string> = new Set(['four-px', 'js-express', 'wanbexpress', 'yanwen', 'yunexpress']);
+const deliveredByImile = (carriers: readonly string[]) => carriers.some((carrier) => carrier === 'imile' || IMILE_RELAYS.has(carrier));
 
 /** The town of an iMile station in Italy whose letters reviews prove, on a parcel in Italy, ahead of an airport of those letters. */
 function imileItalyStation(text: string, countries: readonly string[], carriers: readonly string[]): Located | null {
   const town = countries.includes('IT') ? IMILE_ITALY_TOWNS[IMILE_ITALY_STATION.exec(text)?.[1] ?? ''] : undefined;
-  return town && carriers.some((carrier) => carrier === 'imile' || IMILE_ITALY_RELAYS.has(carrier)) ? { text: true, place: town } : null;
+  return town && deliveredByImile(carriers) ? { text: true, place: town } : null;
 }
 
 /**
@@ -2433,6 +2436,34 @@ function codedAirport(data: Gazetteer, rest: string, country: string | null): { 
 function townThousands(data: Gazetteer, airport: Airport): number {
   const places = [data.keys.get(nameKey(airport.code)) ?? []].flat().map((entry) => entry < 0 ? ~entry : entry);
   return Math.max(0, ...places.filter((index) => data.codes[data.country[index]!] === airport.country).map((index) => data.population[index]!));
+}
+
+// iMile Mexico's sites, by an airport's code and a name, a station ("DS") or a hub: "TGZ-OCOSINGO FRA.DS", "HQ-MEX.DS".
+const IMILE_MEXICO_SITE = /^(?:HQ-)?([A-Z]{3})(?:-\s*(.*?))?\s*(?:\.?PD)?\.(?:DS|HUB)$/;
+// Words of its names that are no town: a franchise, a pick-up point, a counter to collect from, a number.
+const IMILE_MEXICO_WORDS = /\b(?:FRA|OCURRE|PD)\b|\d+/gi;
+
+// As far from its airport as a site's town can be in another state: Toluca, "MEX-Toluca.DS", is 60 km from Mexico City.
+const IMILE_MEXICO_KM = 100;
+
+/**
+ * An iMile site in Mexico: the town its name gives, when it is in the state of the code's airport or near it ("TGZ-OCOSINGO
+ * FRA.DS" is Ocosingo, in Chiapas), else the airport's town ("VER-Bruno Pagliai.HUB" is Veracruz). With a code no
+ * Mexican airport has, a town of one name in Mexico, else Mexico: "SLC-San Antonio.HUB" is not in Texas.
+ */
+function imileMexicoSite(data: Gazetteer, text: string, carriers: readonly string[]): Located | null {
+  const [, code, name] = IMILE_MEXICO_SITE.exec(text) ?? [];
+  if (!code) return null;
+  const airport = airportCode(data, code);
+  const hub = airport?.country === 'MX' ? airportTown(airport, carriers) : null;
+  const words = name?.replace(IMILE_MEXICO_WORDS, ' ').replace(/\s+/g, ' ').trim();
+  const town = words ? locate(words, { countries: ['MX'], carriers }, false) : null;
+  const state = (place: EventPlace) => regionNear('MX', place.latitude, place.longitude);
+  const towns = town ? [town.place, ...town.twins ?? []].filter((place) => place.country === 'MX' && place.precision === 'city') : [];
+  // Of towns that share the name, the one in the airport's state, then one near it; with no airport, only a name no other town has.
+  const named = town && (hub ? towns.find((place) => state(place) === state(hub.place)) ?? towns.find((place) =>
+    distanceKm(place.latitude, place.longitude, hub.place.latitude, hub.place.longitude) <= IMILE_MEXICO_KM) : !town.twins?.length && town.place.country === 'MX' && town.place.precision === 'city' ? town.place : undefined);
+  return named ? { place: named, text: true } : hub ? { place: hub.place, text: true } : countryPlace(data, 'MX', true);
 }
 
 /** The country a text names by its three-letter code alone ("ITA"), on a parcel in that country. */
