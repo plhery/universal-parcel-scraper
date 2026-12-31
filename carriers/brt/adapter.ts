@@ -97,7 +97,10 @@ export class BrtTracker {
         // result does not repeat the ID, so the shipment's parcel list must name it.
         const detail = await page(`${BASE}sped_det_show.hsm?lang=${lang}`, { referer: 'sped_numspe_par.htm', ChiSono: number,
           ClienteMittente: '', DataInizio: '', DataFine: '', RicercaChiSono: 'Ricerca', lang });
-        return readBrt(detail, number, await page(new URL(brtParcelListPath(detail, number), BASE).href));
+        const answer = readBrt(detail, number, await page(new URL(brtParcelListPath(detail, number), BASE).href));
+        // A label's barcode is longer than the parcel ID BRT answers under.
+        return /^\d{18}$/.test(raw.replace(/\s/g, ''))
+          ? { ...answer, result: { ...answer.result, canonical_tracking_number: number } } : answer;
       };
       let read = await shipment(language);
       // An Italian label the map cannot read may be a scan only the English labels stage.

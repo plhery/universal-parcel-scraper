@@ -47,6 +47,7 @@ const LINKS: Array<[carrier: CarrierId, kept: string, link: string]> = [
   ['brt', '000000000001', 'https://vas.brt.it/vas/sped_det_show.hsm?referer=sped_numspe_par.htm&Nspediz=000000000001&RicercaNumeroSpedizione=Ricerca&lang=en'],
   ['brt', 'BRT000000000001', 'https://vas.brt.it/vas/sped_det_show.hsm?referer=sped_numspe_par.htm&Nspediz=000000000001&RicercaNumeroSpedizione=Ricerca&lang=en'],
   ['brt', '000000000000001', 'https://vas.brt.it/vas/sped_det_show.hsm?referer=sped_numspe_par.htm&ChiSono=000000000000001&RicercaChiSono=Ricerca&lang=en'],
+  ['brt', '000000000000001008', 'https://vas.brt.it/vas/sped_det_show.hsm?referer=sped_numspe_par.htm&ChiSono=000000000000001&RicercaChiSono=Ricerca&lang=en'],
   ['brt', 'EOB00000000000000001', 'https://vas.brt.it/vas/sped_det_show.hsm?referer=sped_numspe_par.htm&ChiSono=EOB00000000000000001&RicercaChiSono=Ricerca&lang=en'],
   ['c-chez-vous', 'AB00000000175001', 'https://www.cchezvous.fr/suivi-colis/AB000000001--75001'],
   ['cdl', '0000000001', 'https://apps.cdldelivers.com/Tracking-Page/track?id=000000000-1'],

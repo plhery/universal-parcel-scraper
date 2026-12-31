@@ -19443,6 +19443,17 @@
     ]
   },
   {
+    "input": "102078100004530225",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "brt"
+    ],
+    "asked": [
+      "brt"
+    ]
+  },
+  {
     "input": "1021107502202813903809",
     "carrier": "unknown",
     "confidence": "low",
@@ -31156,6 +31167,17 @@
     ]
   },
   {
+    "input": "166999999999999993",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "brt"
+    ],
+    "asked": [
+      "brt"
+    ]
+  },
+  {
     "input": "1671778915",
     "carrier": "unknown",
     "confidence": "low",
@@ -32768,6 +32790,9 @@
     "candidates": [
       "spring-gds"
     ],
+    "preferred": [
+      "spring-gds"
+    ],
     "asked": [
       "spring-gds"
     ]
@@ -32852,10 +32877,29 @@
     ]
   },
   {
+    "input": "181199999999999982",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "spring-gds",
+      "brt"
+    ],
+    "preferred": [
+      "spring-gds"
+    ],
+    "asked": [
+      "spring-gds",
+      "brt"
+    ]
+  },
+  {
     "input": "181199999999999984",
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "spring-gds"
+    ],
+    "preferred": [
       "spring-gds"
     ],
     "asked": [

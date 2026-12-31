@@ -1,6 +1,6 @@
 # BRT
 
-Tracks shipment numbers, BRTcodes, BRT parcel IDs and `EOB` customer parcel IDs
+Tracks shipment numbers, BRTcodes, BRT parcel IDs, the barcodes of BRT's parcel labels and `EOB` customer parcel IDs
 through BRT's anonymous detailed event portal. Other shipment references use universal providers.
 Universal providers call it BRT Bartolini, its former company name, with the
 identifier type in brackets; those names are its aliases.
@@ -31,7 +31,7 @@ locker's scans, is asked for again in English, and stands if that fails. A
 delivery reads `Consegnata` in Italian and `Delivered` in English. A scan stored
 with one language's label takes the other's in place, at the same instant and place.
 
-Fifteen-digit parcel IDs, printed on the parcel label, go through the form's
+Fifteen-digit parcel IDs go through the form's
 parcel search, which only covers about the last two months. Its result page does
 not repeat the parcel ID, so a second request reads the shipment's own parcel
 list and the result is accepted only when that list names the requested ID.
@@ -40,6 +40,15 @@ asterisks; such an ID names it when its length and those digits agree.
 Fifteen digits opening 089, 166 or 179 rank BRT first (`brt-parcel-id-089`): every parcel of that
 shape the app saw scanned was BRT's, and about one in ten passes FedEx's check digit, which would
 otherwise put FedEx first.
+
+The barcode of a BRT parcel label has eighteen digits: the parcel ID, then the delivery zone and a check digit
+([BRT's shipping API](https://github.com/agservizi/gestiio/tree/fb5e01cc7ee060d976d28c141119a9870f0e30cf/documents/brt),
+in a shop's copy of its documentation, calls the barcode `parcelID` and its first fifteen digits `trackingByParcelID`).
+The adapter searches for the fifteen and names them as the parcel's own number (`canonical_tracking_number`).
+A parcel ID opens with the depot it left from, which keeps `brt-parcel-label` to first digits 0 to 2. The barcode's
+Luhn check digit passes for other senders' numbers too, so the rule only suggests BRT. It leaves out five digits
+and `0000`, the opening of [Ecoscooting](../ecoscooting/README.md)'s labels, and digits in groups: the label
+prints no number under its barcode, and a shorter number with a postcode after it can add up to eighteen digits.
 
 The page declares the whole shipment's weight beside its parcel count, so the
 result keeps it as the parcel's weight only for a shipment of one parcel.
@@ -216,7 +225,7 @@ tracking and recognition then ask for the shipment number, and take the page onl
 shipment's parcels names that year. The shipment is not found otherwise, as a number can come back in another year.
 
 The page a parcel's link opens depends on its number: the BRTcode page calls a shipment number and a
-parcel ID invalid, so twelve digits go to the shipment page as `Nspediz` and fifteen, or an `EOB` number, as
+parcel ID invalid, so twelve digits go to the shipment page as `Nspediz` and fifteen, a label's first fifteen or an `EOB` number, as
 `ChiSono`, the parameters of BRT's own form.
 
 Links to the shipment pages (`/vas/sped_…`) and the root of vas.brt.it name

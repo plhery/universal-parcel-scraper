@@ -684,6 +684,22 @@
       "note": "Made-up number in the shape of a later parcel for Italy that PostNL's international tracker answered: 1811 and fourteen digits. Its serial sits far beyond the range in use."
     },
     {
+      "number": "181199999999999982",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-31",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "spring-gds",
+          "brt"
+        ]
+      },
+      "note": "Made-up number in the same shape as the parcels for Italy under 1811, whose last digit also closes the barcode of a BRT parcel label. Its serial sits far beyond the range in use."
+    },
+    {
       "number": "7899999999999999999917",
       "role": "shipment",
       "evidence": "synthetic",

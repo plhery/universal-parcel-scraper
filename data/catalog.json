@@ -692,7 +692,8 @@
       },
       {
         "pattern": "^181\\d{15}$",
-        "confidence": "low"
+        "confidence": "low",
+        "preferred": true
       },
       {
         "pattern": "^78\\d{20}$",
@@ -4098,6 +4099,11 @@
       {
         "pattern": "^(?:\\d{15}|EOB\\d{17})$",
         "url": "https://vas.brt.it/vas/sped_det_show.hsm?referer=sped_numspe_par.htm&ChiSono={trackingNumber}&RicercaChiSono=Ricerca&lang=en"
+      },
+      {
+        "pattern": "^(\\d{15})\\d{3}$",
+        "number": "$1",
+        "url": "https://vas.brt.it/vas/sped_det_show.hsm?referer=sped_numspe_par.htm&ChiSono={trackingNumber}&RicercaChiSono=Ricerca&lang=en"
       }
     ],
     "trackingSearchUrl": "https://services.brt.it/en/tracking",
@@ -4154,6 +4160,12 @@
       {
         "pattern": "^EOB\\d{17}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^(?!\\d{5}0000)[0-2]\\d{17}$",
+        "confidence": "low",
+        "rawPattern": "^\\d{18}$",
+        "checksum": "luhn"
       }
     ]
   },

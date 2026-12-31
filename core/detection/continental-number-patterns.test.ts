@@ -64,6 +64,26 @@ describe('continental shipment candidates', () => {
     expect(isBrtTrackingNumber('eob99099100000000015')).toBe(false);
   });
 
+  it("asks BRT about the barcode of a parcel's label, by its check digit", () => {
+    for (const number of ['102078100004530225', '166999999999999993']) {
+      expect(isBrtTrackingNumber(number), number).toBe(true);
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['brt'], preferred: [] });
+      for (const countryHint of [undefined, 'IT', 'FR']) expect(recognitionAskedCarriers(number, { countryHint }), number).toEqual(['brt']);
+    }
+    // PostNL holds parcels for Italy under numbers of the same form, and its answer goes before BRT's.
+    const shared = recognitionCandidates('181199999999999982');
+    expect(shared.map(({ carrier }) => carrier)).toEqual(['spring-gds', 'brt']);
+    const known: RecognitionOutcome[] = shared.map((candidate) => ({ ...candidate, status: 'known', lastActivityAt: new Date().toISOString(), finished: false }));
+    expect(settleRecognition(known)).toEqual({ carrier: 'spring-gds', choices: [] });
+    // A shorter number and the postcode after it stay two things.
+    expect(parseTrackingInput('01509876543211 1010')).toMatchObject({ trackingNumber: '01509876543211' });
+    // Another check digit, an opening past BRT's depots, a digit fewer or more, and Ecoscooting's postcode and 0000.
+    for (const number of ['166999999999999994', '366999999999999999', '16699999999999999', '1669999999999999930', '280010000999999986']) {
+      expect(isBrtTrackingNumber(number), number).toBe(false);
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('brt');
+    }
+  });
+
   it('prioritizes documented bpost prefixes while preserving overlapping numeric candidates', () => {
     for (const number of ['323201000000000001', '323200000000000000000001', '329900000000000000000001']) {
       const detected = detectCarrierMatch(number);

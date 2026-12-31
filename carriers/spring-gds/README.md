@@ -193,9 +193,10 @@ it; everything user-facing says PostNL.
 - The international tracker also holds parcels for Italy under `181` and fifteen digits, a
   series no public source shows; the corpus holds made-up numbers in that shape. Its serial
   counts up, and parcels under both `1810` and `1811` have been answered, so the rule takes
-  any fourth digit. bpost and Ecoscooting take any eighteen digits, so `spring-gds-1810` only
-  suggests PostNL, and recognition asks PostNL about that series alone. Other eighteen-digit
-  numbers stay unasked.
+  any fourth digit. The barcodes of [BRT](../brt/README.md)'s parcel labels can open the same
+  way, so `spring-gds-1810` only suggests PostNL, first, as the parcel's origin: where both know a
+  number, the parcel is PostNL's. Recognition asks PostNL about that series alone.
+  Other eighteen-digit numbers stay unasked.
 - Parcels for Spain that InPost Spain delivers are also held under `78` and twenty digits,
   another series no public source shows; InPost Spain's page answers them as well. Austrian
   Post, USPS and Estafeta take twenty-two digits too, so `spring-gds-78` only suggests PostNL;

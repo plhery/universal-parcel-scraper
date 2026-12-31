@@ -51,6 +51,11 @@
       {
         "pattern": "^(?:\\d{15}|EOB\\d{17})$",
         "url": "https://vas.brt.it/vas/sped_det_show.hsm?referer=sped_numspe_par.htm&ChiSono={trackingNumber}&RicercaChiSono=Ricerca&lang=en"
+      },
+      {
+        "pattern": "^(\\d{15})\\d{3}$",
+        "number": "$1",
+        "url": "https://vas.brt.it/vas/sped_det_show.hsm?referer=sped_numspe_par.htm&ChiSono={trackingNumber}&RicercaChiSono=Ricerca&lang=en"
       }
     ],
     "searchUrl": "https://services.brt.it/en/tracking",
@@ -147,6 +152,13 @@
       "id": "brt-customer-parcel-id",
       "pattern": "^EOB\\d{17}$",
       "confidence": "low"
+    },
+    {
+      "id": "brt-parcel-label",
+      "pattern": "^(?!\\d{5}0000)[0-2]\\d{17}$",
+      "rawPattern": "^\\d{18}$",
+      "confidence": "low",
+      "checksum": "luhn"
     }
   ]
 }

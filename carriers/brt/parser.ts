@@ -17,12 +17,16 @@ import { API_LABELS } from '../dpd/status.js';
 import { DEPOT, isBrtCarrierDepot } from './depot.js';
 import { brtEnglishLabel, classifyBrtStatus, DPD_INTAKE, DPD_TRANSIT, isBrtClaim, startsBrtReturn } from './status.js';
 
-/** The identifier BRT's form takes: a shipment number typed after BRT's name is its twelve digits. */
+/**
+ * The identifier BRT's form takes. A shipment number typed after BRT's name is its twelve digits, and the
+ * eighteen digits of a parcel label's barcode open with the parcel ID.
+ */
 export function normalizeBrtNumber(raw: string): string {
   const number = raw.replace(/\s/g, '').toUpperCase();
   if (!isBrtTrackingNumber(number)) {
     throw new InvalidInputError('BRT', 'BRT requires a twelve-digit shipment number, fourteen-digit BRTcode or parcel ID');
   }
+  if (/^\d{18}$/.test(number)) return number.slice(0, 15);
   return /^BRT\d{12}$/.test(number) ? number.slice(3) : number;
 }
 

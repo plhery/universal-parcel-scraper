@@ -148,7 +148,8 @@
     {
       "id": "spring-gds-1810",
       "pattern": "^181\\d{15}$",
-      "confidence": "low"
+      "confidence": "low",
+      "preferred": true
     },
     {
       "id": "spring-gds-78",

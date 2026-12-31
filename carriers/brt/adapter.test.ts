@@ -161,6 +161,26 @@ describe('BRT direct tracking', () => {
     expect(absent).toHaveBeenCalledTimes(1);
   });
 
+  it("reads the barcode of a parcel's label as the parcel ID it opens with", async () => {
+    const parcelId = '290991000000015';
+    const label = '290991000000015998';
+    const list = parcelList.replaceAll(PARCEL_ID, parcelId);
+    expect(normalizeBrtNumber(label)).toBe(parcelId);
+    expect(normalizeBrtNumber(`${label.slice(0, 15)} ${label.slice(15)}`)).toBe(parcelId);
+    // Another check digit, length or opening is no label of BRT's.
+    for (const n of ['290991000000015999', label.slice(0, 17), label + '0', '390991000000015996']) expect(() => normalizeBrtNumber(n)).toThrow(InvalidInputError);
+    const answers = () => vi.fn<typeof fetch>().mockResolvedValueOnce(response(parcelPage)).mockResolvedValueOnce(response(list));
+    const fetcher = answers();
+    const result = normalizeCarrierResult(await new BrtTracker({ fetcher }).fetch(label));
+    expect(Object.fromEntries(new URLSearchParams(String(fetcher.mock.calls[0]![1]?.body)))).toMatchObject({ ChiSono: parcelId, RicercaChiSono: 'Ricerca' });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', canonical_tracking_number: parcelId });
+    // The parcel ID itself is the number asked, and the list must name it.
+    expect(await new BrtTracker({ fetcher: answers() }).fetch(parcelId)).not.toHaveProperty('canonical_tracking_number');
+    const other = vi.fn<typeof fetch>().mockResolvedValueOnce(response(parcelPage)).mockResolvedValueOnce(response(parcelList));
+    await expect(new BrtTracker({ fetcher: other }).fetch(label)).rejects.toMatchObject({ kind: 'schema' });
+    expect(await adapter(environment(answers())).recognize!(label)).toMatchObject({ known: true, finished: true });
+  });
+
   it('follows an EOB customer parcel ID through the same parcel search', async () => {
     const customerId = 'EOB99099199999999980';
     const list = parcelList.replace(`<td>${PARCEL_ID}</td></tr>`, `<td>${customerId}</td></tr>`);

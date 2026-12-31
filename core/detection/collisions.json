@@ -15795,5 +15795,13 @@
       "j-and-t-de"
     ],
     "reason": "E24Metro's fourteen hexadecimal characters can open with DE by chance. J&T Express Germany's rule asks for its own check digit and is offered in the countries it serves, E24Metro's in Canada, so each is asked where it delivers."
+  },
+  {
+    "shape": "181 and fifteen digits that pass the Luhn check",
+    "carriers": [
+      "brt",
+      "spring-gds"
+    ],
+    "reason": "PostNL's international tracker holds parcels for Italy under this series, which has the form of the barcode on a BRT parcel label. Direct tracking must confirm the carrier."
   }
 ]

@@ -1,4 +1,5 @@
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
+import { CHECKSUMS } from './checksums.js';
 import { ruleFits } from './rules.js';
 
 /**
@@ -11,9 +12,11 @@ export function isBrtCustomerParcelId(number: string): boolean {
 }
 
 /**
- * Complete identifiers accepted by BRT's shipment-number and parcel-label requests. A
- * rule's rawPattern reads `printed`, the number as typed, which defaults to the number.
+ * Complete identifiers accepted by BRT's shipment-number and parcel-label requests, with
+ * the check digit of a label's barcode. A rule's rawPattern reads `printed`, the number as
+ * typed, which defaults to the number.
  */
 export function isBrtTrackingNumber(number: string, printed = number): boolean {
-  return CARRIER_DEFINITIONS.brt.detectionRules.some(rule => ruleFits(rule, number, printed));
+  return CARRIER_DEFINITIONS.brt.detectionRules.some(rule => ruleFits(rule, number, printed)
+    && (rule.checksum === undefined || CHECKSUMS[rule.checksum](number)));
 }
