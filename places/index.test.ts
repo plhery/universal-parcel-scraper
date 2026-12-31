@@ -1285,6 +1285,9 @@ describe('locatePlace', () => {
       'Fpo, AE', 'APO AE', 'FPO, AP 96001', 'APO',
     ]) expect(place(location), location).toBeNull();
     expect(place('Warehouse 2024', ['CH'])).toBeNull();
+    // DHL eCommerce Poland writes towns: its two letters alone are no country the parcel is not known to be in.
+    expect(placesForEvents(['Zabrze', 'ML', 'PL'], { carriers: ['dhl-ecommerce-pl'], destinationCountry: 'PL' }).map((found) => found?.country ?? null))
+      .toEqual(['PL', null, 'PL']);
     expect(locatePlace(undefined)).toBeNull();
   });
 

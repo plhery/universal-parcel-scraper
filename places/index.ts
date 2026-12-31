@@ -1182,6 +1182,7 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   if (!text || militaryPostOffice(text) || (text === 'APO' && !hints.countries?.includes('CO'))) return null;
   const korean = koreanOffice(text, hints);
   if (korean) return locate(korean, { countries: ['KR'], carriers: hints.carriers ?? [] }, false);
+  if (unknownLetters(text, hints)) return null;
   const facility = facilityPlace(text);
   if (facility) return { place: facility, text: true };
   const centre = usCentre(text, hints);
@@ -1819,6 +1820,14 @@ const KOREAN_CITIES: Readonly<Record<string, string>> = { SL: 'Seoul', BS: 'Busa
 function koreanOffice(text: string, { carriers = [], countries = [] }: PlaceHints): string | undefined {
   const [, city, dot] = carriers.includes('korea-post') ? /^([A-Z]{2})(?:(\.)\s*|\s+)\p{L}/u.exec(text) ?? [] : [];
   return city && (dot || !countries.includes(city)) ? KOREAN_CITIES[city] : undefined;
+}
+
+// Carriers that write towns, whose two letters alone ("ML") stand for something other than a country.
+const TOWN_WRITERS = new Set(['dhl-ecommerce-pl']);
+
+/** Two letters alone on such a carrier's parcel, which name no country the parcel is not known to be in: not Mali. */
+function unknownLetters(text: string, { carriers = [], countries = [] }: PlaceHints): boolean {
+  return /^[A-Z]{2}$/.test(text) && !countries.includes(text) && carriers.some((carrier) => TOWN_WRITERS.has(carrier));
 }
 
 // A Royal Mail delivery office: "Stoke Newington DO".

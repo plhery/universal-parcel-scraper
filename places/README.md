@@ -187,7 +187,8 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   not Holland in Michigan, and "Luxembourg, LU" is the city. After a town the reader does not
   know, it is the country on a parcel there and in no country with a state of those letters:
   "Example Hub, SK" on a parcel to Slovakia is not in Saskatchewan. Alone, between empty fields
-  (",,,DE"), the code is the country. With no town at all, a
+  (",,,DE"), the code is the country, but on DHL eCommerce Poland's parcels, which write towns, only one the parcel
+  is known to be in ("ML" is not Mali). With no town at all, a
   code in brackets or after a space is no country on a parcel known to be elsewhere, and the
   scan gets no place, unless the parcel's other scans write their towns' countries so: "EXAMPLE
   TOWN LV" beside "DUIVEN NL" is in Latvia. MC and DO after a name that is no town of Monaco or
