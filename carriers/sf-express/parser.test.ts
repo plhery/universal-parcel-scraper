@@ -342,6 +342,11 @@ describe('SF Express public route parsing', () => {
     const delivery = scan('2026-01-06 09:00:00', '80', '755CB', 'Your express has been delivered');
     expect(placed(pickup, loaded, position, arrived, round, delivery)).toEqual([['80', 'Sample Station'], ['204', 'Sample Station'],
       ['31', 'Sample Station'], ['310', '样本市'], ['30', 'Sample Shop'], ['950', 'Sample Shop']]);
+    // A pickup that names its courier in the brackets is at its site too, and the remark keeps the courier.
+    const collected = { ...pickup, remark: 'The shipment has been collected by SF Express【样本人，tel：00000000000】' };
+    expect(placed(collected, loaded)).toEqual([['30', 'Sample Shop'], ['950', 'Sample Shop']]);
+    expect(placed(collected)).toEqual([['950', undefined]]);
+    expect(placed(scan('2026-01-05 03:00:00', '31', '972A', 'The shipment has arrived at 【IL,TEL AVIV Gateway】'))).toEqual([['31', 'IL,TEL AVIV Gateway']]);
     // Nothing is made up: another site of the same town, a truck's position and a locker name no site.
     const locker = scan('2026-01-06 08:30:00', '125', '755CC', 'The shipment has been placed to HIVE BOX. Please pick up your shipment at 【Sample Locker】 with the pickup code.');
     expect(placed(pickup, { ...position, zoneCode: '579' }, { ...arrived, zoneCode: '755CA' }, { ...round, zoneCode: '755CC' }, locker))

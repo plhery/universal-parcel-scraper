@@ -117,8 +117,8 @@ Budget: 45 s by default (max 60 s), including a 15 s TRAWL transport allowance.
   is placed at A, or by its site's code when SF leaves A empty. One with neither A nor B reads "on a flight", and the "Address："
   SF leaves empty after a service point abroad goes from the remark. A Chinese name stays as SF
   writes it, apart from the airport cities and airports abroad its flight remarks name only in Chinese, such
-  as 安克雷奇 for Anchorage, which read in English in the remark and the place. A remark about a courier or a signature
-  may name a person there, so it gives none, and neither does a delivered scan, a country code
+  as 安克雷奇 for Anchorage, which read in English in the remark and the place. A remark about a courier or a signature,
+  or one with a phone number there, may name a person, so it gives none, and neither does a delivered scan, a country code
   given twice ("AU,AU"), a node abroad SF names only by country, "CB" (cross-border), a role and a
   node code ("CN CB Subcontractor01AB"), or the time SF says it will next update the shipment
   ("at 【22日凌晨】").
