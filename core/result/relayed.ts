@@ -41,8 +41,8 @@ export function namedSigner(sentence: string): string {
 }
 
 const SITE = String.raw`([^【】（）()，,。；;：:]{2,100})`;
-// Opening hours after a point's name, "(08点00-19点00)", and what its brackets hold besides an address.
-const HOURS = String.raw`(?:\s*[（(][^（）()]*\d点[^（）()]*[)）])?`;
+// Opening hours or a telephone after a point's name, "(08点00-19点00)", "(服务热线00000000)", and what its brackets hold besides an address.
+const HOURS = String.raw`(?:\s*[（(][^（）()]*(?:\d点|热线)[^（）()]*[)）])?`;
 const NO_ADDRESS = /电话|手机|联系|\d{7,}|签收|营业时间|取[件货]码|提货码|货架号|^请/u;
 // The hours or the code that follow an address: "地址：<address> 取件码：0-0-0000", "(<address>，营业时间…)", "(<address> 08:00-21:00)".
 const AFTER_ADDRESS = /[，,]\s*(?:上班|营业).*$|[\s，,；;（(]*(?:营业时间|请?凭?(?:取[件货]码|提货码)|货架号|(?:(?:时间|早上?|上午)\s*[:：]?\s*)?\d{1,2}[:：]\d{2}).*$/u;

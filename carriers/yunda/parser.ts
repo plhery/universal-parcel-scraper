@@ -52,15 +52,15 @@ const ENDS_ROUND: ReadonlySet<string> = new Set(['out_for_delivery', 'accepted',
 
 // Where a parcel waits, in the sentence of that scan: "您的快件已暂存至<station>，地址：<address>，请及时领取签收".
 const WAITING_AT = /已暂存至\s*([^，,。；;：:]{2,80})[，,]\s*地址\s*[：:]\s*([^，,。；;]{2,160})/u;
-// The same with its hours, then its address in brackets: "您的快件已暂存至<station>(08点00-19点00)(<address>)，请及时领取签收".
-const WAITING_WITHIN = /已暂存至\s*([^，,。；;：:()（）]{2,80})(?:[(（][^()（）]*\d点[^()（）]*[)）])?[(（]([^()（）]{2,160})[)）]\s*[，,]\s*请/u;
+// The same with its hours or its telephone, "(服务热线00000000)", then its address in brackets: "您的快件已暂存至<station>(08点00-19点00)(<address>)，请及时领取签收".
+const WAITING_WITHIN = /已暂存至\s*([^，,。；;：:()（）]{2,80})(?:[(（][^()（）]*(?:\d点|热线)[^()（）]*[)）])?[(（]([^()（）]{2,160})[)）]\s*[，,]\s*请/u;
 const WAITING_HOURS = /^[^，,。；;：:()（）]*已暂存至[^，,。；;：:()（）]{2,80}[(（]\s*(\d{1,2})点(\d{2})\s*-\s*(\d{1,2})点(\d{2})\s*[)）]/u;
-// Where it was collected, in its delivery's, with its hours or not: "收件人凭取件码在【<station>(<address>)】领取".
-const COLLECTED_AT = /在【([^【】()（）]{2,80})(?:[(（][^()（）]*\d点[^()（）]*[)）])?[(（]([^【】]{2,160})[)）]】领取/u;
+// Where it was collected, in its delivery's, with either or neither: "收件人凭取件码在【<station>(<address>)】领取".
+const COLLECTED_AT = /在【([^【】()（）]{2,80})(?:[(（][^()（）]*(?:\d点|热线)[^()（）]*[)）])?[(（]([^【】]{2,160})[)）]】领取/u;
 
-// A station's own notice in place of its address: "快件已暂存至<address>如有疑问请联系<phone>", or how the parcel was signed for:
-// "已签收签收人凭取货码签收".
-const NOTICE = /^快件已暂存至\s*|\s*如有疑问.*$|^已签收.*$/gu;
+// A station's own notice in place of its address: "快件已暂存至<address>如有疑问请联系<phone>", how the parcel was signed for,
+// "已签收签收人凭取货码签收", or its hours or telephone alone, "服务热线00000000".
+const NOTICE = /^快件已暂存至\s*|\s*如有疑问.*$|^已签收.*$|^\D{0,6}(?:\d{1,2}点|热线).*$/gu;
 
 /** When the station holding a parcel is open, the same every day, as the scan told it. */
 function stationHours(sentence: string, readAt: string | undefined): PickupHours | undefined {

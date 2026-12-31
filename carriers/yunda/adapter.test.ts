@@ -149,6 +149,8 @@ describe('Yunda domestic history', () => {
     expect(point()).toBe('示例驿站\n示例路1号');
     collectedAt('示例驿站（18点00-20点00）(已签收签收人是本人)');
     expect(point()).toBe('示例驿站\n示例路1号');
+    collectedAt('示例驿站（服务热线00000000）(示例路1号)');
+    expect(point()).toBe('示例驿站\n示例路1号');
     collectedAt('另一驿站(已签收签收人凭取货码签收)');
     expect(point()).toBe('另一驿站');
     // While it waits; a locker whose address is its name again is named once.
@@ -162,6 +164,13 @@ describe('Yunda domestic history', () => {
     const waiting = normalizeCarrierResult(parseYunda(value, NUMBER));
     expect(waiting.pickup_code).toBe('0-0-0000');
     expect(viewerText(waiting)).not.toContain('0-0-0000');
+    // A station's telephone before its address.
+    last().trackRecord = '【代收点】您的快件已暂存至示例便利店(服务热线00000000)(示例路3号)，请及时领取签收，如有取件码问题请电联站点：13000000002';
+    expect(point()).toBe('示例便利店\n示例路3号');
+    for (const alone of ['服务热线00000000', '08点00-19点00']) {
+      last().trackRecord = `【代收点】您的快件已暂存至示例便利店(${alone})，请及时领取签收，如有取件码问题请电联站点：13000000002`;
+      expect(point(), alone).toBe('示例便利店');
+    }
     // A station's own notice in place of its address, and one that gives its hours and its address in brackets.
     last().trackRecord = '【代收点】您的快件已暂存至示例花园1号店，地址：快件已暂存至示例花园1号店示例驿站如有疑问请联系13000000000，请及时领取签收';
     expect(point()).toBe('示例花园1号店示例驿站');

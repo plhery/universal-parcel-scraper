@@ -47,7 +47,7 @@ describe('XD Express pages', () => {
     expect(result).toEqual({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map', provider_code: '已投递',
       last_status_text: '【代收点】您的快件已投递，收件人凭取件码在【粮贸大厦韵达快递超市】领取', last_update: null, last_update_local: '2026-11-21T09:09:00',
       expected_delivery: null, delivery_tracking_number: '7790085758048', origin_country: 'AU', destination_country: 'CN', receiver_address: '上饶市',
-      courier_name: '示例乙', pickup_point: '粮贸大厦韵达快递超市', events: result.events });
+      courier_name: '示例乙', pickup_point: '粮贸大厦韵达快递超市\n示例路1号（韵达快递）', events: result.events });
     expect(viewerText(result)).not.toMatch(/示例乙|1\d{10}|上饶市/u);
   });
 
