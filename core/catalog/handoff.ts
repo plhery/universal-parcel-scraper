@@ -324,16 +324,19 @@ export function deliveryHandoff(carrier: string, number: string, result: Carrier
   // no second reference to name. That carrier delivers where the parcel goes:
   // the one carrier that issues the shape (an S10's issuer does not deliver
   // it), else the only one at home there that the catalog lists beside the
-  // origin for the shape.
+  // origin for the shape, else the one number evidence backs when it delivers
+  // there from a home elsewhere: InPost's plates in the United Kingdom.
   if (!target && !result.delivery_tracking_number && followsPartnerNumbers(carrier)) {
     const detected = detectCarrierMatch(number);
     const country = countryCode(destination);
     const issuer = detected.confidence === 'high' && detected.carrier !== carrier && !isValidS10TrackingNumber(number)
       ? detected.carrier : null;
+    const beside = detected.candidates.includes(carrier as CarrierId) ? detected.candidates.filter((candidate) => candidate !== carrier) : [];
+    const home = beside.filter((candidate) => CARRIER_DEFINITIONS[candidate]?.countries?.[0] === country);
     const local = !country ? []
       : issuer ? [issuer].filter((candidate) => serves(candidate, country))
-      : detected.candidates.includes(carrier as CarrierId) ? detected.candidates.filter((candidate) => candidate !== carrier
-        && CARRIER_DEFINITIONS[candidate]?.countries?.[0] === country) : [];
+      : home.length ? home
+      : beside.filter((candidate) => detected.preferred.includes(candidate) && CARRIER_DEFINITIONS[candidate]?.countries?.includes(country));
     if (local.length === 1) { target = local[0]; basis = 'reference'; }
   }
   if (!target || target === carrier || !/^[A-Z0-9]{4,40}$/.test(reference)

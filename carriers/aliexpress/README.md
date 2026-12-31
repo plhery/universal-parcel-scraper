@@ -76,7 +76,9 @@ evidence in [`numbers.json`](numbers.json).
 Once the parcel has crossed the border both know the number. It is one journey, so recognition
 files it under AliExpress, which holds the scans from before the border, instead of leaving the
 choice to the user. The result then proposes the partner as a hand-off: the one carrier at home
-in the destination country whose rule fits the number. A consumer adopts it when it reports the
+in the destination country whose rule fits the number, else the one the number names that delivers
+there from a home elsewhere, as InPost does in the United Kingdom: Cainiao tells the first scans of
+the last mile there, InPost all of them to the door. A consumer adopts it when it reports the
 parcel. The `RTZ`, `FMP` and `APT` numbers of parcels for Italy are labels around a Poste
 Italiane code: Poste's tracker knows the thirteen characters after the letters, so the hand-off
 asks it about those ([Poste Italiane](../poste-italiane/README.md)).

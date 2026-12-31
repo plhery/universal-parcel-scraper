@@ -331,6 +331,15 @@ describe('an origin that follows the parcel under its delivery carrier\'s number
     }
     expect(deliveryHandoff('aliexpress', 'DOFR9999999999980HD', { destination_country: 'FR' })).toBeNull();
   });
+  it('proposes the carrier the number names where it delivers from a home elsewhere', () => {
+    // InPost's plate of its network in the United Kingdom: Cainiao tells its first scans there, InPost the rest of the last mile.
+    const plate = 'JJD0002299999999901';
+    expect(detectCarrierMatch(plate)).toMatchObject({ confidence: 'low', preferred: ['inpost'] });
+    for (const destination of [{ destination_country_name: 'United Kingdom' }, { destination_country: 'GB' }]) {
+      expect(deliveryHandoff('aliexpress', plate, destination)).toEqual({ carrier: 'inpost', number: plate, basis: 'reference' });
+    }
+    for (const destination of [{}, { destination_country: 'FR' }]) expect(deliveryHandoff('aliexpress', plate, destination)).toBeNull();
+  });
   it('hands an SDA waybill Sengi Express carried to Italy on to Poste Italiane', () => {
     const sda = '000C99999980F';
     expect(followsPartnerNumbers('sengi-express')).toBe(true);
