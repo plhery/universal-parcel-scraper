@@ -22,6 +22,11 @@ settles on 4PX when both know the number. Other shippers' parcels carry them too
 prefers neither. Emile's twelve-digit barcodes stay Emile's.
 References of `CN`, a six-digit date and eight digits are ones 4PX's tracker answers. The shape is
 generic, so `four-px-dated` only suggests 4PX and recognition asks it.
+An order that leaves one of 4PX's fulfilment warehouses has a number of its own: `OC`, the
+customer's six-digit code, the day as `yyMMdd` and four digits, as
+[4PX's API documentation](https://open.4px.com/apiInfo/detail?id=113) prints it.
+4PX's tracker answers such a number with the journey and the courier. `four-px-outbound` takes the
+shape only with a possible day, suggests 4PX and has recognition ask it.
 HTTP recognition uses the same identity-bound feed to confirm matching shipment activity.
 
 The portal displays each scan's `tkDateStr` with `tkTimezone`, an offset or,

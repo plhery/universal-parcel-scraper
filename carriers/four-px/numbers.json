@@ -600,6 +600,83 @@
         ]
       },
       "note": "Made-up number in the shape of an LP reference given without its CN, which 4PX's tracker answered once asked with it. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "OC8000012607080004",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://open.4px.com/apiInfo/detail?id=113",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate",
+        "reportedRole": "shipment_code"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "four-px"
+        ]
+      },
+      "note": "Outbound order number in the example answer of 4PX's fu.wms.outbound.getlist, whose customer code is its first six digits."
+    },
+    {
+      "number": "OC9410232111290036",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://open.4px.com/apiInfo/detail?id=113",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate",
+        "reportedRole": "shipment_code"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "four-px"
+        ]
+      },
+      "note": "Outbound order number in the field list of 4PX's fu.wms.outbound.getlist."
+    },
+    {
+      "number": "OC9117151805020007",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://open.4px.com/apiInfo/detail?id=111",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate",
+        "reportedRole": "shipment_code"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "four-px"
+        ]
+      },
+      "note": "Outbound order number in the example answer of 4PX's fu.wms.outbound.create."
+    },
+    {
+      "number": "OC9999992613010001",
+      "role": "negative",
+      "evidence": "synthetic",
+      "derivedFrom": "invented",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none",
+        "not": [
+          "four-px"
+        ]
+      },
+      "note": "Made-up number of the same length whose month is thirteen."
     }
   ]
 }

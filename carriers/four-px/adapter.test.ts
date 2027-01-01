@@ -97,6 +97,22 @@ describe('4PX result projection', () => {
     expect(JSON.parse(String(fetcher.mock.calls[1]?.[1]?.body)).queryCodes).toEqual(['4XP00000000000001']);
   });
 
+  it('suggests itself for the outbound order number of its warehouses, and asks with it as typed', async () => {
+    const number = 'OC9999992612310001';
+    for (const typed of [number, 'OC8000012607080004', 'oc 999999 261231 0001']) {
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['four-px'] });
+    }
+    // No such month or day, a digit short or over, and the warehouse's number for an arrival.
+    for (const typed of ['OC9999992613310001', 'OC9999992612320001', 'OC999999261231001', 'OC99999926123100001', 'IC9999992612310001']) {
+      expect(detectCarrierMatch(typed).candidates ?? [], typed).not.toContain('four-px');
+    }
+    const value = fixture(); value.data[0].queryCode = number;
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response(JSON.stringify(value)));
+    const instance = adapter({ fetcher, trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER });
+    await expect(instance.recognize!(number, { budgetMs: 1000 })).resolves.toMatchObject({ known: true });
+    expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body)).queryCodes).toEqual([number]);
+  });
+
   it('is the origin of the Singapore Post items it sends from China, which stay Singapore Post\'s', () => {
     for (const number of ['LT000000005SG', 'LF000000005SG']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'singapore-post', confidence: 'high', origins: ['four-px'] });

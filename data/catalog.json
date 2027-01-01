@@ -5251,6 +5251,10 @@
         "confidence": "low"
       },
       {
+        "pattern": "^OC\\d{8}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{4}$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^311\\d{9}$",
         "confidence": "low",
         "preferred": true
