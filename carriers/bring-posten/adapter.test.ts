@@ -496,6 +496,26 @@ describe('Bring bounded anonymous retrieval', () => {
     await expect(tracker.recognize!('370000000000000001', {})).resolves.toEqual({ known: false });
   });
 
+  it('reads a parcel whose reply names the piece by its sender\'s reference, under the number the page says it is for', async () => {
+    const number = 'RR000000005NO'; const reference = '000000000001';
+    const reply = (changes: Record<string, unknown> = {}) => {
+      const value = payload(); parcel(value).packageNumber = reference;
+      Object.assign(value.consignmentWithDomainAsync, { consignmentId: '70000000000000001', numberOfConsignmentItems: 0, senderReference: reference, ...changes });
+      return value;
+    };
+    const ask = (value: ReturnType<typeof payload>, asked = number, said = asked) =>
+      new BringTracker({ fetcher: vi.fn<typeof fetch>(async () => new Response(bringConsignmentPage(said, value))) }).fetch(asked);
+    const result = await ask(reply());
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(result.events).toEqual(parseBring(payload(), number).events);
+    expect(JSON.stringify(result)).not.toContain(reference);
+    // Another number on the page, a piece under a number of its own, a counted consignment or a foreign number stays open.
+    for (const other of [ask(reply(), number, 'RR000000019NO'), ask(reply({ senderReference: 'ORDER 1' })), ask(reply({ senderReference: undefined })),
+      ask(reply({ numberOfConsignmentItems: 2 })), ask(reply({ domain: { isMultiParcel: true } })), ask(reply(), 'RR000000005DE')]) {
+      await expect(other).rejects.toMatchObject({ kind: 'indeterminate' });
+    }
+  });
+
   it('validates inputs, response bytes, cancellation and malformed JSON', async () => {
     for (const number of ['123', 'RR000000006NO', 'RR000000004CN', `${NUMBER}&secret=value`]) expect(() => normalizeBringNumber(number)).toThrow(InvalidInputError);
     expect(normalizeBringNumber('rr 000000005 no')).toBe('RR000000005NO');

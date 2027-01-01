@@ -63,11 +63,20 @@ const NOTICES = new Set(['DELIVERY_CHANGED', 'NOTIFICATION_SENT']);
 const SUMMARY_KEYS = ['status', 'dateIso', 'lmEventCode', 'city'];
 
 /**
+ * Whether the one piece of a consignment that counts no items goes by its sender's own reference in place of its number, as
+ * a parcel returned from Norway under a Norwegian S10 does: the page then says the number only as the one it is for.
+ */
+function namedByReference(payload: Record<string, unknown>, consignment: Record<string, unknown>, piece: Record<string, unknown>, number: string): boolean {
+  return /^[A-Z]{2}\d{9}NO$/.test(number) && payload.trackingNumber === number
+    && typeof piece.packageNumber === 'string' && piece.packageNumber !== '' && piece.packageNumber === consignment.senderReference;
+}
+
+/**
  * The one piece the number names: the single piece of a consignment, or the
  * piece whose own number was asked within a larger one. A consignment number
  * names no piece of a larger consignment.
  */
-function selectParcel(consignment: Record<string, unknown>, pieces: unknown[], number: string): unknown {
+function selectParcel(payload: Record<string, unknown>, consignment: Record<string, unknown>, pieces: unknown[], number: string): unknown {
   if (!isRecord(consignment.domain) || typeof consignment.domain.isMultiParcel !== 'boolean') {
     throw new IndeterminateError('Bring', 'No complete single-piece consignment');
   }
@@ -75,7 +84,7 @@ function selectParcel(consignment: Record<string, unknown>, pieces: unknown[], n
   // Mail from abroad is its own consignment: the reply counts no items and names the piece by the number asked, under
   // that number or, on Posten's page for a parcel from Singapore, a short id of Posten's own.
   if (consignment.numberOfConsignmentItems === 0 && pieces.length === 1 && !consignment.domain.isMultiParcel
-    && isRecord(pieces[0]) && pieces[0].packageNumber === number) return pieces[0];
+    && isRecord(pieces[0]) && (pieces[0].packageNumber === number || namedByReference(payload, consignment, pieces[0], number))) return pieces[0];
   const named = pieces.filter(piece => isRecord(piece) && piece.packageNumber === number);
   // The count is the sender's announcement: a consignment of three can list four pieces, each under its own number.
   if (consignment.consignmentId === number || named.length !== 1 || pieces.length < 2) throw new IndeterminateError('Bring', 'No complete single-piece consignment');
@@ -135,7 +144,7 @@ function collectedAt(rows: Record<string, unknown>[], pickupUnit: unknown): bool
 export function pickupUnit(payload: unknown, rawNumber: string): BringUnit | null {
   const consignment = isRecord(payload) ? payload.consignmentWithDomainAsync : null;
   if (!isRecord(consignment) || !Array.isArray(consignment.packageSet)) return null;
-  const parcel = selectParcel(consignment, consignment.packageSet, normalizeBringNumber(rawNumber));
+  const parcel = selectParcel(payload as Record<string, unknown>, consignment, consignment.packageSet, normalizeBringNumber(rawNumber));
   return isRecord(parcel) ? bringUnit(parcel) : null;
 }
 
@@ -146,10 +155,10 @@ export function parseBring(payload: unknown, rawNumber: string): CarrierResult {
   const consignment = payload.consignmentWithDomainAsync;
   if (!isRecord(consignment) || !Array.isArray(consignment.packageSet)) throw new SchemaError('Bring');
   if (!consignment.packageSet.length) throw new IndeterminateError('Bring', 'No complete single-piece consignment');
-  const parcel = selectParcel(consignment, consignment.packageSet, number);
+  const parcel = selectParcel(payload, consignment, consignment.packageSet, number);
   if (!isRecord(parcel) || typeof parcel.brand !== 'string'
     || typeof consignment.consignmentId !== 'string' || typeof parcel.packageNumber !== 'string'
-    || (consignment.consignmentId !== number && parcel.packageNumber !== number)) throw new SchemaError('Bring', 'Different consignment or parcel');
+    || (consignment.consignmentId !== number && parcel.packageNumber !== number && !namedByReference(payload, consignment, parcel, number))) throw new SchemaError('Bring', 'Different consignment or parcel');
   // Mail from abroad that Posten has not handled yet: the page names the item by its own number under no brand,
   // with the sending post's scans. Posten lists the item without a scan of its own yet; the reply has not changed.
   if (parcel.brand === 'UNDEFINED' && /^[A-Z]{2}\d{9}[A-Z]{2}$/.test(number) && parcel.packageNumber === number) {

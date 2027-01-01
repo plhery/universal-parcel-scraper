@@ -29,7 +29,9 @@ exactly. A parcel's SSCC typed with its 00 identifier is asked as the 18-digit
 parcel number, which the result reports. An item from abroad is its own
 consignment: the reply counts no items and names the piece by the number asked,
 the consignment by that number or, on Posten's page, by a short id of Posten's
-own. Before Posten handles such an item, the page names it under no brand with
+own. A return from Norway under a Norwegian S10 counts no items either and names its one
+piece by the sender's reference (`senderReference`): it is read when the page says it
+is for the number asked (`trackingNumber`). Before Posten handles such an item, the page names it under no brand with
 the sending post's scans: Posten lists the item without a scan of its own yet,
 which is not a changed reply. The page's not-found is a thrown 404 named
 `NOT_FOUND`. For some items from abroad that Posten handles, the page instead

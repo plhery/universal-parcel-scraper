@@ -82,8 +82,8 @@ export function redirectsToPosten(stream: string, number: string): boolean {
 }
 
 /**
- * The consignment the tracking page shows, in the shape the portal's former JSON route gave it. Its not-found is a
- * thrown 404.
+ * The consignment the tracking page shows, in the shape the portal's former JSON route gave it, with the number the page
+ * says it is for. Its not-found is a thrown 404.
  */
 export function pageConsignment(stream: string, status: number): Record<string, unknown> {
   const decoded = decodePageStream(stream);
@@ -99,5 +99,5 @@ export function pageConsignment(stream: string, status: number): Record<string, 
   const data = route.data;
   if (isRecord(data) && data._type === 'MULTIPLE_CONSIGNMENTS') throw new IndeterminateError('Bring', 'No complete single-piece consignment');
   if (!isRecord(data) || data._type !== 'SINGLE_CONSIGNMENT' || !isRecord(data.consignment)) throw new SchemaError('Bring', 'Bring changed its tracking page data');
-  return { consignmentWithDomainAsync: data.consignment };
+  return { consignmentWithDomainAsync: data.consignment, trackingNumber: data.trackingNumber };
 }
