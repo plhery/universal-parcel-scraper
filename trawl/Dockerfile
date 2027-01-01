@@ -122,6 +122,7 @@ COPY huahan-verify.mjs /app/packages/tiers/src/utils/huahan-verify.mjs
 COPY huahan-scenery.json /app/packages/tiers/src/utils/huahan-scenery.json
 COPY site-cookies.mjs /app/packages/tiers/src/utils/site-cookies.mjs
 COPY exit-routes.mjs /app/packages/tiers/src/utils/exit-routes.mjs
+COPY checks-left-alone.mjs /app/packages/tiers/src/utils/checks-left-alone.mjs
 COPY tier-failure-log.mjs /app/apps/api/src/tier-failure-log.mjs
 COPY install.mjs /tmp/install-tracking-capture.mjs
 RUN bun /tmp/install-tracking-capture.mjs && rm /tmp/install-tracking-capture.mjs

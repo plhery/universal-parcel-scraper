@@ -256,6 +256,13 @@ number it is still recognising, would have the carrier asked twice at once: the 
 first. ZTO's second ask waits for the running one's answer ([shared-lookup.mjs](shared-lookup.mjs)), and
 runs on its own when that one ended without an answer from ZTO. The `lookup.shared` warning counts them.
 
+TRAWL 2.1 answers checks that earlier releases left alone, and this image leaves them alone too
+([checks-left-alone.mjs](checks-left-alone.mjs)). CaptchaFox, Tencent's captcha and Baxia's picture
+puzzle are not solved; Baxia's slider is. Kasada's page is reported as blocked at once, without a
+wait for its script. A browser does not submit Anubis's proof itself: it waits for the page's own
+script, and the HTTP tier keeps its proof. A page with CaptchaFox, Tencent's
+captcha or FunCaptcha is returned as it is.
+
 ## Fresh contexts
 
 Helpers that read one lookup in one fresh context share its lifecycle through

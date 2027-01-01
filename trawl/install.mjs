@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dhlPolandNativeSources } from '/app/packages/tiers/src/utils/dhl-poland-native.mjs';
 import { fastRecaptchaAudio } from '/app/packages/tiers/src/utils/recaptcha-audio.mjs';
 import { logTierFailures } from '/app/apps/api/src/tier-failure-log.mjs';
+import { leaveChecksAlone } from '/app/packages/tiers/src/utils/checks-left-alone.mjs';
 import { trawlLicense } from '/app/packages/tiers/src/utils/license.mjs';
 import { routeExits } from '/app/packages/tiers/src/utils/exit-routes.mjs';
 import { fedexBrowserPool } from '/app/packages/tiers/src/utils/fedex-session.mjs';
@@ -310,6 +311,12 @@ writeFileSync(challengeWaitPath, 'import { untilPageReady } from "./tracking-cap
 const sitePaths = { tier2: '/app/packages/tiers/src/tiers/2.ts', browser: '/app/packages/tiers/src/tiers/browser.ts' };
 const siteSources = isolateSiteCookies(Object.fromEntries(Object.entries(sitePaths).map(([file, path]) => [file, readFileSync(path, 'utf8')])));
 for (const [file, path] of Object.entries(sitePaths)) writeFileSync(path, siteSources[file]);
+
+// The checks TRAWL 2.1 began to answer stay unanswered, as on the releases before it.
+const checkPaths = { ...sitePaths, detect: '/app/packages/tiers/src/utils/detect.ts', solvers: '/app/packages/tiers/src/solvers/index.ts',
+  baxia: '/app/packages/tiers/src/solvers/baxiaNc.ts', challengeRouter: '/app/packages/tiers/src/utils/challengeRouter.ts' };
+const checkSources = leaveChecksAlone(Object.fromEntries(Object.entries(checkPaths).map(([file, path]) => [file, readFileSync(path, 'utf8')])));
+for (const [file, path] of Object.entries(checkPaths)) writeFileSync(path, checkSources[file]);
 
 // The client classifies an HTTP-only failure by the page's own status and
 // headers, which TRAWL leaves out of its attempt history.
