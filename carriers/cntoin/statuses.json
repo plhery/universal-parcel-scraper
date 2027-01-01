@@ -1,6 +1,8 @@
 {
   "carrier": "cntoin",
   "entries": [
-    {"wording": "Order Received", "language": "en", "stage": "accepted", "confirmedBy": "live", "template": "received_by_carrier", "note": "The parcel taken in at CNTOIN's airport warehouse in China, at the minute the tracker gives as the time it received the goods (收货时间), the day after the order."}
+    {"wording": "Order Received", "language": "en", "stage": "accepted", "confirmedBy": "live", "template": "received_by_carrier", "note": "The parcel taken in at CNTOIN's airport warehouse in China, at the minute the tracker gives as the time it received the goods (收货时间), the day after the order."},
+    {"wording": "Shipment leave Shenzhen warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2027-01-01", "template": "departed_facility", "note": "The line's warehouse in China sending the parcel on, after its intake."},
+    {"wording": "Customs inspection", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2027-01-01", "template": "customs_inspection", "note": "Customs looking at the parcel, after it left the line's warehouse."}
   ]
 }

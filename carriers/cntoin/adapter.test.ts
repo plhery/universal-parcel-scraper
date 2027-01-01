@@ -10,7 +10,9 @@ import { dateLocalClocks } from '../../places/clocks.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { adapter, CNTOIN_PAGE, CntoinTracker } from './adapter.js';
 import { normalizeCntoinNumber, parseCntoin } from './parser.js';
+import { cntoinStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { scanTemplate } from '../../core/status/templates.js';
 
 const NUMBER = 'B1000000019';
 const OTHER = 'B1000000027';
@@ -167,6 +169,14 @@ describe('CNTOIN HTTP adapter', () => {
     const tracker = createTracker({ fetcher: site(() => html(REPLY)), providers: [], env: {} });
     await expect(tracker.track({ number: NUMBER, carrier: 'cntoin' }, { budgetMs: 3000 }))
       .resolves.toMatchObject({ carrier: 'cntoin', source: 'cntoin', result: { current_stage: 'accepted' } });
+  });
+
+  it('reads the departure from its warehouse and the customs inspection, with their common texts', () => {
+    for (const [description, stage, text] of [['Shipment leave Shenzhen warehouse', 'in_transit', 'departed_facility'],
+      ['Customs inspection', 'customs', 'customs_inspection']] as const) {
+      expect(cntoinStage(description), description).toEqual({ stage, source: 'carrier_map' });
+      expect(scanTemplate('cntoin', { description, stage })?.id, description).toBe(text);
+    }
   });
 
   it('records every wording the map knows with the stage it gives', () => {

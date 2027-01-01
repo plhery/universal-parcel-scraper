@@ -34,8 +34,7 @@ The tracker answers plain HTTP only. No account, key, CAPTCHA or browser is need
 
 ## Limitations
 
-The recorded vocabulary holds the intake at the warehouse. Other rows get their stage from the
-shared wording rules.
+The recorded vocabulary ends at customs. Later rows get their stage from the shared wording rules.
 
 ## Numbers
 
