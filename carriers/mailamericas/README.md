@@ -46,6 +46,9 @@ Tracked through the lookup its tracking page makes.
   warehouse, the delivery offices and the delivery (`AD`, `WI`, `RC`, `LM`, `PF`) on Argentina's,
   Colombia's, Peru's, Mexico City's or Santiago's. The reply's origin country and the recipient's
   state, which it can abbreviate (`JAL.`), are read only for this.
+- An origin warehouse scan without a place is on the destination's clock, as the scans of those legs.
+  The tracker gives the same scan either with the warehouse's place and clock or without a place and
+  exactly as much earlier as the destination is behind.
 - The older tracker gave Mexico City's clock to scans in Cancún and Ciudad Juárez too, so a
   Mexican scan is dated only when the recipient's state keeps Mexico City's clock at that time.
   A Chilean scan is dated only when the region keeps Santiago's; Valparaíso's includes Easter
@@ -53,9 +56,9 @@ Tracked through the lookup its tracking page makes.
 - Other scans keep `local_time`. Label creation, tax ID checks, notices, the flight, transit
   hubs, the arrival and a duty recorded as paid had other offsets or none, and no older history
   placed return scans. No older history placed scans in Ecuador, Uruguay, Costa Rica or Brazil
-  either, and El Salvador's had an offset that is not El Salvador's. A warehouse in the
-  destination country, an hour that summer time skips or repeats, and a reading after the
-  lookup or out of order with a newer dated scan stay local too.
+  either, and El Salvador's had an offset that is not El Salvador's. A warehouse scan with its
+  place in the destination country, an hour that summer time skips or repeats, and a reading
+  after the lookup or out of order with a newer dated scan stay local too.
 - `last_update` and `delivered_at` are the newest scan's instant when it has one; otherwise
   `last_update_local` has its wall clock.
 - A scan's description is its leg, as the page heads it, then its own line, such as

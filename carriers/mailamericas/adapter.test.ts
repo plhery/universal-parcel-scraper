@@ -231,7 +231,7 @@ describe('MailAmericas HTTP adapter', () => {
       Object.assign(data, { origin: 'Spain', destination: 'Chile', state: 'Metropolitana' });
       const scan = data.events[0]!;
       data.events = [['AD-3', '2026-04-04', '23:30'], ['AD-1', '2026-04-04', '22:30'], ['WH-2', '2026-03-29', '02:30'], ['WH-1', '2026-03-28', '10:00']]
-        .map(([code, date, time]) => ({ ...scan, code, date, time }));
+        .map(([code, date, time]) => ({ ...scan, code, date, time, location: code!.startsWith('WH') ? 'Sample City' : '' }));
     }), IN_TRANSIT, READ_AT);
     expect(clocks(result)).toEqual([['2026-04-04T23:30:00', 'AD-3'], ['2026-04-04T22:30:00-03:00', 'AD-1'],
       ['2026-03-29T02:30:00', 'WH-2'], ['2026-03-28T10:00:00+01:00', 'WH-1']]);
@@ -248,6 +248,25 @@ describe('MailAmericas HTTP adapter', () => {
     const early = parseMailamericas(fixture('in-transit'), IN_TRANSIT, new Date('2026-05-21T13:00:00Z'));
     expect(early).toMatchObject({ last_update: null, last_update_local: '2026-05-21T09:15:00' });
     expect(early.events!.filter((event) => event.time).map((event) => event.provider_code)).toEqual(['WH-3', 'WH-2', 'WH-1']);
+  });
+
+  it('reads an origin warehouse’s scan without a place on the destination’s clock, the same instant as with its place', () => {
+    const warehouse = (change: (data: Shipment) => void = () => {}) => parseMailamericas(changed('in-transit', (data) => {
+      // Bogotá is thirteen hours behind China.
+      const moved: Record<string, [string, string]> = { 'WH-3': ['2026-05-17', '08:10'], 'WH-2': ['2026-05-16', '06:44'], 'WH-1': ['2026-05-15', '22:30'] };
+      for (const scan of data.events) {
+        const at = moved[String(scan.code)];
+        if (at) Object.assign(scan, { date: at[0], time: at[1], location: '' });
+      }
+      change(data);
+    }), IN_TRANSIT, READ_AT).events!.filter((event) => event.provider_code?.startsWith('WH'));
+    const placed = parseMailamericas(fixture('in-transit'), IN_TRANSIT, READ_AT).events!.filter((event) => event.provider_code?.startsWith('WH'));
+    expect(warehouse().map((event) => event.time)).toEqual(['2026-05-17T08:10:00-05:00', '2026-05-16T06:44:00-05:00', '2026-05-15T22:30:00-05:00']);
+    expect(warehouse().map((event) => Date.parse(event.time!))).toEqual(placed.map((event) => Date.parse(event.time!)));
+    // Whatever the origin. Where the destination's clock is not known, the scan keeps its wall clock.
+    expect(warehouse((data) => { data.origin = 'Spain'; }).map((event) => event.time)).toEqual(warehouse().map((event) => event.time));
+    expect(warehouse((data) => { data.destination = 'Barbados'; }).map((event) => event.local_time))
+      .toEqual(['2026-05-17T08:10:00', '2026-05-16T06:44:00', '2026-05-15T22:30:00']);
   });
 
   it('keeps the wall clock of a warehouse scan whose reading would follow a newer dated scan', () => {

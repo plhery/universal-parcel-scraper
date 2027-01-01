@@ -14,6 +14,10 @@ import { countryTimeZone, firstOccurrence, settleGuessedClocks, sharedClockZone,
  * hubs, the arrival, label creation, tax ID checks, notices and duty payments
  * had other offsets or none, and El Salvador's scans one that is not El
  * Salvador's.
+ *
+ * A warehouse scan without a place is on the destination's clock: the tracker
+ * answers scans it gave the warehouse's place and clock before without the
+ * place, earlier by exactly the difference between the two clocks.
  */
 
 // Scans in the destination country: customs, the intermediate warehouse, the
@@ -114,20 +118,20 @@ export interface MailamericasRoute {
 }
 
 /**
- * Each scan's instant, given newest first with its wall clock and code, or
- * null where its clock stays local. A destination scan's stands unless it is
- * after the lookup; an origin warehouse scan's must also keep the feed's
- * order against the dated destination scans.
+ * Each scan's instant, given newest first with its wall clock, its code and
+ * whether it names a place, or null where its clock stays local. An instant on
+ * the destination's clock stands unless it is after the lookup; one on the
+ * origin warehouse's must also keep the feed's order against those.
  */
-export function mailamericasInstants(scans: readonly { wall: string; code: string }[], route: MailamericasRoute, readAt: number): (ParsedTime | null)[] {
+export function mailamericasInstants(scans: readonly { wall: string; code: string; placed: boolean }[], route: MailamericasRoute, readAt: number): (ParsedTime | null)[] {
   const destination = route.destination ? destinationZones(route.destination, route.region) : null;
   // An origin that is the destination does not say where the warehouse is.
   const origin = route.origin && route.origin !== route.destination ? countryTimeZone(route.origin) : null;
   const arrived = settleGuessedClocks(scans.map((scan) => ({
-    guesses: [DESTINATION_LEG.test(scan.code) ? wallIn(scan.wall, destination) : null],
+    guesses: [DESTINATION_LEG.test(scan.code) || (ORIGIN_LEG.test(scan.code) && !scan.placed) ? wallIn(scan.wall, destination) : null],
   })), readAt);
   return settleGuessedClocks(scans.map((scan, index) => ({
     known: arrived[index],
-    guesses: [ORIGIN_LEG.test(scan.code) && origin ? wallIn(scan.wall, [origin]) : null],
+    guesses: [ORIGIN_LEG.test(scan.code) && scan.placed && origin ? wallIn(scan.wall, [origin]) : null],
   })), readAt);
 }

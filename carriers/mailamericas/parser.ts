@@ -64,7 +64,7 @@ function scanClock(row: Record<string, unknown>): string {
   return local;
 }
 
-function projectRow(row: Record<string, unknown>): { key: string; wall: string; code: string; event: CarrierEvent } {
+function projectRow(row: Record<string, unknown>): { key: string; wall: string; code: string; placed: boolean; event: CarrierEvent } {
   const code = cleanScalar(row.code, 16).toUpperCase();
   const description = mailamericasWording(text(row, 'status'), text(row, 'description'));
   if (!description) throw new SchemaError(PROVIDER, 'MailAmericas returned a scan without wording');
@@ -78,7 +78,7 @@ function projectRow(row: Record<string, unknown>): { key: string; wall: string; 
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     ...(mailamericasWayBack(code) ? { return_state: 'under_way' } : {}),
   };
-  return { key: JSON.stringify([local, code, description, location]), wall: local, code, event };
+  return { key: JSON.stringify([local, code, description, location]), wall: local, code, placed: Boolean(location), event };
 }
 
 /**
