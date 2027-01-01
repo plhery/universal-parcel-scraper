@@ -80,6 +80,9 @@ describe('Danniao Express', () => {
     expect(result).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map', pickup_point: '示例路店', courier_name: '测试员' });
     expect(scanTemplate('danniao', { providerCode: 'INBOUND', description: result.events![0]!.description!, stage: 'ready_for_pickup' }))
       .toEqual({ id: 'ready_for_pickup', language: 'zh' });
+    // Left at the recipient's own door, which is no pickup point.
+    for (const [place, point] of [['示例楼501室门口鞋柜', undefined], ['门口消防柜', undefined], ['示例小区门口快递柜', '示例小区门口快递柜']] as const)
+      expect(parseDanniaoReply(withRow({ logisticsStatus: 'DELIVERING', fullTraceDetail: [{ desc: desc.replace('示例路店', place), action: 'INBOUND', city: '示例市', time: '2026-03-10 13:00:00' }] }), 'DN2026030200001').pickup_point, place).toBe(point);
     // The code stages the parcel whatever its sentence says.
     expect(statusMapAnswer({ carrier: 'danniao', providerCode: 'INBOUND', description: '示例' })).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
   });

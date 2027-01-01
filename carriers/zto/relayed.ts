@@ -5,6 +5,7 @@
  * its codes instead; this serves the forwarders that relay the text. `shownZtoText` gives the sentence a
  * reader sees, `relayedZtoText` its bare step, which stages a scan.
  */
+import { atTheDoor } from '../../core/result/relayed.js';
 import { clean } from '../../core/transport/text.js';
 
 /** A relayed sentence without the people, phones, pickup point and courtesy it names, and the city it opens with. */
@@ -88,7 +89,7 @@ export function shownZtoText(raw: string): ShownZtoText {
   text = text.replace(HELP_LINE, '').replace(FOLLOW, '').replace(THANKS, '');
   const description = clean(text, 1000).replace(/[，,。；;：:！!？?\s]+$/u, '');
   const signedBy = SIGNED_BY.exec(text)?.[1]!.trim();
-  const point = HELD_AT.map((pattern) => pattern.exec(text)?.[1]!.trim()).find(Boolean);
+  const point = HELD_AT.map((pattern) => pattern.exec(text)?.[1]!.trim()).find((name) => name && !atTheDoor(name));
   const address = HELD_ADDRESS.exec(text)?.[1]!.trim();
   return { description, ...(city ? { city: city[1]! } : {}), ...(signedBy ? { signedBy } : {}),
     ...(point ? { pickupPoint: address && address !== point ? `${point}\n${address}` : point } : {}) };
