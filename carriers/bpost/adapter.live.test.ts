@@ -9,6 +9,7 @@ describe('bpost live tracking', () => {
   it.skipIf(!process.env.BPOST_TRACKING_NUMBER)('returns matching real history without a postcode', async () => {
     const result = await new BpostTracker().fetch(process.env.BPOST_TRACKING_NUMBER!);
     expect(result.events?.length).toBeGreaterThan(0);
-    expect(result.events?.every((event) => event.description && event.local_time && !event.time)).toBe(true);
+    // A scan on Brussels time has an instant, one abroad its wall clock.
+    expect(result.events?.every((event) => event.description && Boolean(event.time) !== Boolean(event.local_time))).toBe(true);
   });
 });

@@ -21,6 +21,8 @@ abroad returns it unclaimed, that scan is the wait at the point. The post abroad
 return label's parcel after the delivery; a parcel bpost does not call a return
 stays delivered. An item bpost lists without a scan yet, with its tracker showing
 "Processing by bpost", is a known parcel without history, not a failed lookup.
+A scan bpost gives no words in any language, where its tracker prints "No description
+available", is left out.
 The same cheap lookup lets carrier recognition resolve ambiguous
 numeric barcodes; only the batch service's explicit absence reply is negative.
 The [documented parcel prefixes](https://www.bpost.be/en/faq/what-does-barcode-look-and-where-can-i-find-it)

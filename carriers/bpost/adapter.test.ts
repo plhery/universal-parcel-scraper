@@ -90,6 +90,21 @@ describe('bpost direct history', () => {
     }
   });
 
+  it('leaves out a scan bpost gives no words, and refuses an answer where none has any', () => {
+    const wordless = { date: '2026-01-02', time: '15:00', key: {}, irregularity: false, location: { locationName: 'Example', countryCode: 'GB' } };
+    const value = payload();
+    value.items[0].events.splice(3, 0, wordless);
+    expect(parseBpost(value, NUMBER)).toEqual(parseBpost(payload(), NUMBER));
+    value.items[0].events = [wordless];
+    expect(() => parseBpost(value, NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+    // Words missing in any other way are a changed answer, not a scan without words.
+    for (const key of [undefined, null, { EN: {} }]) {
+      const altered = payload();
+      altered.items[0].events[0].key = key;
+      expect(() => parseBpost(altered, NUMBER), JSON.stringify(key)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+    }
+  });
+
   it('reads a listed parcel without a scan as held without history', () => {
     const empty = payload(); empty.items[0].events = [];
     expect(() => parseBpost(empty, NUMBER)).toThrowError(expect.objectContaining({ name: 'NoHistoryError', kind: 'indeterminate', reason: 'listed' }));

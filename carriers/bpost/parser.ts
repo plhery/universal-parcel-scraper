@@ -235,6 +235,8 @@ export function parseBpost(payload: unknown, number: string, readAt = new Date()
   const seen = new Set<string>();
   for (const raw of item.events) {
     if (!isRecord(raw)) throw new SchemaError('bpost', 'bpost returned an incomplete scan');
+    // A scan without words in any language, where bpost's tracker prints "No description available", tells nothing.
+    if (raw.key && typeof raw.key === 'object' && !Object.keys(raw.key).length) continue;
     const key = isRecord(raw.key) && isRecord(raw.key.EN) ? raw.key.EN : null;
     const description = clean(key?.description, 500).replaceAll('{{bboxRebrand}}', lockerBrand(item.bboxRebrandCategory));
     const date = clean(raw.date, 32);
@@ -275,6 +277,7 @@ export function parseBpost(payload: unknown, number: string, readAt = new Date()
       ...(isReturnedToLandmark(description) ? { return_state: 'under_way' } : {}),
       ...(item.retourOrBackToSender === true ? { provider_leg: 'return' } : {}) });
   }
+  if (!events.length && item.events.length) throw new SchemaError('bpost', 'bpost returned scans without wording');
   // bpost lists the parcel, as it does once the shipper's data arrives, without a scan yet.
   if (!events.length) throw new NoHistoryError('bpost', 'bpost lists the parcel without a scan yet', { reason: 'listed' });
   // Landmark Global's announcement of a parcel from abroad can come with arrivals at the same minute, written with its
