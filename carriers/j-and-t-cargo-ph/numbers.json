@@ -1,5 +1,240 @@
 {
   "carrier": "j-and-t-cargo-ph",
-  "gap": "no public sample found yet",
-  "records": []
+  "records": [
+    {
+      "number": "310003623023",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.google.com/maps/reviews/data=!4m6!14m5!1m4!2m3!1sCi9DQUlRQUNvZENodHljRjlvT2tob2EwcE1PR2hhUjNac09GOVRUMmMzVmxrNVUyYxAB!2m1!1s0x0:0x22b03e53654ec9f3",
+        "date": "2026-02-13",
+        "dateKind": "review publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "service": "Standard Cargo",
+        "reportedRole": "reported_shipment"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "cj-logistics",
+          "interrapidisimo",
+          "j-and-t-cargo-ph",
+          "lbc-express",
+          "paquetexpress",
+          "sending",
+          "today-kr"
+        ]
+      },
+      "note": "One of six waybills of one sender in a review of the carrier's head office. Its tracking knows all six, from pickup in Manila to delivery in Mandaluyong; the Indonesian network knows none."
+    },
+    {
+      "number": "310003623061",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.google.com/maps/reviews/data=!4m6!14m5!1m4!2m3!1sCi9DQUlRQUNvZENodHljRjlvT2tob2EwcE1PR2hhUjNac09GOVRUMmMzVmxrNVUyYxAB!2m1!1s0x0:0x22b03e53654ec9f3",
+        "date": "2026-02-13",
+        "dateKind": "review publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "service": "Standard Cargo",
+        "reportedRole": "reported_shipment"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "fedex",
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "cj-logistics",
+          "interrapidisimo",
+          "j-and-t-cargo-ph",
+          "lbc-express",
+          "paquetexpress",
+          "sending",
+          "today-kr"
+        ]
+      }
+    },
+    {
+      "number": "310003622740",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.google.com/maps/reviews/data=!4m6!14m5!1m4!2m3!1sCi9DQUlRQUNvZENodHljRjlvT2tob2EwcE1PR2hhUjNac09GOVRUMmMzVmxrNVUyYxAB!2m1!1s0x0:0x22b03e53654ec9f3",
+        "date": "2026-02-13",
+        "dateKind": "review publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "service": "Standard Cargo",
+        "reportedRole": "reported_shipment"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "japan-post",
+          "sf-express",
+          "sto",
+          "zto",
+          "yamato",
+          "j-and-t",
+          "chilexpress",
+          "cj-logistics",
+          "hanjin",
+          "interrapidisimo",
+          "j-and-t-cargo-ph",
+          "lbc-express",
+          "lotte-global",
+          "paquetexpress",
+          "sagawa",
+          "sending",
+          "today-kr"
+        ]
+      }
+    },
+    {
+      "number": "310003622830",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.google.com/maps/reviews/data=!4m6!14m5!1m4!2m3!1sCi9DQUlRQUNvZENodHljRjlvT2tob2EwcE1PR2hhUjNac09GOVRUMmMzVmxrNVUyYxAB!2m1!1s0x0:0x22b03e53654ec9f3",
+        "date": "2026-02-13",
+        "dateKind": "review publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "service": "Standard Cargo",
+        "reportedRole": "reported_shipment"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "cj-logistics",
+          "interrapidisimo",
+          "j-and-t-cargo-ph",
+          "lbc-express",
+          "paquetexpress",
+          "sending",
+          "today-kr"
+        ]
+      }
+    },
+    {
+      "number": "310003622638",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.google.com/maps/reviews/data=!4m6!14m5!1m4!2m3!1sCi9DQUlRQUNvZENodHljRjlvT2tob2EwcE1PR2hhUjNac09GOVRUMmMzVmxrNVUyYxAB!2m1!1s0x0:0x22b03e53654ec9f3",
+        "date": "2026-02-13",
+        "dateKind": "review publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "service": "Standard Cargo",
+        "reportedRole": "reported_shipment"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "cj-logistics",
+          "interrapidisimo",
+          "j-and-t-cargo-ph",
+          "lbc-express",
+          "paquetexpress",
+          "sending",
+          "today-kr"
+        ]
+      }
+    },
+    {
+      "number": "310003623024",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.google.com/maps/reviews/data=!4m6!14m5!1m4!2m3!1sCi9DQUlRQUNvZENodHljRjlvT2tob2EwcE1PR2hhUjNac09GOVRUMmMzVmxrNVUyYxAB!2m1!1s0x0:0x22b03e53654ec9f3",
+        "date": "2026-02-13",
+        "dateKind": "review publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "service": "Standard Cargo",
+        "reportedRole": "reported_shipment"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "cj-logistics",
+          "interrapidisimo",
+          "j-and-t-cargo-ph",
+          "lbc-express",
+          "paquetexpress",
+          "sending",
+          "today-kr"
+        ]
+      }
+    }
+  ]
 }

@@ -75554,6 +75554,8 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "j-and-t-cargo-ph",
+      "recognitionRank": 186,
+      "recognitionServedCountriesOnly": true,
       "localClocks": true
     },
     "canaryUrl": "https://www.jtcargo.ph/",
@@ -75571,7 +75573,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^3100\\d{8}$",
+        "confidence": "low"
+      }
+    ]
   },
   "j-and-t-cn": {
     "displayName": "J&T Express China",

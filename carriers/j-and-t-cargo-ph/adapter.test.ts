@@ -4,7 +4,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
 import { JNT_CARGO_PH } from './parser.js';
 
-const WAYBILL = '800000000002';
+const WAYBILL = '310003623023';
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
@@ -18,6 +18,8 @@ describe('J&T Cargo Philippines', () => {
     expect(fetcher.mock.calls[0]![0]).toBe('https://office.jtcargo.com.ph/official/waybill/trackingCustomerByWaybillNo');
     const init = fetcher.mock.calls[0]![1]!;
     expect(init).toMatchObject({ method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': 'SyntheticHost/1.0' } });
+    // Without it the feed labels its scans in Chinese, whatever the body's langType says.
+    expect(init.headers).toMatchObject({ language: 'EN' });
     expect(JSON.parse(String(init.body))).toEqual({ waybillNo: WAYBILL, langType: 'EN', searchWaybillOrCustomerOrderId: '1' });
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'j-and-t-cargo-ph', step: 'direct', outcome: 'ok' }));
   });
@@ -26,17 +28,20 @@ describe('J&T Cargo Philippines', () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(fixture('delivered.json')));
     const result = await carrier(fetcher).track({ number: WAYBILL });
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_update: null, last_update_local: '2026-01-03T15:45:00', service_name: 'Example Service', receiver_address: 'Example City',
+      last_update: null, last_update_local: '2026-02-13T09:21:47', service_name: 'Standard Cargo', receiver_address: 'MANDALUYONG',
       courier_name: 'Example Courier', courier_phone: '00000000000',
       events: [
-        { provider_code: '100', stage: 'delivered', description: 'Delivered', location: 'Example City, Example Province' },
-        { provider_code: '94', stage: 'out_for_delivery' },
-        { provider_code: '90', stage: 'in_transit', location: 'Example Hub, Example Province' },
-        { provider_code: '10', stage: 'accepted', local_time: '2026-01-01T09:00:00' },
+        { provider_code: '100', stage: 'delivered', description: 'Have been received', location: 'MANDALUYONG, METRO-MANILA' },
+        { provider_code: '94', stage: 'out_for_delivery', description: 'Dispatching' },
+        { provider_code: '92', stage: 'in_transit', description: 'Transporting' },
+        { provider_code: '50', stage: 'in_transit', location: 'VALENZUELA-CITY, METRO-MANILA' },
+        { provider_code: '90', stage: 'in_transit' },
+        { provider_code: '50', stage: 'in_transit', location: 'TONDO I/II, METRO-MANILA' },
+        { provider_code: '10', stage: 'accepted', description: 'Have taken', local_time: '2026-02-12T13:34:38' },
       ] });
     expect(result.events!.every(event => !event.time && !event.instant)).toBe(true);
     const serialized = JSON.stringify(result);
-    for (const text of ['Example Recipient', 'Example Staff', 'private-proof', 'picked up the parcel']) expect(serialized).not.toContain(text);
+    for (const text of ['Example Recipient', 'Example Staff', 'private-proof', 'Picked up', 'accepted by myself']) expect(serialized).not.toContain(text);
   });
 
   it('keeps its placeholder for a waybill it does not hold inconclusive, named as its answer', async () => {

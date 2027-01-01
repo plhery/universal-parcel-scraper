@@ -11,7 +11,8 @@ reads it with that carrier's module.
    [history endpoint](https://office.jtcargo.com.ph/official/waybill/trackingCustomerByWaybillNo)
    with the waybill, `langType: "EN"` and `searchWaybillOrCustomerOrderId: "1"`, as the
    [tracking page](https://www.jtcargo.ph/networkQuery) sends it. It needs no phone digits,
-   token or cookie.
+   token or cookie. The page's `language: EN` header is what makes the scan labels English:
+   without it they are Chinese, whatever `langType` says.
 
 The reply, its identity checks and its unknown-waybill placeholder are the Indonesian
 network's: see [J&T Cargo](../j-and-t-cargo/README.md).
@@ -20,18 +21,20 @@ network's: see [J&T Cargo](../j-and-t-cargo/README.md).
 
 - The waybills taken are those the tracking page's search box takes: twelve or thirteen digits,
   `R` and eight digits, or `JTC5` and eleven digits. Those checks come from the shared software,
-  so they tell nothing about which network issued a number, and detection has no rule until a
-  public Philippine waybill shows the network's own shape. A user picks the carrier, or pastes
-  a `jtcargo.ph` tracking link.
-- The scan codes are the ones the Indonesian network's feed gives; `statuses.json` says so
-  entry by entry.
+  so they tell nothing about which network issued a number.
+- Detection suggests the carrier for twelve digits starting `3100`, the range of the public
+  waybills in `numbers.json`. They come from one sender, so the network may use other ranges: for
+  those a user picks the carrier, or pastes a `jtcargo.ph` tracking link.
+- Other carriers use twelve digits too, so recognition asks this one beside them only for a lookup
+  from the Philippines, and last for any other.
+- The labels are short and shared: a departure, a hub and an outlet all say "Transporting", so the
+  stage comes from the scan code.
 - Scan clocks stay in `local_time`, as the feed states no zone; consumers date them on
   Manila's clock.
 
 ## Limitations
 
-- No Philippine history has been read yet: the fixtures follow the Indonesian network's fields.
-  The unknown-waybill placeholder is the Philippine endpoint's own.
+- No problem or return scan has been seen on this network: their codes are J&T's published ones.
 - Piece waybills and their master are not linked.
 
 ## Testing

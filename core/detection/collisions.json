@@ -5383,6 +5383,28 @@
       "chilexpress",
       "cj-logistics",
       "today-kr",
+      "j-and-t-cargo-ph"
+    ],
+    "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. J&T Cargo Philippines issues twelve-digit waybills from 3100, and recognition asks it last for a lookup from elsewhere."
+  },
+  {
+    "shape": "Twelve digits that pass none of the FedEx, GLS, Identcode, Purolator and mod 7 checks",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "cj-logistics",
+      "today-kr",
       "speedex"
     ],
     "reason": "Only the carriers that accept any twelve digits remain; the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. Speedex's vouchers begin 01, 04, 05 or 70, and recognition asks it only for a lookup from Greece."
@@ -5660,6 +5682,33 @@
       "today-kr"
     ],
     "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, Hanjin and Lotte Global Logistics those that pass the mod 7 check, and recognition asks the four only for a lookup from Korea."
+  },
+  {
+    "shape": "Twelve digits that pass the mod 7 check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "j-and-t",
+      "japan-post",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sagawa",
+      "sf-express",
+      "sto",
+      "yamato",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "cj-logistics",
+      "hanjin",
+      "lotte-global",
+      "today-kr",
+      "j-and-t-cargo-ph"
+    ],
+    "reason": "The mod 7 check digit that Japan Post, Sagawa and Yamato share adds all three to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, Hanjin and Lotte Global Logistics those that pass the mod 7 check, and recognition asks the four only for a lookup from Korea. J&T Cargo Philippines issues twelve-digit waybills from 3100, and recognition asks it last for a lookup from elsewhere."
   },
   {
     "shape": "Twelve digits that pass the mod 7 check",
@@ -7824,6 +7873,29 @@
       "today-kr"
     ],
     "reason": "A passing check digit adds FedEx to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea."
+  },
+  {
+    "shape": "Twelve digits that pass the FedEx check",
+    "carriers": [
+      "brt",
+      "colis-prive",
+      "fedex",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "sf-express",
+      "sto",
+      "zto",
+      "sending",
+      "paquetexpress",
+      "interrapidisimo",
+      "chilexpress",
+      "cj-logistics",
+      "today-kr",
+      "j-and-t-cargo-ph"
+    ],
+    "reason": "A passing check digit adds FedEx to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too. CJ Logistics and To-Day take any twelve digits, and recognition asks them only for a lookup from Korea. J&T Cargo Philippines issues twelve-digit waybills from 3100, and recognition asks it last for a lookup from elsewhere."
   },
   {
     "shape": "Twelve digits that pass the FedEx check",

@@ -13,5 +13,8 @@
   "data[].receiverName": "The page shows the parties only after a check of a telephone number.",
   "data[].sendName": "The page shows the parties only after a check of a telephone number.",
   "data[].sendCode": "How the parcel is handed over, as a code without a name.",
-  "msg": "The service's own word on the call."
+  "msg": "The service's own word on the call.",
+  "data[].details[].scanNetworkName": "J&T's code of the outlet or hub: its city and province are read.",
+  "data[].details[].scanNetworkArea": "The quarter the outlet or hub stands in: its city and province are read.",
+  "data[].details[].scanByName": "The staff who made the scan: of the round, the courier is read."
 }

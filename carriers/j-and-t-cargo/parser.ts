@@ -25,6 +25,8 @@ export interface JntCargoNetwork {
   readonly name: string;
   /** The network's `trackingCustomerByWaybillNo`. */
   readonly endpoint: string;
+  /** The `language` header its tracking page sends, where the scan labels follow it and not the body's `langType`. */
+  readonly language?: string;
   /** Whether its lookup takes the waybill, as normalized. */
   readonly accepts: (number: string) => boolean;
   /** The error for a waybill it does not take. */

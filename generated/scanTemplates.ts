@@ -6129,6 +6129,14 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "motivo da inspeção:\\(.+\\) .+": ["customs_inspection","pt"],
     },
   },
+  "j-and-t-cargo-ph": {
+    wordings: {
+      "dispatching": ["out_for_delivery","en"],
+      "have been received": ["delivered","en"],
+      "have taken": ["picked_up","en"],
+      "transporting": ["on_the_way","en"],
+    },
+  },
   "j-and-t-cn": {
     wordings: {
       "已代收": ["received_for_recipient","zh"],
@@ -16516,6 +16524,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "has left the warehouse": ["departed_facility","en"],
   "has sido ausente": ["recipient_absent","es"],
   "hat einrichtung verlassen": ["departed_facility","de"],
+  "have taken": ["picked_up","en"],
   "held as customs fee to pay": ["duties_due","en"],
   "held at a collection point for the recipient": ["ready_at_shop","en"],
   "held at customs: shipment documentation is incomplete": ["customs_documents_missing","en"],
@@ -21039,6 +21048,7 @@ export const STAGED_SCAN_TEMPLATES: Readonly<Record<string, Readonly<Record<stri
   "die sendung wurde erfolgreich abgeholt und wird derzeit für den transport vorbereitet": {"accepted":["picked_up","de"],"in_transit":["ready_for_transport","de"]},
   "dirección incorrecta": {"failed_attempt":["wrong_address","es"]},
   "dispatched": {"in_transit":["departed_facility","en"]},
+  "dispatching": {"out_for_delivery":["out_for_delivery","en"]},
   "em rota": {"in_transit":["on_the_way","pt"],"out_for_delivery":["out_for_delivery","pt"]},
   "en bodega de origen": {"in_transit":["arrived_facility","es"]},
   "en proceso de entrega": {"out_for_delivery":["out_for_delivery","es"]},

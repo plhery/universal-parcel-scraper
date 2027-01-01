@@ -21,7 +21,8 @@ export class JntCargoTracker {
       recorder: this.options.recorder ?? NOOP_RECORDER }, [{ id: 'direct', run: async ({ signal, remainingMs }) => {
       try {
         const { bytes } = await fetchBounded(network.endpoint, {
-          method: 'POST', signal, headers: { 'Content-Type': 'application/json', 'User-Agent': userAgentOf(this.options.userAgent) },
+          method: 'POST', signal, headers: { 'Content-Type': 'application/json', 'User-Agent': userAgentOf(this.options.userAgent),
+            ...(network.language ? { language: network.language } : {}) },
           body: JSON.stringify({ waybillNo: number, langType: 'EN', searchWaybillOrCustomerOrderId: '1' }),
         }, { provider: network.id, timeoutMs: Math.max(1, Math.floor(remainingMs)), maxBytes: JNT_CARGO_MAX_BYTES,
           fetcher: this.options.fetcher });
