@@ -7642,6 +7642,16 @@
     "reason": "Without a GS1 check digit Canada Post, Correos Express and Evri UK drop out; the remaining 16-digit candidates stay a low-confidence suggestion. X-Cargo's low rule takes the length too, for Colombia."
   },
   {
+    "shape": "Sixteen digits starting 149 and ending 0 to 6 that fail the GS1 check",
+    "carriers": [
+      "dhl-ecommerce",
+      "tnt",
+      "xcargo",
+      "delhivery"
+    ],
+    "reason": "Meesho's Delhivery waybills are sixteen digits that start with 149 and end in a digit from 0 to 6, a length DHL eCommerce and TNT take whole and X-Cargo takes for Colombia. None claims it with high confidence, so the number stays a low-confidence suggestion, and recognition asks Delhivery only for a lookup in India."
+  },
+  {
     "shape": "9{16} that fails the GS1 check",
     "carriers": [
       "dhl-ecommerce",
