@@ -350,6 +350,16 @@ describe('Ship24 result parsing', () => {
     expect(home.find((scan) => scan.description === 'Delivered' && !scan.time_zone)?.time).toBe('2026-11-07T14:20:00.000Z');
   });
 
+  it('reads Australia Post\'s item turned back at its sender\'s request as the return on its way, and the one delivered back as returned', () => {
+    const courier = { crawler_code: 'australia-post-tracking', translation: { name: 'Australia Post' } };
+    const number = '9'.repeat(12);
+    const stage = (status: string) => parseShip24Response({ data: { tracking_number: number,
+      events: [{ timestamp: '2026-06-07T02:50:53Z', status, location: 'Sydney, Australia', courier }] } }, number).current_stage;
+    expect(stage('Returned to Sender - At Sender Request')).toBe('exception');
+    expect(stage('Delivered back to Sender')).toBe('returned');
+    expect(stage('Returned to Sender')).toBe('returned');
+  });
+
   it('places EMS\'s origin leg in the origin post\'s country, at a place written as a code', () => {
     // China Post's scans in China share these digits; read as UTC, export customs would follow the release.
     const ems = { crawler_code: 'ems-tracking', translation: { name: 'EMS' } };

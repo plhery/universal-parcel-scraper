@@ -359,6 +359,9 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // A last call at the pickup point says the same beside a parcel that waits: "Final Notice; Item will be returned to sender if …".
   const comingBack = englishReturnStage(description);
   if (comingBack) return trackingLanguageStage(description) === 'ready_for_pickup' ? 'ready_for_pickup' : comingBack;
+  // Australia Post turning an item back between two facilities, as a provider relays it without its code: sorting scans
+  // follow, so the sender does not have it yet, as its own map reads TTP-ER24.
+  if (/^returned to sender - at sender request[.!]?$/i.test(description)) return 'exception';
   if (/returned to (?:the )?sender/i.test(description)) return 'returned';
   // USPS's item it cannot forward, and so sends back to the sender, as an aggregator relays it: the addressee's
   // forwarding order expired ("Forward Expired") or they moved without one ("Moved, Left no Address"). It starts the
