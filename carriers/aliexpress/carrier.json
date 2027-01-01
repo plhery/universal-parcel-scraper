@@ -389,6 +389,12 @@
       "id": "aliexpress-1st",
       "pattern": "^1ST\\d{11}$",
       "confidence": "low"
+    },
+    {
+      "id": "aliexpress-blue-express",
+      "pattern": "^3(?:7[89]|8\\d)\\d{7}$",
+      "confidence": "low",
+      "checksum": "mod7"
     }
   ]
 }

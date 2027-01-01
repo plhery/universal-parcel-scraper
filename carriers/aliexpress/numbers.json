@@ -1598,6 +1598,65 @@
         "confidence": "high"
       },
       "note": "A public complaint gives this number. AliExpress / Cainiao's own tracker shows the parcel stopped by a problem."
+    },
+    {
+      "number": "3799999991",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2027-01-01",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-express",
+          "aliexpress",
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "aramex",
+          "acs-courier",
+          "blue-express",
+          "bosta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk",
+          "fukuyama",
+          "geniki-taxydromiki"
+        ]
+      },
+      "note": "Made-up number in the shape of parcels to Chile that Cainiao's tracker followed from its warehouse in China under Blue Express's service order number, while Blue Express did not know them yet."
+    },
+    {
+      "number": "3799999992",
+      "role": "negative",
+      "evidence": "synthetic",
+      "derivedFrom": "invented",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "not": [
+          "aliexpress"
+        ],
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "bosta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk"
+        ]
+      },
+      "note": "Made-up number of the same shape whose last digit is not the rest of the first nine divided by seven."
     }
   ]
 }

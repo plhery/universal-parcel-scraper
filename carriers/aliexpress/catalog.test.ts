@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
@@ -344,4 +345,20 @@ describe('partner numbers Cainiao follows', () => {
       expect(detectCarrierMatch(value).candidates).not.toContain('aliexpress');
     },
   );
+});
+
+describe('Blue Express order numbers of Cainiao parcels to Chile', () => {
+  it('asks Cainiao beside Blue Express for the numbers of that series, and nothing near them', () => {
+    expect(detectCarrierMatch('3799999991')).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+    expect(recognitionAskedCarriers('3799999991', { countryHint: 'CL' })).toEqual(expect.arrayContaining(['blue-express', 'aliexpress']));
+    // Another check digit, and the same check outside the series.
+    for (const other of ['3799999992', '3699999995', '3999999990']) {
+      expect(detectCarrierMatch(other).candidates, other).not.toContain('aliexpress');
+    }
+  });
+
+  it('proposes Blue Express for the last mile in Chile under the same number', () => {
+    expect(deliveryHandoff('aliexpress', '3799999991', { status: 'in_transit', destination_country_name: 'Chile' }))
+      .toMatchObject({ carrier: 'blue-express', number: '3799999991' });
+  });
 });

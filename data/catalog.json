@@ -504,6 +504,11 @@
       {
         "pattern": "^1ST\\d{11}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^3(?:7[89]|8\\d)\\d{7}$",
+        "confidence": "low",
+        "checksum": "mod7"
       }
     ]
   },

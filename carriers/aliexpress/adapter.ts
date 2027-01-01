@@ -117,6 +117,9 @@ function cainiaoOwnNumber(number: string): boolean {
   return detected.confidence === 'high' && detected.carrier === 'aliexpress';
 }
 
+/** A delivery carrier's own order number, also where detection suggests AliExpress for it. */
+const PLAIN_ORDER = /^\d{10}$/;
+
 /**
  * The carrier Cainiao names to deliver a number that carrier issued, when Cainiao gives no partner
  * number: it follows a Blue Express order by its plain digits, names Blue Express, and leaves the
@@ -130,7 +133,8 @@ function namedDeliverer(trackingModule: JsonObject, number: string, destination:
   if (!carrier || carrier === 'aliexpress' || !country) return undefined;
   if (!(CARRIER_DEFINITIONS[carrier as keyof typeof CARRIER_DEFINITIONS]?.countries ?? []).includes(country)) return undefined;
   const detected = detectCarrierMatch(number);
-  return detected.confidence === 'high' || detected.candidates.includes('aliexpress') ? undefined : carrier;
+  const cainiaoFormat = detected.candidates.includes('aliexpress') && !PLAIN_ORDER.test(number);
+  return detected.confidence === 'high' || cainiaoFormat ? undefined : carrier;
 }
 
 function cainiaoHandoffNumber(trackingModule: JsonObject): string {

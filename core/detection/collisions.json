@@ -2278,6 +2278,30 @@
     "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. ACS Courier and Geniki Taxydromiki numbers pass the same modulo-7 check as DHL Express waybills. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. Blue Express and Fukuyama join them as suggestions for ten digits that pass their modulo-7 check, asked only for lookups from Chile and Japan. Bosta numbers its shipments with ten digits, and recognition asks it about them only for a lookup from Egypt or Saudi Arabia, once the others have missed the number."
   },
   {
+    "shape": "Ten digits from 378 to 389 that pass the modulo-7 check",
+    "carriers": [
+      "dhl",
+      "estafeta",
+      "mondial-relay",
+      "packeta",
+      "relais-colis",
+      "dhl-express",
+      "dhl-ecommerce-es",
+      "acs-courier",
+      "geniki-taxydromiki",
+      "box-now",
+      "dhl-freight",
+      "dpd-ie",
+      "aramex",
+      "dpd-uk",
+      "blue-express",
+      "fukuyama",
+      "bosta",
+      "aliexpress"
+    ],
+    "reason": "10-digit numbers are shared by several carriers; the number stays a low-confidence suggestion. ACS Courier and Geniki Taxydromiki numbers pass the same modulo-7 check as DHL Express waybills. Aramex's ten-digit waybills pass the same modulo-7 check as DHL Express's. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain. Blue Express and Fukuyama join them as suggestions for ten digits that pass their modulo-7 check, asked only for lookups from Chile and Japan. Bosta numbers its shipments with ten digits, and recognition asks it about them only for a lookup from Egypt or Saudi Arabia, once the others have missed the number. Cainiao follows its parcels to Chile under Blue Express's numbers from 378 to 389 before Blue Express has them, and recognition asks it beside the others."
+  },
+  {
     "shape": "9{10}",
     "carriers": [
       "dhl",

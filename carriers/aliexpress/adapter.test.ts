@@ -971,6 +971,8 @@ describe('Cainiao projection', () => {
     }] }, number);
     expect(parse('1000000001', 'Blue Express', 'Chile')).toMatchObject({ delivery_carrier: 'blue-express' });
     expect(parse('1000000001', 'Blue Express', 'Chile').delivery_tracking_number).toBeUndefined();
+    // Detection suggests AliExpress for this one, and it is Blue Express's all the same.
+    expect(parse('3799999991', 'Blue Express', 'Chile')).toMatchObject({ delivery_carrier: 'blue-express' });
     // Cainiao's echo of the number asked is no partner number.
     expect(parse('1000000001', 'Blue Express', 'Chile', '1000000001')).toMatchObject({ delivery_carrier: 'blue-express' });
     // Not a carrier that does not deliver in the destination country, nor one Cainiao gives a partner number for,

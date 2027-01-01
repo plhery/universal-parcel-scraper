@@ -70,7 +70,11 @@ tracker follows such a parcel from the warehouse in China while InPost knows it 
 Sixteen digits opening with `694788` are suggested too: Cainiao's tracker
 followed such numbers from its warehouse in China to Pakistan and the United States. So are
 Ecoscooting's 18-digit labels for Las Palmas, from `35`: Ecoscooting lists them without scans while
-Cainiao's tracker holds the parcel. The rules are in [`carrier.json`](carrier.json) and their
+Cainiao's tracker holds the parcel. So are ten digits from `378` to `389` whose last is the rest of
+the first nine divided by seven, [Blue Express's](../blue-express/README.md) service orders for
+parcels to Chile: Cainiao's tracker followed such numbers from its warehouse in China while Blue
+Express did not know them. DHL Express's waybills pass the same check, so this stays a suggestion.
+The rules are in [`carrier.json`](carrier.json) and their
 evidence in [`numbers.json`](numbers.json).
 
 Once the parcel has crossed the border both know the number. It is one journey, so recognition
@@ -83,7 +87,7 @@ parcel. The `RTZ`, `FMP` and `APT` numbers of parcels for Italy are labels aroun
 Italiane code: Poste's tracker knows the thirteen characters after the letters, so the hand-off
 asks it about those ([Poste Italiane](../poste-italiane/README.md)).
 
-Cainiao's tracker also follows partner numbers in shapes no rule suggests it for: plain digits, or
+Cainiao's tracker also follows partner numbers in shapes no rule suggests it for: most plain digits, or
 a format another carrier's rule claims with high confidence. For those the user picks AliExpress
 or pastes a `global.cainiao.com` link. A high-confidence format, such as Ecoscooting's `CNPRT`
 references, names the hand-off partner when that carrier delivers in the destination country, so

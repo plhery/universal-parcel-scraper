@@ -59232,6 +59232,61 @@
     "candidates": []
   },
   {
+    "input": "3799999991",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhl-express",
+      "aliexpress",
+      "dhl",
+      "mondial-relay",
+      "relais-colis",
+      "estafeta",
+      "packeta",
+      "aramex",
+      "acs-courier",
+      "blue-express",
+      "bosta",
+      "box-now",
+      "dhl-ecommerce-es",
+      "dhl-freight",
+      "dpd-ie",
+      "dpd-uk",
+      "fukuyama",
+      "geniki-taxydromiki"
+    ],
+    "preferred": [
+      "dhl-express"
+    ],
+    "asked": [
+      "dhl-express",
+      "aramex",
+      "aliexpress",
+      "packeta"
+    ]
+  },
+  {
+    "input": "3799999992",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhl",
+      "mondial-relay",
+      "relais-colis",
+      "estafeta",
+      "packeta",
+      "bosta",
+      "box-now",
+      "dhl-ecommerce-es",
+      "dhl-freight",
+      "dpd-ie",
+      "dpd-uk"
+    ],
+    "asked": [
+      "packeta"
+    ]
+  },
+  {
     "input": "37DDNQ",
     "carrier": "unknown",
     "confidence": "none",
@@ -59429,6 +59484,7 @@
     "confidence": "low",
     "candidates": [
       "dhl-express",
+      "aliexpress",
       "dhl",
       "mondial-relay",
       "relais-colis",
@@ -59452,6 +59508,7 @@
     "asked": [
       "dhl-express",
       "aramex",
+      "aliexpress",
       "packeta"
     ]
   },
