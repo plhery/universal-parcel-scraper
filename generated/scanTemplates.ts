@@ -3240,6 +3240,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "dpd-cn": {
     wordings: {
+      "arrived at pudo or collection point": ["ready_for_pickup","en"],
       "hub sorted": ["processed_sorting_center","en"],
       "information that the parcel is delivered successfully.": ["delivered","en"],
       "order printed": ["label_created","en"],
@@ -14739,6 +14740,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "arrived at post office": ["arrived_facility","en"],
   "arrived at processing centre": ["arrived_facility","en"],
   "arrived at processing centre (inward office of exchange)": ["arrived_destination_country","en"],
+  "arrived at pudo or collection point": ["ready_for_pickup","en"],
   "arrived at rdc centre": ["arrived_facility","en"],
   "arrived at receiving point": ["received_by_carrier","en"],
   "arrived at regional destination facility": ["arrived_facility","en"],

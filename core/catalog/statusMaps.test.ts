@@ -2875,7 +2875,7 @@ describe('declared status maps', () => {
       ['xinshi-tongda', 'Last mile label is printed'], ['xinshi-tongda', '预计配载航班12月3日,Expected flight on December 3th'],
       ['yanwen', 'Estimated Time of Departure11/30 03:35'], ['yanwen', 'Estimated Time of Arrival11/30 09:05'], ['yanwen', 'Estimated Time of Arrival 1/2 21:40'],
     ] as const) expect(answer(carrier, null, wording), `${carrier}: ${wording}`).toEqual(gap);
-    // Without its pickup point, its day or its time, a row stays unread.
+    // With its pickup point left blank, or without its day or its time, a row stays unread.
     expect(answer('dpd-cn', null, 'Arrived at Pudo or collection point ( PUDO INFO: )')).toEqual({ kind: 'unknown' });
     expect(answer('yanwen', null, 'Estimated Time of Departure')).toEqual({ kind: 'unknown' });
     expect(answer('tsjy', null, '安排投递【美国】')).toEqual({ kind: 'unknown' });

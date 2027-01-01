@@ -303,7 +303,8 @@ describe('DPD China replies', () => {
     expect(statusMapAnswer({ carrier: 'dpd-cn', providerCode: null, description: 'Add Hawb to Mawb 999-12345675' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(statusMapAnswer({ carrier: 'dpd-cn', providerCode: null, description: 'Arrived at Pudo or collection point ( PUDO INFO: RELAIS TEST 1 RUE EXEMPLE 75001 PARIS FRA )' }))
       .toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
-    expect(statusMapAnswer({ carrier: 'dpd-cn', providerCode: null, description: 'Arrived at Pudo or collection point' })).toEqual({ kind: 'unknown' });
+    // The arrival is at a pickup point whether or not the scan names it.
+    expect(statusMapAnswer({ carrier: 'dpd-cn', providerCode: null, description: 'Arrived at Pudo or collection point' })).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
     const available = 'Notification sent, parcel available in Pudo or collection point ( PUDO INFO: RELAIS TEST 1 RUE EXEMPLE 75001 PARIS FRA )';
     expect(statusMapAnswer({ carrier: 'dpd-cn', providerCode: null, description: available })).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
     expect(statusMapAnswer({ carrier: 'dpd-cn', providerCode: null, description: 'Notification sent, parcel available in Pudo or collection point' }))
