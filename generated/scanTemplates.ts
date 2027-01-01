@@ -8792,6 +8792,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "货物电子信息已经收到": ["shipment_info_received","zh"],
     },
   },
+  "quantium-solutions": {
+    patterns: {
+      "shipment sent from destination transit centre: despatched to overseas \\(country code: .+\\)": ["departed_facility","en"],
+    },
+  },
   "quick-fort": {
     wordings: {
       "arrival processing is in progress.": ["processing_at_facility","en"],
@@ -11930,7 +11935,9 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "parcel electronic information received": ["shipment_info_received","en"],
       "shipment arrived at facility": ["arrived_facility","en"],
       "shipment received and processed at original facility": ["received_by_carrier","en"],
+      "votre envoi a été distribué.": ["delivered","fr"],
       "votre envoi est en transit sur nos plateformes logistiques.": ["on_the_way","fr"],
+      "votre envoi est sur son site de distribution. nous le préparons pour le mettre en livraison.": ["preparing_delivery","fr"],
       "votre envoi vient d'arriver en france.": ["arrived_destination_country","fr"],
     },
   },

@@ -58,7 +58,7 @@ function expectedDay(item: Record<string, unknown>): string | null {
 
 export function normalizeDelhiveryNumber(raw: string): string {
   const number = raw.replace(/[\s.-]/g, '');
-  if (!/^\d{13,14}$/.test(number)) throw new InvalidInputError('Delhivery', 'Delhivery requires a thirteen- or fourteen-digit waybill');
+  if (!/^(?:\d{13,14}|\d{16})$/.test(number)) throw new InvalidInputError('Delhivery', 'Delhivery requires a waybill of thirteen, fourteen or sixteen digits');
   return number;
 }
 

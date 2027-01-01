@@ -23,6 +23,8 @@
     {"wording": "Flight arrival", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-23", "note": "The flight lands in the destination country."},
     {"wording": "Parcel electronic information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-23", "template": "shipment_info_received", "note": "The parcel's data, minutes after the warehouse's receipt."},
     {"wording": "Votre envoi vient d'arriver en France.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "La Poste's arrival of the item in France, copied on the line to France.", "template": "arrived_destination_country"},
+    {"wording": "Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2027-01-01", "note": "La Poste's sort into the morning's round (MD1), copied.", "template": "preparing_delivery"},
+    {"wording": "Votre envoi a été distribué.", "language": "fr", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2027-01-01", "note": "La Poste's delivery, copied.", "template": "delivered"},
     {"wording": "Votre envoi est en transit sur nos plateformes logistiques.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-29", "note": "La Poste's logistics platforms (ET1), copied.", "template": "on_the_way"}
   ]
 }

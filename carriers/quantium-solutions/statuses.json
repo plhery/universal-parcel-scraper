@@ -8,6 +8,7 @@
     {"wording": "DEPART ORIGIN", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Milestone and remark (\"Depart Origin\") say the same, so the wording is the milestone alone."},
     {"wording": "Shipment received at transshipment hub: Arrive Hub", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The tracker's milestone, then the remark naming the partner's milestone."},
     {"wording": "Shipment despatched to overseas: Depart Hub", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Shipment sent from destination transit centre: Despatched to overseas (Country code: …)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2027-01-01", "note": "The transit centre sends the parcel on to its country, whose code follows in Singapore Post's words.", "template": "departed_facility"},
     {"wording": "READY FOR DEPARTURE", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "FLIGHT DEPARTURE TO DESTINATION", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Shipment arrived at destination port: Arrive Destination", "stage": "in_transit", "language": "en", "confirmedBy": "live"},

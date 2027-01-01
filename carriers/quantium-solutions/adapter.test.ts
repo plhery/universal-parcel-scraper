@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
@@ -270,6 +271,15 @@ describe('Quantium Solutions status vocabulary', () => {
       expect(statusMapAnswer({ carrier: 'quantium-solutions', providerCode: null, description: entry.wording }), entry.wording)
         .toEqual({ kind: 'mapped', stage: entry.stage });
       expect(quantiumWordingStage(entry.wording), entry.wording).toBe(entry.stage);
+    }
+  });
+
+  it('reads the transit centre sending the parcel on, whatever country its remark names', () => {
+    for (const country of ['TR', 'DE']) {
+      const remark = `Despatched to overseas (Country code: ${country})`;
+      expect(quantiumStage('Shipment sent from destination transit centre', remark)).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+      expect(scanTemplate('quantium-solutions', { description: `Shipment sent from destination transit centre: ${remark}`, stage: 'in_transit' })?.id)
+        .toBe('departed_facility');
     }
   });
 

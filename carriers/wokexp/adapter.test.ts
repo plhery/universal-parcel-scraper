@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, WokexpTracker } from './adapter.js';
 import { isWokexpPosteRow, parseWokexpPage, parseWokexpTrack, WOKEXP_ORIGIN } from './parser.js';
@@ -141,6 +142,13 @@ describe('Wokexp tracking adapter', () => {
     expect(parseWokexpTrack(reply, NUMBER, Date.parse('2025-07-10T04:00:00Z'))!.events).toMatchObject([
       { time: '2025-07-09T20:10:00+02:00', time_zone: 'Europe/Paris', time_zone_basis: 'carrier', stage: 'in_transit' },
       { time: '2025-07-09T13:05:00+02:00', stage: 'in_transit' }, { time: '2025-07-07T09:30:00+08:00' }]);
+  });
+
+  it('reads La Poste’s sort into the round and its delivery, in the reader’s language', () => {
+    expect(statusMap.stage(null, normalizeStatusWording('Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.'))).toBe('out_for_delivery');
+    expect(scanTemplate('wokexp', { description: 'Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.', stage: 'out_for_delivery' }))
+      .toEqual({ id: 'preparing_delivery', language: 'fr' });
+    expect(scanTemplate('wokexp', { description: 'Votre envoi a été distribué.', stage: 'delivered' })).toEqual({ id: 'delivered', language: 'fr' });
   });
 
   it('maps every wording it lists, whatever the warehouse’s kind code', () => {

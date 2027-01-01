@@ -17,6 +17,8 @@ const MILESTONES: ReadonlyMap<string, Stage> = new Map(([
   ['DEPART ORIGIN', 'in_transit'],
   ['Shipment received at transshipment hub', 'in_transit'],
   ['Shipment despatched to overseas', 'in_transit'],
+  // Its remark is Singapore Post's, "Despatched to overseas (Country code: TR)".
+  ['Shipment sent from destination transit centre', 'in_transit'],
   ['READY FOR DEPARTURE', 'in_transit'],
   ['FLIGHT DEPARTURE TO DESTINATION', 'in_transit'],
   ['Shipment arrived at destination port', 'in_transit'],

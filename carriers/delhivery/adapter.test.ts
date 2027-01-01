@@ -20,6 +20,20 @@ const FREIGHT = '00000000000001';
 const freightFixture = JSON.parse(readFileSync(new URL('./fixtures/freight.json', import.meta.url), 'utf8'));
 const freight = () => structuredClone(freightFixture);
 describe('Delhivery direct tracking', () => {
+  it('asks for waybills of thirteen, fourteen and sixteen digits, and no other length', async () => {
+    const number = '0000000000000001';
+    const value = payload();
+    value.data[0].awb = number;
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(value)));
+    const instance = adapter({ fetcher, trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER });
+    await expect(instance.track({ number }, { budgetMs: 1000 })).resolves.toMatchObject({ status: 'delivered' });
+    expect(String(fetcher.mock.calls[0]![0])).toContain(`wbn=${number}`);
+    for (const digits of [12, 15, 17]) {
+      await expect(async () => instance.track({ number: '1'.repeat(digits) })).rejects.toMatchObject({ kind: 'invalid_input' });
+    }
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
   it('recognizes shared numeric formats through matching HTTP shipment activity', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(payload())));
     const instance = adapter({ fetcher, trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER });
