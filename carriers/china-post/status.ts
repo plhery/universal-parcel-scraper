@@ -68,7 +68,7 @@ const CODES: Readonly<Record<string, ClassifiedStatus>> = {
   '556': IN_TRANSIT,
   // China's customs on an item from abroad, all under the state label 清关中: the import taxes the recipient is to pay
   // (等待用户缴税), the declaration the recipient is to hand in (待收件人向海关提交申报材料), one that was not approved (申报审核未通过)
-  // and one that needs formal documents or a return (需提交正式报关材料或办理退运手续). The release (已放行) and the way on
+  // and one that needs the formal declaration, as goods, or a return (需提交货物报关材料或办理退运手续). The release (已放行) and the way on
   // (运输中) end it, whatever the label still reads.
   C_005: CUSTOMS,
   C_006: CUSTOMS,
@@ -266,7 +266,7 @@ const LABELS: ReadonlyArray<readonly [label: string, english: string]> = [
   ['等待用户缴税', 'Waiting for the recipient to pay the import taxes'],
   ['待收件人向海关提交申报材料', 'Waiting for the recipient to submit the customs declaration'],
   ['申报审核未通过', 'Customs declaration not approved'],
-  ['需提交正式报关材料或办理退运手续', 'Formal customs documents or a return to the sender needed'],
+  ['需提交货物报关材料或办理退运手续', 'Formal customs documents or a return to the sender needed'],
   ['已放行', 'Released by customs'],
   ['运输中', 'In transit'],
   ['境外进口互换局留存', 'Held at the import office of exchange abroad'],

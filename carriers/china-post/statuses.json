@@ -925,7 +925,7 @@
     },
     {
       "code": "C_010",
-      "wording": "需提交正式报关材料或办理退运手续",
+      "wording": "需提交货物报关材料或办理退运手续",
       "english": "Formal customs documents or a return to the sender needed",
       "language": "zh",
       "stage": "customs",

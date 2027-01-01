@@ -391,7 +391,7 @@ describe('China Post trace projection', () => {
     for (const [code, operation, description, stage, template] of [
       ['C_005', '等待用户缴税', 'Waiting for the recipient to pay the import taxes', 'customs', 'duties_due'],
       ['C_007', '申报审核未通过', 'Customs declaration not approved', 'customs', undefined],
-      ['C_010', '需提交正式报关材料或办理退运手续', 'Formal customs documents or a return to the sender needed', 'customs', undefined],
+      ['C_010', '需提交货物报关材料或办理退运手续', 'Formal customs documents or a return to the sender needed', 'customs', undefined],
       ['C_008', '已放行', 'Released by customs', 'in_transit', 'customs_cleared'],
       ['C_003', '运输中', 'In transit', 'in_transit', 'on_the_way'],
     ] as const) {
