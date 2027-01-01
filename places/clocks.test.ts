@@ -252,6 +252,12 @@ describe('dateLocalClocks', () => {
     expect(events('jadlog')[1]).toMatchObject({ time: '2026-12-18T09:13:52-04:00', time_zone: 'America/Manaus' });
   });
 
+  it("dates BRT's scans at a depot of DPD Portugal on Italy's clock", () => {
+    expect(dateLocalClocks('brt', { status: 'in_transit', events: [
+      { local_time: '2026-10-08T08:00:00', description: 'DEPARTED', location: 'DPD PORTOGALLO VINTE (339)', stage: 'in_transit' },
+    ] }).events![0]).toMatchObject({ time: '2026-10-08T08:00:00+02:00', time_zone: 'Europe/Rome', time_zone_basis: 'carrier' });
+  });
+
   it('dates USPS\'s bare "JAMAICA", its international centre at JFK, and the place-less scan after it on New York\'s clock', () => {
     // A parcel sent back from Spain: USPS's rows abroad name the country, its own the centre in Jamaica, New York.
     const events = (destination_country: string): CarrierEvent[] => dateLocalClocks('usps', { status: 'in_transit', destination_country, events: [

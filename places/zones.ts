@@ -415,13 +415,15 @@ export function glsGatewayZone(location: string): string | null {
   return GLS_GATEWAY.test(location.trim()) ? 'Europe/Berlin' : null;
 }
 
-// The carriers that write every scan in a country of several clocks on one of them, whatever its place keeps.
+// The carriers that write every scan in a country on one clock, whatever its place keeps.
 const CARRIER_COUNTRY_CLOCKS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   // carriers/imile/clock.ts says what shows it.
   imile: { NZ: 'Pacific/Auckland', AU: 'Australia/Sydney', MX: 'America/Mexico_City', BR: 'America/Sao_Paulo' },
+  // DPD Portugal's depots, on Italy's clock: carriers/brt/parser.ts.
+  brt: { PT: 'Europe/Rome' },
 };
 
-/** The one clock a carrier writes its scans on in a country of several, or null where it keeps each place's, or none is known. */
+/** The one clock a carrier writes its scans in a country on, or null where it keeps each place's, or none is known. */
 export function carrierCountryClock(carrier: string, country: string): string | null {
   return CARRIER_COUNTRY_CLOCKS[carrier]?.[country] ?? null;
 }
