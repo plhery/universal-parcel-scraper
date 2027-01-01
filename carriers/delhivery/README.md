@@ -19,10 +19,11 @@ detection bounds only the last digit. DPD's fourteen digits and FAN Courier's th
 fit, so recognition asks Delhivery beside the other carriers only for a lookup in India
 (`servedCountryLookupsOnly`), and for any other only when a provider names Delhivery.
 
-Meesho's labels carry Delhivery waybills of sixteen digits that start with 149, as the one in a
-[label tool's test](https://github.com/dev-soumyajit/level_desk/blob/0ffb80a61ce97e9fedb51f54001ac0438395cf46/tests/vendor.test.ts).
-Detection offers Delhivery for those under the same terms. Other sixteen-digit numbers, a length DHL eCommerce
-and TNT share, have not been shown to be Delhivery's.
+Meesho's parcels carry Delhivery waybills of sixteen digits that start with 149, as in a [label tool's
+test](https://github.com/dev-soumyajit/level_desk/blob/0ffb80a61ce97e9fedb51f54001ac0438395cf46/tests/vendor.test.ts)
+and a [returns tool's rules](https://github.com/pawanshukla500/return-youthnic/blob/9f10be922e4d379698451250427e0512c0822bd2/server/marketplace-rules.ts),
+which also name the two links Meesho gives for them. Detection offers Delhivery for those under the same
+terms. Other numbers of sixteen digits, a length DHL eCommerce and TNT share, are not offered.
 
 ## Notes
 

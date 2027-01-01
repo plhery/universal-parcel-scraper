@@ -1126,6 +1126,53 @@
       "note": "A label tool's test reads this waybill from a shop label of Meesho. Delhivery's own tracker calls it invalid or very old."
     },
     {
+      "number": "1490711860180882",
+      "role": "shipment",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/pawanshukla500/return-youthnic/blob/9f10be922e4d379698451250427e0512c0822bd2/server/marketplace-rules.ts",
+        "date": "2027-01-01",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-ecommerce",
+          "correos-express",
+          "canada-post",
+          "delhivery",
+          "tnt",
+          "evri-uk",
+          "xcargo"
+        ]
+      },
+      "note": "A returns tool for Meesho's sellers quotes this waybill to show what a spreadsheet does to sixteen digits, and reads such waybills from Delhivery's tracking links. Delhivery's own tracker calls it invalid or very old."
+    },
+    {
+      "number": "1490711818486605",
+      "role": "shipment",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/pawanshukla500/return-youthnic/blob/9f10be922e4d379698451250427e0512c0822bd2/server/marketplace-rules.ts",
+        "date": "2027-01-01",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-ecommerce",
+          "delhivery",
+          "tnt",
+          "xcargo"
+        ]
+      },
+      "note": "A returns tool for Meesho's sellers quotes this waybill to show what a spreadsheet does to sixteen digits, and reads such waybills from Delhivery's tracking links. Delhivery's own tracker calls it invalid or very old."
+    },
+    {
       "number": "1490000000000019",
       "role": "negative",
       "evidence": "synthetic",

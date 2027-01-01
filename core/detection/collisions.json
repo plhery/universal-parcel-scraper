@@ -1887,6 +1887,19 @@
     "reason": "Sixteen digits is a low rule for Canada Post, Correos Express, DHL eCommerce, Evri UK and TNT. None claims the length with high confidence, so the number stays a low-confidence suggestion and recognition asks each carrier. X-Cargo's low rule takes the length too, for Colombia."
   },
   {
+    "shape": "Sixteen digits starting 149 and ending 0 to 6 that pass the GS1 check",
+    "carriers": [
+      "canada-post",
+      "correos-express",
+      "dhl-ecommerce",
+      "evri-uk",
+      "tnt",
+      "xcargo",
+      "delhivery"
+    ],
+    "reason": "Meesho's Delhivery waybills are sixteen digits that start with 149 and end in a digit from 0 to 6. One in ten passes the GS1 check by chance, so Canada Post, Correos Express and Evri UK take it beside the carriers that take the length whole. None claims it with high confidence, so the number stays a low-confidence suggestion, and recognition asks Delhivery only for a lookup in India."
+  },
+  {
     "shape": "9{16}",
     "carriers": [
       "canada-post",

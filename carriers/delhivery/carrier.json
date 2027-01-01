@@ -77,6 +77,12 @@
         "delhivery.com"
       ],
       "path": "^/track(?:-v2)?/package/([^/?#]+)/?$"
+    },
+    {
+      "domains": [
+        "track.delhivery.com"
+      ],
+      "path": "^/p/([^/?#]+)/?$"
     }
   ],
   "detection": [
