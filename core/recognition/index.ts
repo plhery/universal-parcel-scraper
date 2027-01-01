@@ -162,7 +162,8 @@ function countryMatchScore(outcome: RecognitionOutcome): number {
 
 /**
  * The carrier the answers settle on: the only recent one, else the one that
- * follows parcels under its delivery carrier's number, else the only one
+ * follows parcels under its delivery carrier's number, unless a backed answer
+ * shares that number's check digit, else the only one
  * number evidence backs, unless that evidence is a check digit another
  * answer's number passes too, else, when every answer comes from one brand's
  * networks, one that tracks without the user's input, then the one serving the
@@ -192,8 +193,12 @@ export function settleRecognition(outcomes: readonly RecognitionOutcome[], now =
   if (known.length === 1) return waits(known[0]!) ? { choices: [] } : { carrier: known[0]!.carrier, choices: [] };
   // The other answers are the delivery leg of the journey this carrier started.
   // It holds the scans before the border, and a hand-off brings the delivery carrier in.
+  // Not beside a backed carrier whose check digit its number passes too: a DHL Express waybill can be a stranger's
+  // order to Chile at Cainiao.
   const origins = known.filter((outcome) => outcome.origin || followsPartnerNumbers(outcome.carrier));
-  if (origins.length === 1) return { carrier: origins[0]!.carrier, choices: [] };
+  if (origins.length === 1 && !known.some((outcome) => outcome.preferred && outcome.checkDigitPeers?.includes(origins[0]!.carrier))) {
+    return { carrier: origins[0]!.carrier, choices: [] };
+  }
   const backed = known.filter((outcome) => outcome.preferred);
   // A check digit alone backs no answer over one whose own check digit passes:
   // DHL Express's waybills and ACS's vouchers share theirs.

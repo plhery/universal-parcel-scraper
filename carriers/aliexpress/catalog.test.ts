@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
-import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
+import { settleRecognition } from '../../core/recognition/index.js';
 import { createTracker } from '../../facade/index.js';
 
 const number = 'DOFR9999999999980HD';
@@ -355,6 +356,16 @@ describe('Blue Express order numbers of Cainiao parcels to Chile', () => {
     for (const other of ['3799999992', '3699999995', '3999999990']) {
       expect(detectCarrierMatch(other).candidates, other).not.toContain('aliexpress');
     }
+  });
+
+  it('files a number Blue Express knows too under AliExpress, and leaves one DHL Express knows too to the user', () => {
+    const settled = (...known: string[]) => settleRecognition(recognitionCandidates('3799999991', { countryHint: 'CL' }).map((candidate) =>
+      ({ ...candidate, status: known.includes(candidate.carrier) ? 'known' : 'unknown', lastActivityAt: known.includes(candidate.carrier) ? '2026-12-30T10:00:00Z' : null })),
+    new Date('2027-01-01T12:00:00Z'));
+    expect(settled('aliexpress', 'blue-express')).toEqual({ carrier: 'aliexpress', choices: [] });
+    expect(settled('aliexpress')).toEqual({ carrier: 'aliexpress', choices: [] });
+    expect(settled('dhl-express')).toEqual({ carrier: 'dhl-express', choices: [] });
+    expect(settled('dhl-express', 'aliexpress')).toEqual({ choices: ['dhl-express', 'aliexpress'] });
   });
 
   it('proposes Blue Express for the last mile in Chile under the same number', () => {
