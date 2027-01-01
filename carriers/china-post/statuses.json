@@ -895,6 +895,64 @@
       "template": "duties_due"
     },
     {
+      "code": "C_005",
+      "wording": "等待用户缴税",
+      "english": "Waiting for the recipient to pay the import taxes",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "template": "duties_due"
+    },
+    {
+      "code": "C_006",
+      "wording": "待收件人向海关提交申报材料",
+      "english": "Waiting for the recipient to submit the customs declaration",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "template": "customs_documents_missing"
+    },
+    {
+      "code": "C_007",
+      "wording": "申报审核未通过",
+      "english": "Customs declaration not approved",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30"
+    },
+    {
+      "code": "C_010",
+      "wording": "需提交正式报关材料或办理退运手续",
+      "english": "Formal customs documents or a return to the sender needed",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30"
+    },
+    {
+      "code": "C_008",
+      "wording": "已放行",
+      "english": "Released by customs",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "template": "customs_cleared"
+    },
+    {
+      "code": "C_003",
+      "wording": "运输中",
+      "english": "In transit",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-30",
+      "template": "on_the_way"
+    },
+    {
       "code": "542",
       "wording": "已试投/投递失败",
       "english": "Delivery attempted, not delivered",

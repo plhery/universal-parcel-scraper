@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { chinaPostDescription, checkChinaPostGate, normalizeChinaPostNumber, parseChinaPostTraces } from './parser.js';
@@ -381,6 +382,30 @@ describe('China Post trace projection', () => {
     expect(scanned('493', '境外进口海关留存待验(等待提交给边境机构/安全部门)'))
       .toMatchObject({ description: 'Held by import customs abroad for inspection', stage: 'customs' });
     expect(scanned('562', '需支付税款和/或关税')).toMatchObject({ description: 'Taxes or duties to pay', stage: 'customs' });
+  });
+
+  it("stages China's own import customs by their codes, not by the label that reads in clearance to the end", () => {
+    const scanned = (operationCode: string, operation: string) => parseChinaPostTraces(edit('customs', (mail) => {
+      Object.assign(scan(mail, 2), { operationCode, operation, stateDesc: '清关中' });
+    }), NUMBER).events?.[0];
+    for (const [code, operation, description, stage, template] of [
+      ['C_005', '等待用户缴税', 'Waiting for the recipient to pay the import taxes', 'customs', 'duties_due'],
+      ['C_007', '申报审核未通过', 'Customs declaration not approved', 'customs', undefined],
+      ['C_010', '需提交正式报关材料或办理退运手续', 'Formal customs documents or a return to the sender needed', 'customs', undefined],
+      ['C_008', '已放行', 'Released by customs', 'in_transit', 'customs_cleared'],
+      ['C_003', '运输中', 'In transit', 'in_transit', 'on_the_way'],
+    ] as const) {
+      const event = scanned(code, operation);
+      expect(event, code).toMatchObject({ description, stage, provider_code: code });
+      expect(event, code).not.toHaveProperty('original_description');
+      expect(scanTemplate('china-post', { providerCode: code, description, stage })?.id, code).toBe(template);
+      expect(statusMap.stage(code, description), code).toBe(stage);
+    }
+    // The clause speaks of the recipient without naming one; the broker's telephone after it stays beside it.
+    const asked = scanned('C_006', '待收件人向海关提交申报材料，示例国际报关行，电话：000-00000000');
+    expect(asked).toMatchObject({ description: 'Waiting for the recipient to submit the customs declaration', stage: 'customs',
+      original_description: '待收件人向海关提交申报材料，示例国际报关行，电话：000-00000000' });
+    expect(scanTemplate('china-post', { providerCode: 'C_006', description: 'Waiting for the recipient to submit the customs declaration', stage: 'customs' })?.id).toBe('customs_documents_missing');
   });
 
   it("places a scan only the destination post writes there when it names no office yet", () => {

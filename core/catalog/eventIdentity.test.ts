@@ -1416,6 +1416,12 @@ describe('same-instant identity policies', () => {
     for (const different of [{ ...stored, location: 'GUANGZHOU' }, { ...stored, providerCode: 'O_043' }, { ...stored, description: 'In transit' }]) {
       expect(policy?.matches?.(incoming, different)).toBe(false);
     }
+    // So do the customs' request for the recipient's declaration, once shown as its label, and the release, once in Chinese.
+    const clearing = { ...stored, location: '', providerCode: 'C_006' };
+    expect(policy?.matches?.({ ...clearing, description: 'Waiting for the recipient to submit the customs declaration' }, clearing)).toBe(true);
+    const released = { ...incoming, location: '', providerCode: 'C_008', description: 'Released by customs' };
+    expect(policy?.matches?.(released, { ...released, stage: 'customs', description: '已放行' })).toBe(true);
+    expect(policy?.matches?.(released, { ...released, stage: 'customs', description: '等待用户缴税' })).toBe(false);
   });
 
   it('lets a ZTO International scan read on Shanghai’s clock take over the row stored on another zone, by wall clock, place, wording and code', () => {

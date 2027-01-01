@@ -132,7 +132,10 @@ Stages come from the scan code. The coarse state label (`stateDesc`) is used
 only for codes without a mapping. A delivery attempt (542) keeps its own stage,
 even though its state label still reads "运送中". The presentation to import
 customs abroad (486) is customs, like YunExpress's relay of it, whatever its
-state label says. The encrypted `mailStateSign`
+state label says. China's import customs scan an item from abroad under the codes
+`C_003` to `C_010`, all labelled "清关中": the release (`C_008`) and the way on
+(`C_003`) are transit, the taxes, the declaration and the documents they wait for
+are customs. The encrypted `mailStateSign`
 is not decoded: `stateDesc` carries the same state as readable text.
 `statusMap` in [status.ts](status.ts) answers the app's review queue by scan
 code, and by wording only when the wording is a state label: one that replaced

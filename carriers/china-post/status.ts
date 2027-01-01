@@ -66,6 +66,16 @@ const CODES: Readonly<Record<string, ClassifiedStatus>> = {
   '912': IN_TRANSIT,
   // The EU's customs passed the item's advance declaration, and it goes on (您的邮件已通过欧盟海关的审核，发往下环节处理).
   '556': IN_TRANSIT,
+  // China's customs on an item from abroad, all under the state label 清关中: the import taxes the recipient is to pay
+  // (等待用户缴税), the declaration the recipient is to hand in (待收件人向海关提交申报材料), one that was not approved (申报审核未通过)
+  // and one that needs formal documents or a return (需提交正式报关材料或办理退运手续). The release (已放行) and the way on
+  // (运输中) end it, whatever the label still reads.
+  C_005: CUSTOMS,
+  C_006: CUSTOMS,
+  C_007: CUSTOMS,
+  C_010: CUSTOMS,
+  C_008: IN_TRANSIT,
+  C_003: IN_TRANSIT,
   EXA: CUSTOMS,
   EXB: CUSTOMS,
   // Export customs released the item; like other carriers' releases, transit resumes.
@@ -252,6 +262,13 @@ const LABELS: ReadonlyArray<readonly [label: string, english: string]> = [
   // Import customs abroad approved the item, its taxes or duties still to pay.
   ['境外进口海关批准，需支付税款和/或关税', 'Approved by import customs abroad, taxes or duties to pay'],
   ['需支付税款和/或关税', 'Taxes or duties to pay'],
+  // China's own import customs, on an item from abroad.
+  ['等待用户缴税', 'Waiting for the recipient to pay the import taxes'],
+  ['待收件人向海关提交申报材料', 'Waiting for the recipient to submit the customs declaration'],
+  ['申报审核未通过', 'Customs declaration not approved'],
+  ['需提交正式报关材料或办理退运手续', 'Formal customs documents or a return to the sender needed'],
+  ['已放行', 'Released by customs'],
+  ['运输中', 'In transit'],
   ['境外进口互换局留存', 'Held at the import office of exchange abroad'],
   ['境外投递点留存', 'Held at the delivery office abroad'],
   ['寄达地海关允许进口', 'Import allowed by destination customs'],
@@ -412,8 +429,11 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
 
 /** Whether a label of several clauses that names no office is one the table holds whole. */
 export function chinaPostWholeLabel(text: string): boolean {
-  return /[，,]/.test(text) && ENGLISH.has(text);
+  return /[，,]/.test(text) && chinaPostKnownLabel(text);
 }
+
+/** Whether the table holds these very words, which so name nobody, whoever they speak of ("待收件人向海关提交申报材料"). */
+export const chinaPostKnownLabel = (text: string): boolean => ENGLISH.has(text);
 
 const relayedPatternStage = (text: string): Stage | undefined => RELAYED_STAGES.find(([pattern]) => pattern.test(text))?.[1];
 

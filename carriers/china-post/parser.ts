@@ -9,7 +9,7 @@ import type { ClassifiedStatus } from '../../core/status/index.js';
 import { isRecord } from '../../core/types.js';
 import { argentinaInwardZone } from '../correo-argentino/clock.js';
 import { chinaPostHandover, chinaPostReceiverTown, sentAbroad } from './details.js';
-import { chinaPostAcceptedAbroad, chinaPostAirline, chinaPostCountry, chinaPostCountryName, chinaPostEnglish, chinaPostLandings, chinaPostPlace, chinaPostReturning, chinaPostStandingLabel, chinaPostStateStatus, chinaPostStatus, chinaPostWholeLabel } from './status.js';
+import { chinaPostAcceptedAbroad, chinaPostAirline, chinaPostCountry, chinaPostCountryName, chinaPostEnglish, chinaPostKnownLabel, chinaPostLandings, chinaPostPlace, chinaPostReturning, chinaPostStandingLabel, chinaPostStateStatus, chinaPostStatus, chinaPostWholeLabel } from './status.js';
 
 export const PROVIDER = 'China Post';
 const SUCCESS = '000000';
@@ -99,7 +99,7 @@ function statusText(value: string): boolean {
  * The status a scan's text opens with, its first clause when it names only offices or
  * countries; otherwise the scan's state label. A country alone in front ("波兰，到达口岸") is
  * where the scan was made, so the clause behind it is the status, and a text the label table
- * holds whole keeps its second clause. A text that names a courier, a signer or a hotline is
+ * holds whole keeps its second clause. A clause the table holds says what it waits for, even of the recipient. A text that names a courier, a signer or a hotline is
  * kept whole beside it, as the event's `original_description`.
  */
 export function chinaPostDescription(operation: unknown, state: unknown): string {
@@ -107,7 +107,7 @@ export function chinaPostDescription(operation: unknown, state: unknown): string
   if (chinaPostWholeLabel(text)) return text;
   const [opening, next] = text.split(/[，,。;；！!？?:：]/, 2).map((clause) => clause.trim().slice(0, 120));
   const first = next && chinaPostCountry(opening!) && statusText(next) ? next : opening!;
-  if (statusText(first)) return first;
+  if (statusText(first) || chinaPostKnownLabel(first)) return first;
   // State labels are short enumerated words ("已签收"), never contact prose.
   const label = clean(state, 40);
   return /^[\u4e00-\u9fff]{1,16}$/.test(label) && !/电话|手机|联系|姓名|员/.test(label) ? label : '';
