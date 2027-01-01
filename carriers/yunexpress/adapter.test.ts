@@ -1417,6 +1417,27 @@ describe('YunExpress browser execution', () => {
     } finally { broken.mockRestore(); }
   });
 
+  it('ends at once when the browser\'s own request to the tracker fails, without a second browser', async () => {
+    const launch = vi.spyOn(chromium, 'launch').mockImplementation(async () => {
+      let failed: ((request: unknown) => unknown) | undefined;
+      const request = (url: string, method: string) => ({ url: () => url, method: () => method });
+      return { close: async () => {}, newPage: async () => ({ on: (event: string, listener: (request: unknown) => unknown) => { if (event === 'requestfailed') failed = listener; },
+        goto: async () => {
+          failed!(request('https://region1.analytics.example/collect', 'POST'));
+          failed!(request(API, 'OPTIONS'));
+          setTimeout(() => failed!(request(API, 'POST')), 5);
+          return { status: () => 200 };
+        } }) } as never;
+    });
+    try {
+      const started = Date.now();
+      await expect(new YunExpressTracker({ executablePath: '/synthetic/refused-chromium' }).fetch(NUMBER))
+        .rejects.toMatchObject({ kind: 'transport', message: 'The browser\'s tracking request to YunExpress failed' });
+      expect(Date.now() - started).toBeLessThan(5_000);
+      expect(launch).toHaveBeenCalledOnce();
+    } finally { launch.mockRestore(); }
+  });
+
   it('reports the slide check the tracker asks every visitor for, without a second browser, and leaves the page for a while', async () => {
     const reply = { status: 400, body: JSON.stringify({ Code: '1003', Display: '未传验证码' }) };
     let answer = reply;

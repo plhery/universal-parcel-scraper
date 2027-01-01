@@ -1,5 +1,5 @@
 import { DateTime, FixedOffsetZone } from 'luxon';
-import type { Response as BrowserResponse } from 'playwright-core';
+import type { Request as BrowserRequest, Response as BrowserResponse } from 'playwright-core';
 import { recognizeFromBrowserLookup, type AdapterEnvironment, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
 import { carrierIdsFromPartnerLinks, carrierIdsFromPartnerSite } from '../../core/catalog/hints.js';
@@ -614,6 +614,11 @@ function localBrowser(number: string, executablePath: string, signal: AbortSigna
         const result = parse(JSON.parse(bytes.toString('utf8')) as unknown, number);
         if (!settled) { settled = true; resolveHistory(result); }
       } catch (error) { fail(error instanceof SyntaxError ? new SchemaError('YunExpress', 'YunExpress returned unreadable tracking JSON', { cause: error }) : error); }
+    });
+    // A firewall that refuses the browser's preflight leaves the call without a response: the page shows nothing and sends
+    // no other, so waiting on would only keep the next lookups from the browser they share.
+    page.on('requestfailed', (request: BrowserRequest) => {
+      if (request.url() === API && request.method() === 'POST') fail(new TransportError('YunExpress', 'The browser\'s tracking request to YunExpress failed'));
     });
     const navigation = page.goto(yunExpressTrackingUrl(number), { waitUntil: 'domcontentloaded', timeout: remainingMs() }).then((response) => {
       if (!response || response.status() !== 200) throw new TransportError('YunExpress', 'YunExpress tracking page is unavailable');

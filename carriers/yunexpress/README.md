@@ -35,7 +35,9 @@ anonymous authorization header itself; the adapter retains no session material.
 The local browser keeps ordinary resource loading because intercepted network
 requests are rejected by the site's protection.
 Its firewall now and then refuses the API call of a fresh browser and lets the next
-one through, so the `retry` step opens the page once more in a new browser.
+one through, so the `retry` step opens the page once more in a new browser. At times it refuses every
+browser's preflight, which leaves the call without an answer: the lookup ends there, since the browser is
+shared with other carriers' lookups.
 
 At times the tracker asks every visitor for a slide check before it answers: an HTTP 400 with its
 code `1003`, or `1004` for an answer it does not take. The adapter does not answer that check. It
