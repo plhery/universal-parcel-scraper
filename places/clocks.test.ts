@@ -258,6 +258,15 @@ describe('dateLocalClocks', () => {
     ] }).events![0]).toMatchObject({ time: '2026-10-08T08:00:00+02:00', time_zone: 'Europe/Rome', time_zone_basis: 'carrier' });
   });
 
+  it("dates a container's moves on the clock of the port each names by its UN/LOCODE", () => {
+    const events = dateLocalClocks('saco-shipping-line', { status: 'in_transit', events: [
+      { local_time: '2026-10-08T08:00:00', description: 'Vessel arrived at port of discharge', location: 'USNYC', stage: 'in_transit' },
+      { local_time: '2026-09-21T08:00:00', description: 'Vessel departed from port of loading', location: 'DEBRV', stage: 'in_transit' },
+      { local_time: '2026-08-20T08:00:00', description: 'Booking Confirmed', location: 'CZPRG', stage: 'registered' },
+    ] }).events!;
+    expect(events.map((event) => event.time)).toEqual(['2026-10-08T08:00:00-04:00', '2026-09-21T08:00:00+02:00', '2026-08-20T08:00:00+02:00']);
+  });
+
   it('dates USPS\'s bare "JAMAICA", its international centre at JFK, and the place-less scan after it on New York\'s clock', () => {
     // A parcel sent back from Spain: USPS's rows abroad name the country, its own the centre in Jamaica, New York.
     const events = (destination_country: string): CarrierEvent[] => dateLocalClocks('usps', { status: 'in_transit', destination_country, events: [

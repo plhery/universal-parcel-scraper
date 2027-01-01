@@ -1261,6 +1261,9 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   // public page tells: that country. Royal Mail has a "Shirley DO" in Southampton and one in Solihull.
   const site = countrySite(text, owners);
   if (site) return countryPlace(data, site.country, true);
+  // A port's code is never the town its letters spell: Romocean's "MACAS" is Casablanca, not Macas in Ecuador.
+  const port = carriers.some((carrier) => PORT_CODE_CARRIERS.has(carrier)) ? portPlace(data, text, carriers) : null;
+  if (port) return port;
   const partner = dpdPartner(text, carriers);
   if (partner !== undefined) return partner ? countryPlace(data, partner, true) : null;
   const clock = clockCountry(text, carriers);
@@ -2534,6 +2537,16 @@ const OFFICE_LOCATIONS = new Map([
 const AIRPORT_CITIES: ReadonlyMap<string, string> = new Map([
   ['BEBRU', 'Brussels'], ['DELEJ', 'Leipzig'], ['FRLYS', 'Lyon'], ['FRMRS', 'Marseille'], ['FRTLS', 'Toulouse'], ['ITBGY', 'Bergamo'], ['JPNGO', 'Nagoya'],
 ]);
+
+// Carriers of sea freight that name a scan's place by its UN/LOCODE alone, "DEBRV" for Bremerhaven.
+const PORT_CODE_CARRIERS: ReadonlySet<string> = new Set(['hede-shipping', 'romocean', 'saco-shipping-line']);
+
+/** The town of a UN/LOCODE, as an office of exchange's (`officePlace`), else its country. */
+function portPlace(data: Gazetteer, text: string, carriers: readonly string[]): Located | null {
+  const country = /^([A-Z]{2})[A-Z0-9]{3}$/.exec(text)?.[1];
+  if (!country || !data.countries.has(country)) return null;
+  return officePlace(data, text, [country], carriers) ?? countryPlace(data, country, true);
+}
 
 /**
  * The town of a UPU office of exchange, by its code: its country, the code of its town's

@@ -732,6 +732,12 @@ describe('locatePlace', () => {
     for (const town of ['SESTO', 'CAVAN', 'RUOMS']) expect(place(town), town).toBeNull();
     // Five letters no airport or location of that country answers to are no office, even where the parcel is.
     expect(place('DEPOT', ['DE'])).toBeNull();
+    // A sea freight carrier's ports are UN/LOCODEs, never the towns their letters spell, and in their country when no list holds them.
+    const port = (code: string, carrier = 'romocean') => locatePlace(code, { carriers: [carrier] });
+    expect(port('MACAS')).toMatchObject({ precision: 'city', country: 'MA', name: 'Casablanca' });
+    expect(port('CZPRG', 'saco-shipping-line')).toMatchObject({ precision: 'city', country: 'CZ', name: 'Prague' });
+    expect(port('DEBRV', 'saco-shipping-line')).toMatchObject({ precision: 'country', country: 'DE' });
+    expect(port('CZPRG', 'dhl')).toBeNull();
     // A UN/LOCODE location no airport of the country has.
     expect(place('FRROIC, FR')).toMatchObject({ precision: 'city', country: 'FR', name: 'Roissy-en-France' });
     expect(place('DEROUA')).toMatchObject({ precision: 'city', country: 'DE', name: 'Rodgau' });

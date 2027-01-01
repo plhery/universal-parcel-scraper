@@ -499,6 +499,8 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   location of that country answers to them, on a parcel in it, in brackets, before a country's
   name or code, or by a listed location ("RUPEE" is not Perm's). When they are a town's name too, only a
   parcel in that country makes them one ("CAVAN" is Cavan, not Vancouver).
+- A sea freight carrier that names its ports by their UN/LOCODE alone is read by that code first, as an office of
+  exchange's: "MACAS" is Casablanca on Romocean's bills. A port no list holds is in its country ("DEBRV").
 - A station named by an airport's code and a number, as iMile names its Italian ones ("BLQ
   01"), is in that airport's town, when the parcel is in the airport's country. Elsewhere the
   code places nothing, not even a town whose name is its letters ("CAN 01" is not Çan). iMile's own letters
