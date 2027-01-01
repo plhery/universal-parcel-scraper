@@ -166,6 +166,7 @@ describe('4PX result projection', () => {
     expect(parsed(agent, ['FPX_I_XX', 'Arrived at the warehouse.'], release).stages).toEqual(['in_transit', undefined, 'in_transit']);
     expect(scanTemplate('four-px', { providerCode: 'FPX_M_CRSD', description: received, stage: 'in_transit' })?.id).toBe('customs_warehouse');
     expect(scanTemplate('four-px', { providerCode: 'FPX_M_CRSD', description: received, stage: 'customs' })?.id).not.toBe('customs_warehouse');
+    expect(scanTemplate('four-px', { providerCode: 'FPX_Q_AAEC', description: 'Submitted to export customs', stage: 'customs' })?.id).toBe('export_customs');
   });
 
   it('retains clock uncertainty and provider order when an offset is absent', () => {
@@ -609,6 +610,7 @@ describe('4PX result projection', () => {
     ['FPX_Q_ECC', 'Export customs clearance complete', 'in_transit', 'in_transit', 'carrier_map'],
     // China Post's rows on a line it flies: export customs, an office, and the exchange office sending the item back.
     ['FPX_Q_UEPC', '送交出口海关', 'in_transit', 'customs', 'carrier_map'],
+    ['FPX_Q_AAEC', 'Submitted to export customs', 'in_transit', 'customs', 'carrier_map'],
     ['', '邮件到达【示例市国际交换站】', 'in_transit', 'in_transit', 'carrier_map'],
     ['', '【示例市国际交换站】退回', 'exception', 'exception', 'carrier_map'],
     ['FPX_C_WD', 'Hand over to airline failed-weight difference is too large', 'exception', 'exception', 'carrier_map'],

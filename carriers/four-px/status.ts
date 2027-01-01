@@ -97,6 +97,7 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['FPX_O_RC', { status: 'in_transit', stage: 'in_transit' }], // At the hub the line haul leaves from.
   ['FPX_O_NM', { status: 'in_transit', stage: 'in_transit' }], // At the origin facility, waiting for the line haul's pickup.
   ['FPX_Q_UEPC', { status: 'in_transit', stage: 'customs' }], // China Post presenting the item to export customs.
+  ['FPX_Q_AAEC', { status: 'in_transit', stage: 'customs' }], // The same step, worded in English.
   ['FPX_Q_ECC', { status: 'in_transit', stage: 'in_transit' }], // Export clearance complete; the parcel moves on.
   // The airline refused the parcel because its weight differed from the declared one: it stays at the origin
   // facility to be measured again, a problem to resolve rather than a step on the way.
