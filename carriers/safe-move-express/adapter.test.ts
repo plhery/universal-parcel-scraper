@@ -70,10 +70,15 @@ describe('Safe Move Express HTTP adapter', () => {
 
   it('names who took a delivered parcel, and the country when the reply gives it', () => {
     const delivered = (waybill: Waybill) => {
-      waybill.trackList.unshift(scan('2026-03-07', '12:40', 'POD', 'Delivered', 'SAMPLE NEIGHBOUR'));
+      waybill.trackList.unshift({ ...scan('2026-03-07', '12:40', 'POD', 'Delivered', 'SAMPLE NEIGHBOUR'), Location: "Consignee's Address" });
       waybill.ConsigneeCountry = 'SRI LANKA';
     };
     expect(parseSafeMove(changed(delivered), NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered', signed_by: 'SAMPLE NEIGHBOUR', destination_country: 'LK' });
+    // The recipient's address is no place a reader is shown, and the delivery keeps the clock of the leg before it.
+    const event = parseSafeMove(changed(delivered), NUMBER).events![0]!;
+    expect(event).toMatchObject({ provider_code: 'POD', stage: 'delivered', stage_source: 'carrier_map' });
+    expect(event).not.toHaveProperty('location');
+    expect(dateLocalClocks('safe-move-express', parseSafeMove(changed(delivered), NUMBER), Date.parse('2026-03-08T00:00:00Z')).events![0]!.time).toBe('2026-03-07T12:40:00+05:30');
     // An oldest-first reply is turned round.
     expect(parseSafeMove(changed((waybill) => { delivered(waybill); waybill.trackList.reverse(); }), NUMBER)).toEqual(parseSafeMove(changed(delivered), NUMBER));
   });

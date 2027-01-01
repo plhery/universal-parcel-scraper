@@ -11,6 +11,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['DF', 'in_transit'], // Left the facility.
   ['IT', 'in_transit'],
   ['WC', 'out_for_delivery'], // With the delivery courier.
+  ['POD', 'delivered'],
 ]);
 
 /** The stage Safe Move Express's codes give a scan code. */

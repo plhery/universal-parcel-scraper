@@ -20,8 +20,8 @@ export const SAFE_MOVE_MAX_BYTES = 256 * 1024;
 // The page takes any number. A waybill was seen as LK and six digits; others may open with another country's letters.
 const NUMBER = /^(?=[A-Z0-9]*\d{5})[A-Z0-9]{6,20}$/;
 const CODE = /^[A-Z][A-Z0-9]{0,15}$/;
-// A stop the scans give in place of a town, which says nothing about where the parcel is.
-const UNPLACED = /^DELIVERY HUB$/i;
+// What the scans give in place of a town, the hub before the round and the recipient's door after it: neither says where that is.
+const UNPLACED = /^(?:DELIVERY HUB|CONSIGNEE['’]?S ADDRESS)$/i;
 const MAX_ROWS = 300;
 
 /** A waybill as the tracking page sends it. */

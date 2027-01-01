@@ -9190,6 +9190,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "safe-move-express": {
     wordings: {
+      "delivered": ["delivered","en"],
       "departed facility": ["departed_facility","en"],
       "in transit": ["on_the_way","en"],
       "package arrived facility": ["arrived_facility","en"],

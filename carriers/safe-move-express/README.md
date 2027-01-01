@@ -21,8 +21,9 @@ Bangladesh. It is tracked through the lookup its tracking page makes.
 ## Notes
 
 - Each scan's `Transdate` and `TransTime` carry no zone, so the clocks stay `local_time`, and a
-  lookup dates them by their place ([clocks](../../places/README.md#clocks)). "DELIVERY HUB" is no
-  place: it is left out, and those scans take the clock of the leg the parcel was on.
+  lookup dates them by their place ([clocks](../../places/README.md#clocks)). "DELIVERY HUB" and
+  "Consignee's Address" are no places: they are left out, and those scans take the clock of the leg
+  the parcel was on.
 - A scan's description is its `Remarks`, and its `Status` stages it. The codes are those of
   [C3X](../c3x/README.md), another Dubai courier. The shipment's details can reach the courier after
   the parcel did, so they do not take a parcel that has moved back to registered.

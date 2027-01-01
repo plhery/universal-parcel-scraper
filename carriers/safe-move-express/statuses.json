@@ -8,6 +8,7 @@
     {"code": "PW", "wording": "Package Weighing Done", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Seen live on Safe Move Express's tracking lookup on api.smxcc.com, at the facility before the parcel left it."},
     {"code": "DF", "wording": "Departed Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "departed_facility", "note": "Seen live on Safe Move Express's tracking lookup on api.smxcc.com."},
     {"code": "IT", "wording": "In Transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "on_the_way", "note": "Seen live on Safe Move Express's tracking lookup on api.smxcc.com, at the delivery hub the evening before the delivery round."},
+    {"code": "POD", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2027-01-01", "template": "delivered", "note": "Seen live on Safe Move Express's tracking lookup on api.smxcc.com after the delivery round, with \"Consignee's Address\" as its place."},
     {"code": "WC", "wording": "With Delivery Courier", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "template": "out_for_delivery", "note": "Seen live on Safe Move Express's tracking lookup on api.smxcc.com, on the morning after the parcel reached the delivery hub. C3X's tracker, which has the same codes, shows it before a delivery that day."}
   ]
 }
