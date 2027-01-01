@@ -103,6 +103,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['delivery attempted', 'failed_attempt'],
   ['delivery attempted, unfortunately we have not been able to deliver your parcel. pickup parcelshop delivery after first delivery attempt.', 'failed_attempt'],
   ['awaiting pickup, parcel was deposited in pickup parcel station', 'ready_for_pickup'],
+  // The destination post's return of a parcel its recipient refused, relayed under UH: the scans after it are the way back.
+  ['returned to sender - item refused by addressee', 'returned'],
   // Landmark Global's scans on the line to bpost: its record of the sender's data, then its
   // depot's scans after the hand-off. The outgoing scan, which HuaHan puts under CB, sends the
   // parcel on to the destination network days before a delivery round.

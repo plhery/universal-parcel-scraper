@@ -471,7 +471,7 @@ describe('JS Express tracking adapter', () => {
   it("reads the rows after a courier's own words of a return as the way back, and a round after JS Express's note alone as a new one", () => {
     const scan = (date: string, address: string, status: string, code: string) => ({ ...row(date, address, status), code }) as Row;
     const stages = (...rows: Row[]) => parseJsExpress(withList(rows), DELIVERED).events!.map((event) => [event.stage, event.provider_leg]);
-    for (const [wording, code] of [['【AT01】Order delivery failed, returning to sender.', 'DDF'], ['En devolución', 'DRS'],
+    for (const [wording, code] of [['【AT01】Order delivery failed, returning to sender.', 'DDF'], ['En devolución', 'DRS'], ['Returning', 'DRS'],
       ['Die Rücksendung wurde bei 【Teltow-Fläming】【Berlin HUB】 erfasst.', 'DRS'], ['【Return Center】Arrived.', 'DRS'],
       ['【CADIZ 3】Parcel shipped to【Return Center】.', 'DRS'], ['Su paquete ha llegado a Return Center', 'OIT'],
       ['The item being returned to the sender went out for delivery.', 'DIG'],

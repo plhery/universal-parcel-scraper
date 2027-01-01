@@ -10,7 +10,7 @@ import { firstOccurrence } from '../../core/time/index.js';
 import { textFromHtml } from '../../core/transport/index.js';
 import { FIRST_LINE_CHINA_ZONE, firstLineInChina } from './clock.js';
 import { firstLinePlace } from './place.js';
-import { firstLineStage, firstLineStartsReturn } from './status.js';
+import { firstLineCode, firstLineStage, firstLineStartsReturn } from './status.js';
 import { trackQueryAddress, type TrackQuerySite } from './trackQuery.js';
 
 export const PROVIDER = 'FIRST LINE';
@@ -55,8 +55,8 @@ export function parseFirstLinePage(html: string): string {
   return trackQueryAddress(FIRST_LINE_SITE, html);
 }
 
-function stageOf(description: string): { stage: Stage; source: string } | undefined {
-  const mapped = firstLineStage(null, normalizeStatusWording(description));
+function stageOf(code: string | null, description: string): { stage: Stage; source: string } | undefined {
+  const mapped = firstLineStage(code, normalizeStatusWording(description));
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   const worded = classifyWording(description, 'pending');
   return worded.source === 'none' ? undefined : { stage: worded.stage, source: worded.source };
@@ -92,11 +92,13 @@ function projectRow(row: string, readAt: number): { key: string; event: CarrierE
   const description = textFromHtml(match[4]);
   if (!description) return null;
   const location = firstLinePlace(textFromHtml(match[3], 200));
-  const staged = stageOf(description);
+  const code = firstLineCode(location, normalizeStatusWording(description));
+  const staged = stageOf(code, description);
   // A row in China or Hong Kong is on Beijing's clock; any other keeps its wall clock.
   const inChina = location ? firstLineInChina(location) : PLACELESS_IN_CHINA.test(description);
   const event: CarrierEvent = {
     ...(inChina ? { time: latest.toISO({ suppressMilliseconds: true }) } : { local_time: local }),
+    ...(code ? { provider_code: code } : {}),
     description,
     ...(location ? { location } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),

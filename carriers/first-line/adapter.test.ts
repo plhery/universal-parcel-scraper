@@ -12,6 +12,7 @@ import { adapter, FIRST_LINE_PAGE, FirstLineTracker } from './adapter.js';
 import { normalizeFirstLineNumber, parseFirstLine, parseFirstLinePage } from './parser.js';
 import { firstLinePlace } from './place.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { firstLineStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -109,6 +110,24 @@ describe('FIRST LINE HTTP adapter', () => {
     expect(onRound()).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-03-17' });
     expect(onRound('Out for Delivery, Expected Delivery Between 11:15am and 1:15pm').expected_delivery).toBe('2026-03-17 11:15–13:15');
     expect(onRound('Out for Delivery').expected_delivery).toBeNull();
+  });
+
+  it('reads a parcel the last mile brought to a parcel shop as waiting there', () => {
+    const cell = '&nbsp;'.repeat(6);
+    const rows = (...scans: [string, string, string][]) => parseFirstLine(text('delivered.txt').replace(/(<ul[^>]*>).*(<\/ul>)/s,
+      (_all, open: string, close: string) => open + scans.map((scan) => `<li>${scan.join(cell)}</li>`).join('') + close), DELIVERED, READ_AT);
+    const round: [string, string, string][] = [['2026-03-17 08:13:05', 'Depot', 'ARRIVED AT PICKUP POINT'], ['2026-03-17 07:10:39', 'Depot', 'Out for delivery'],
+      ['2026-03-16 22:28:53', 'Depot', 'Received at local depot']];
+    const waiting = rows(['2026-03-17 08:14:24', 'Paketshop', 'Received at local depot'], ...round);
+    expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map' });
+    expect(waiting.events!.map((event) => [event.provider_code, event.stage])).toEqual([
+      ['PAKETSHOP', 'ready_for_pickup'], [undefined, 'ready_for_pickup'], [undefined, 'out_for_delivery'], [undefined, 'in_transit']]);
+    // Only the shop's receipt takes its stage from the place: a delivery there is the recipient's collection.
+    expect(rows(['2026-03-18 10:00:00', 'Paketshop', 'Delivered'], ...round).events![0]).toMatchObject({ stage: 'delivered' });
+    expect(rows(['2026-03-18 10:00:00', 'Paketshop', 'Delivered'], ...round).events![0]).not.toHaveProperty('provider_code');
+    const scan = { description: 'Received at local depot', stage: 'ready_for_pickup' };
+    expect(scanTemplate('first-line', { ...scan, providerCode: 'PAKETSHOP' })?.id).toBe('ready_at_shop');
+    expect(scanTemplate('first-line', { ...scan, stage: 'in_transit' })?.id).toBe('arrived_delivery_depot');
   });
 
   it('tells the owner where the partner left the parcel', () => {
@@ -317,7 +336,7 @@ describe('FIRST LINE HTTP adapter', () => {
 describe('FIRST LINE status vocabulary', () => {
   it('records every wording the map knows with the stage it gives', () => {
     for (const entry of statuses.entries) {
-      expect(statusMapAnswer({ carrier: 'first-line', providerCode: null, description: entry.wording }), entry.wording)
+      expect(statusMapAnswer({ carrier: 'first-line', providerCode: 'code' in entry ? entry.code ?? null : null, description: entry.wording }), entry.wording)
         .toEqual({ kind: 'mapped', stage: entry.stage });
     }
   });

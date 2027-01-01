@@ -37,7 +37,8 @@ The tracker answers plain HTTP only. No account, key, CAPTCHA or browser is need
   partners' rows seen on it, such as UniUni's, GOFO's and USPS's; others go to the shared
   wording rules. GOFO's delivery names where it left the parcel, so it is read by its
   form rather than whole. Where a partner's delivery says it left the parcel, "Door/Yard" or "Parcel
-  Locker", is the delivery note. A provider can name the line "1ST"; the rows it relays take the
+  Locker", is the delivery note. Hermes's "Received at local depot" at the place "Paketshop" is the parcel
+  shop taking the parcel in, ready for pickup: the adapter gives the row the code `PAKETSHOP`. A provider can name the line "1ST"; the rows it relays take the
   same map.
 - USPS's "Returned to Sender" starts the way back to the sender: it and the movements after it
   are the return under way, an `exception`, and the delivery is the sender's, `returned`, as USPS's

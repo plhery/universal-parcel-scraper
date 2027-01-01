@@ -6,7 +6,12 @@ import statuses from './statuses.json' with { type: 'json' };
 const FACILITY_CODE = /^(parcel received by )[a-z]{2,6}\d{1,3}\.$/;
 const key = (wording: string): string => wording.replace(FACILITY_CODE, '$1….');
 
-const WORDINGS = new Map<string, Stage>(statuses.entries.map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
+// The code a row gets when its place is a parcel shop, which the last mile's tracker writes as "Paketshop" in place of a
+// town. "Received at local depot" there is the shop taking the parcel in, where it waits for its recipient.
+const PARCEL_SHOP = 'PAKETSHOP';
+const keyed = (code: string | null, wording: string): string => (code ? `${code}|${wording}` : wording);
+const WORDINGS = new Map<string, Stage>(statuses.entries.map((entry) =>
+  [keyed('code' in entry ? entry.code ?? null : null, normalizeStatusWording(entry.wording)), entry.stage as Stage]));
 // GOFO's delivery, which says where the parcel was left and then how to reach GOFO's support:
 // "Delivered, Door/Yard. For delivery issues & tracking support, contact GOFO at …". A reader is shown the first sentence.
 const GOFO_DELIVERED = /^delivered, (?!to original sender\b)[^.]{1,60}\.(?: for delivery issues (?:&|and) tracking support, contact gofo\b.*)?$/;
@@ -21,8 +26,13 @@ const USPS_DELIVERED = /^delivered, (?!to original sender\b)\S[^.,]{0,59}$/;
  * forwarder's own rows and those of the delivering partners seen on it, such as GOFO's and
  * USPS's. Other partners' rows are left to the shared wording rules.
  */
-export function firstLineStage(_code: string | null, wording: string): Stage | undefined {
-  return WORDINGS.get(key(wording)) ?? (GOFO_DELIVERED.test(wording) || LEFT_AT.test(wording) || USPS_DELIVERED.test(wording) ? 'delivered' : undefined);
+export function firstLineStage(code: string | null, wording: string): Stage | undefined {
+  return WORDINGS.get(keyed(code, wording)) ?? WORDINGS.get(key(wording)) ?? (GOFO_DELIVERED.test(wording) || LEFT_AT.test(wording) || USPS_DELIVERED.test(wording) ? 'delivered' : undefined);
+}
+
+/** The code of a row at a parcel shop whose stage the place decides, by its place and its `normalizeStatusWording` wording. */
+export function firstLineCode(location: string, wording: string): string | null {
+  return location.toUpperCase() === PARCEL_SHOP && WORDINGS.has(keyed(PARCEL_SHOP, wording)) ? PARCEL_SHOP : null;
 }
 
 // USPS's rows that start the parcel's way back to its sender, whose delivery then ends it.

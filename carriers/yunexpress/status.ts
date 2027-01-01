@@ -187,6 +187,8 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['The shipment has left the import parcel center in the destination country/destination area.', { status: 'in_transit', stage: 'in_transit' }],
   ['The shipment is being prepared for delivery in the delivery depot', { status: 'in_transit', stage: 'in_transit' }],
   ['The recipient was not present. The recipient has been notified.', FAILED_ATTEMPT],
+  // A round that did not bring the parcel, tried again.
+  ['The shipment could not be delivered today.', FAILED_ATTEMPT],
   ['The shipment is ready for collection from a ParcelShop/retail outlet.', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   ['The shipment is ready for collection from a ParcelShop/retail outlet. Please find more information here.', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   // The parcel sent on to the outlet the recipient chose, not ready there yet, as DHL's own map reads both.
