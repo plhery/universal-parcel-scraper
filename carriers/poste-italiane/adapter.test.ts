@@ -124,6 +124,16 @@ describe('Poste Italiane tracking normalization', () => {
     }
   });
 
+  it('claims the codes of Postapriority Internazionale letters, and nothing near them', () => {
+    for (const number of ['5IVC0000000001', '5IUP0000000001']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'poste-italiane', confidence: 'high' });
+      expect(normalizePosteItalianeTrackingNumber(number.toLowerCase().replace(/^(.{4})/, '$1 ')), number).toBe(number);
+    }
+    for (const raw of ['5IVC000000001', '5IVC00000000001', '5IVC0000A00001', '4IVC0000000001', '5IVD0000000001', '5IPU0000000001']) {
+      expect(detectCarrierMatch(raw).candidates, raw).not.toContain('poste-italiane');
+    }
+  });
+
   it('claims Business Internazionale Plus codes and the plate wrapping a code, and nothing near them', () => {
     expect(normalizePosteItalianeTrackingNumber('8uw1a2b999980')).toBe('8UW1A2B999980');
     expect(normalizePosteItalianeTrackingNumber('jjita 8uw1a2b999980')).toBe('JJITA8UW1A2B999980');

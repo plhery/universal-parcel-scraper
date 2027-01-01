@@ -134,6 +134,11 @@ it is its receipt from that post and reads as transit.
   is no S10 check digit. The shape only suggests Poste Italiane (`poste-italiane-deliverybox`) and
   leaves out the X prefixes Chronopost uses.
 - Posta1 letters carry `2IVC` and ten characters.
+- Postapriority Internazionale letters and small packets, sent abroad with a label from the post
+  office or one the sender bought, carry `5IVC` or `5IUP` and ten digits
+  (`poste-italiane-postapriority-international`). Poste's tracker shows them in process and says
+  no more than [when they reach its international exchange centre](https://www.poste.it/lettera/posta-prioritaria-internazionale).
+  Delivery abroad is not in it.
 - PROMOPACCO PLUS parcels carry `F`, three digits, `C` or `D` and eight digits. Poste's tracker
   follows both under that product and no other carrier prints the shape, so detection names
   Poste Italiane (`poste-italiane-promopacco`).

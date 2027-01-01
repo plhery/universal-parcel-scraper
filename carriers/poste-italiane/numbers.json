@@ -1972,6 +1972,132 @@
       "note": "Posta1 code its sender quotes in a complaint against Poste Italiane about an undelivered letter."
     },
     {
+      "number": "5IVC0047411924",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/posta-priority-internazionale-/d3455052b628fea043",
+        "access": "full_page",
+        "date": "2025-05-08",
+        "dateKind": "publication"
+      },
+      "context": {
+        "assessment": "candidate",
+        "service": "Postapriority Internazionale",
+        "reportedRole": "shipment_tracking"
+      },
+      "expect": {
+        "carrier": "poste-italiane",
+        "confidence": "high"
+      },
+      "note": "Code of a letter to the Netherlands that Poste Italiane's own reply names in a complaint about it."
+    },
+    {
+      "number": "5IVC0051448075",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/spedizione-priority-internatio/620791ee3dd9a54109",
+        "access": "full_page",
+        "date": "2025-02-02",
+        "dateKind": "publication"
+      },
+      "context": {
+        "assessment": "candidate",
+        "service": "Postapriority Internazionale",
+        "reportedRole": "shipment_tracking"
+      },
+      "expect": {
+        "carrier": "poste-italiane",
+        "confidence": "high"
+      },
+      "note": "Code of a small packet sent abroad from a post office. Poste Italiane's reply, quoted in the complaint, names it, and its tracker showed it in process."
+    },
+    {
+      "number": "5IVC0053373837",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/mancata-consegna-spedizione-co/CPTIT01827783-12",
+        "access": "full_page",
+        "date": "2023-07-06",
+        "dateKind": "publication"
+      },
+      "context": {
+        "assessment": "candidate",
+        "service": "Postapriority Internazionale",
+        "reportedRole": "shipment_tracking"
+      },
+      "expect": {
+        "carrier": "poste-italiane",
+        "confidence": "high"
+      },
+      "note": "Code a sender quotes in a complaint against Poste Italiane about a letter to the Netherlands."
+    },
+    {
+      "number": "5IVC0050040791",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/mancata-consegna/CPTIT01733530-43",
+        "access": "full_page",
+        "date": "2023-02-22",
+        "dateKind": "publication"
+      },
+      "context": {
+        "assessment": "candidate",
+        "service": "Postapriority Internazionale",
+        "reportedRole": "shipment_tracking"
+      },
+      "expect": {
+        "carrier": "poste-italiane",
+        "confidence": "high"
+      },
+      "note": "First of three envelopes posted together to Germany. The complaint says Poste Italiane's tracker showed them in process."
+    },
+    {
+      "number": "5IUP0321716698",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/codice-non-funzionante/CPTIT01856863-89",
+        "access": "full_page",
+        "date": "2023-08-17",
+        "dateKind": "publication"
+      },
+      "context": {
+        "assessment": "candidate",
+        "service": "Postapriority Internazionale",
+        "reportedRole": "shipment_tracking"
+      },
+      "expect": {
+        "carrier": "poste-italiane",
+        "confidence": "high"
+      },
+      "note": "Code of an eBay seller who posts with Postapriority Internazionale. The complaint says Poste Italiane's tracker keeps such codes in process."
+    },
+    {
+      "number": "5IUP0341197359",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/mancato-recapito-di-una-posta-/dd861271020fd8e0f1",
+        "access": "full_page",
+        "date": "2025-06-30",
+        "dateKind": "publication"
+      },
+      "context": {
+        "assessment": "candidate",
+        "service": "Postapriority Internazionale",
+        "reportedRole": "shipment_tracking"
+      },
+      "expect": {
+        "carrier": "poste-italiane",
+        "confidence": "high"
+      },
+      "note": "Code of an envelope sent abroad. The complaint says Poste Italiane's tracker showed it in process."
+    },
+    {
       "number": "619734216531",
       "role": "shipment",
       "evidence": "public_shipment_report",

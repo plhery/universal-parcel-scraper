@@ -137,6 +137,11 @@
       "confidence": "high"
     },
     {
+      "id": "poste-italiane-postapriority-international",
+      "pattern": "^5I(?:VC|UP)\\d{10}$",
+      "confidence": "high"
+    },
+    {
       "id": "poste-italiane-4",
       "pattern": "^JF\\d{11}$",
       "confidence": "high"
