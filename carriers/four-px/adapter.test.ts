@@ -625,6 +625,7 @@ describe('4PX result projection', () => {
     ['FPX_O_IRD', 'Arrived shipping partner facility', 'in_transit', 'in_transit', 'carrier_map'],
     ['FPX_O_IRD', 'Departed shipping partner facility', 'in_transit', 'in_transit', 'carrier_map'],
     ['FPX_O_IR', 'Order data transmitted', 'pending', 'registered', 'carrier_map'],
+    ['FPX_O_IR', 'Package information is created in the system', 'pending', 'registered', 'carrier_map'],
     // iMile's order and its hand-over to iMile's regional centre, which 4PX relays with and without a code.
     ['FPX_O_IR', 'Order Submited.', 'pending', 'registered', 'carrier_map'],
     ['', 'Shipment delivered to iMile RDC or lastmile vendor', 'in_transit', 'in_transit', 'carrier_map'],
@@ -791,6 +792,7 @@ describe('4PX result projection', () => {
     expect(statusMap.stage('FPX_O_IR', 'parcel arrival notified')).toBe('registered');
     expect(statusMap.stage('FPX_O_IR', 'shipment info received')).toBe('registered');
     expect(statusMap.stage('FPX_O_IR', 'order submitted.')).toBe('registered');
+    expect(statusMap.stage('FPX_O_IR', 'package information is created in the system')).toBe('registered');
     // Landmark Global's pre-advice for bpost and its parcel ready for transport, in 4PX's words.
     expect(statusMap.stage('FPX_O_IR', 'item deposited to local postal operator')).toBe('registered');
     expect(statusMap.stage('FPX_O_IR', 'your international parcel is ready to be handled by bpost')).toBe('in_transit');

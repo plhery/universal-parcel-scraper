@@ -4408,6 +4408,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "linehaul departure": ["departed_facility","en"],
       "package arrived at the carrier facility": ["arrived_facility","en"],
       "package has left the carrier facility": ["departed_facility","en"],
+      "package information is created in the system": ["shipment_info_received","en"],
       "package picked up": ["collected_for_transport","en"],
       "packages have been picked up （包裹已陆续提取）": ["collected_from_terminal","en"],
       "parcel information received": ["shipment_info_received","en"],
