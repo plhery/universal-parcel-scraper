@@ -348,6 +348,11 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Departed Origin Hub', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at Destination Hub', { status: 'in_transit', stage: 'in_transit' }],
   ['Departed Destination Hub', { status: 'in_transit', stage: 'in_transit' }],
+  // The same partner in the Philippines: the hand-over to it after the import release, with the operation and the
+  // warehouse that booked it, then its hubs on the way.
+  ['Handed Over to Last Mile: Event Generated From …', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived at Transit Hub', { status: 'in_transit', stage: 'in_transit' }],
+  ['In Transit to Next Sorting Hub', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived At Warehouse', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at GOFO Delivery Station', { status: 'in_transit', stage: 'in_transit' }],
   ['Out for Delivery', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
@@ -424,6 +429,12 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['清关中', { status: 'in_transit', stage: 'customs' }],
   ['清关完成', { status: 'in_transit', stage: 'in_transit' }],
   ['派送到中心仓', { status: 'in_transit', stage: 'in_transit' }],
+  // Another line's warehouse in China scanning the parcel in and out after Yanwen's facility sent it, its hand-over to the
+  // trunk haul, and the start of the import clearance that 清关完成 ends.
+  ['扫描入库', { status: 'in_transit', stage: 'in_transit' }],
+  ['包裹出库', { status: 'in_transit', stage: 'in_transit' }],
+  ['交干', { status: 'in_transit', stage: 'in_transit' }],
+  ['清关开始', { status: 'in_transit', stage: 'customs' }],
   // A line that writes each scan with its group or its result: the order's data in the seconds after Yanwen's pickup scan,
   // the port's centre, China's export customs, the flights under LH20 and LH30, then the destination's customs.
   ['Hand over documents_Electronic data received', { status: 'in_transit', stage: 'accepted' }],
@@ -749,8 +760,10 @@ const DELIVERY_BETWEEN = /^(out for delivery, expected delivery between )(?:…|
 // The partner's missed delivery gives its reason in brackets: "Your shipment delivery attempt failed [Recipient not at
 // home]". The map lists it as "[…]", as 4PX's and YunExpress's maps read the same line.
 const ATTEMPT_REASON = /^(your shipment delivery attempt failed )\[[^\]]{1,200}\]$/;
+// The hand-over to the last mile names the operation and the warehouse it was booked in, listed as "…".
+const BOOKED_FROM = /^(handed over to last mile: event generated from )\S.{0,59}$/;
 const keyed = (normalized: string): string => normalized.replace(DELIVERY_BY, '$1…').replace(DELIVERY_BETWEEN, '$1…')
-  .replace(ATTEMPT_REASON, '$1[…]');
+  .replace(ATTEMPT_REASON, '$1[…]').replace(BOOKED_FROM, '$1…');
 
 // GOFO's European delivery scans say whether a PIN was used and give a door
 // number. The wording keeps both; the stage is read without them.

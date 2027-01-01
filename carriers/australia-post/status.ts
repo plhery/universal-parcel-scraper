@@ -21,6 +21,8 @@ const CODES: Record<string, ClassifiedStatus> = {
   // Turned back at the sender's request: sorting scans follow, so the sender does not have it yet. And an import stopped
   // for want of papers.
   ...filed(['TTP-ER24', 'INT-0076'], 'exception', 'exception'),
+  // The sender has the item back.
+  ...filed(['DD-ER20'], 'returned', 'exception'),
   ...filed(['DD-ER4', 'NT-ER4', 'INT-0075'], 'ready_for_pickup', 'in_transit'),
   ...filed(['DD-ER13', 'DD-ER14', 'DD-ER15', 'DD-ER37', 'DD-ER38', 'INT-0037'], 'delivered', 'delivered'),
 };

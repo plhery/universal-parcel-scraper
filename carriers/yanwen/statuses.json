@@ -2167,6 +2167,33 @@
       "note": "USPS's post office holding the parcel for the recipient to collect, as the recipient asked, relayed after its arrival there and before the delivery to a post office box; USPS's own map reads it the same."
     },
     {
+      "wording": "Handed Over to Last Mile: Event Generated From …",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2027-01-01",
+      "note": "The hand-over to the Philippine last mile after the import release, with the operation and the warehouse that booked it: on the way, not Yanwen's acceptance.",
+      "template": "handed_to_local_carrier"
+    },
+    {
+      "wording": "Arrived at Transit Hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2027-01-01",
+      "note": "A last-mile partner's hub between its origin and its destination hubs.",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "In Transit to Next Sorting Hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2027-01-01",
+      "note": "The same partner's line haul between two of its hubs.",
+      "template": "to_next_facility"
+    },
+    {
       "wording": "Arrived at Origin Hub",
       "language": "en",
       "stage": "in_transit",
@@ -2711,6 +2738,42 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-15",
       "note": "The cleared parcel sent to the destination's central warehouse, with the destination named first in 【】."
+    },
+    {
+      "wording": "扫描入库",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2027-01-01",
+      "note": "The line's warehouse in China scanning the parcel in, after Yanwen's facility sent it: a hand-over on the way, not the parcel's acceptance.",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "包裹出库",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2027-01-01",
+      "note": "The same warehouse sending the parcel out, hours after it took it in.",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "交干",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2027-01-01",
+      "note": "The line's hand-over to the trunk haul, after its warehouse sent the parcel out and before the import clearance.",
+      "template": "collected_for_transport"
+    },
+    {
+      "wording": "清关开始",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2027-01-01",
+      "note": "The import clearance begins, after the trunk haul; 清关完成 ends it.",
+      "template": "in_customs"
     },
     {
       "wording": "[…] […] […] 进行处理，订单已操作入库",

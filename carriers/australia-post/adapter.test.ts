@@ -7,7 +7,7 @@ import { DIRECT_REST_MS } from '../../core/runner/directRest.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { parseTrackingInput } from '../../core/detection/index.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
-import { sameInstantIdentityPolicy } from '../../app.js';
+import { neverTellsArrival, sameInstantIdentityPolicy } from '../../app.js';
 import { australiaPostCodeParts, australiaPostStatus } from './status.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -404,6 +404,16 @@ describe('Australia Post status codes and places', () => {
     for (const providerCode of ['TTP-ER24/Returning to sender', 'NSS-ER42/Returning to sender']) {
       expect(statusMapAnswer({ carrier: 'australia-post', providerCode, description: 'Any wording' })).toEqual({ kind: 'mapped', stage: 'exception' });
     }
+  });
+
+  it('reads the item delivered back to its sender as returned', () => {
+    const round = scan('AFP-ER13', 'Onboard for delivery', 'EXAMPLE NSW', '2026-06-09T07:34:03+10:00', "It's coming today");
+    const back = scan('DD-ER20', 'Delivered back to Sender', 'EXAMPLE NSW', '2026-06-09T10:08:28+10:00', 'Returned');
+    const result = journey('AU', [back, round], 'Returned');
+    expect(result.events?.map((event) => event.stage)).toEqual(['returned', 'out_for_delivery']);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(statusMapAnswer({ carrier: 'australia-post', providerCode: 'DD-ER20/Returned', description: 'Any wording' })).toEqual({ kind: 'mapped', stage: 'returned' });
+    expect(neverTellsArrival('australia-post')).toBe(false);
   });
 
   it("answers Australia Post's wordings a universal provider relays without their code", () => {

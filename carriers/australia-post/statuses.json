@@ -190,6 +190,16 @@
       "note": "The sender's request turned the item back between two facilities: sorting scans follow, so the sender does not have it yet."
     },
     {
+      "code": "DD-ER20",
+      "wording": "Delivered back to Sender",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2027-01-01",
+      "note": "Filed under the milestone \"Returned\", after the round that brought the item to its sender: the return is done.",
+      "template": "returned_to_sender"
+    },
+    {
       "wording": "Return to sender",
       "language": "en",
       "stage": "returned",

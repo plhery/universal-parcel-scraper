@@ -14,6 +14,7 @@ import { viewerText } from '../../testing/viewerText.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { withReturnStates } from '../../core/status/returnState.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { statusMap, yanwenCategory, yanwenStatus } from './status.js';
 
 const NUMBER = 'UK000000005YP';
@@ -677,6 +678,18 @@ describe('Yanwen result projection', () => {
     }
     // A row that only opens like the arrival names no stage.
     expect(yanwenStatus('快件到达分拨中心【SAMPLE DC】，等待派送')).toBeUndefined();
+  });
+
+  it("reads another line's warehouse, trunk haul and import clearance in Chinese, then its Philippine last mile, as the journey going on", () => {
+    for (const [wording, stage, text] of [
+      ['扫描入库', 'in_transit', 'arrived_facility'], ['包裹出库', 'in_transit', 'departed_facility'], ['交干', 'in_transit', 'collected_for_transport'],
+      ['清关开始', 'customs', 'in_customs'], ['清关完成', 'in_transit', 'customs_cleared'],
+      ['Handed Over to Last Mile: Event Generated From Sample Ops, EXA-WH', 'in_transit', 'handed_to_local_carrier'],
+      ['Arrived at Transit Hub', 'in_transit', 'arrived_facility'], ['In Transit to Next Sorting Hub', 'in_transit', 'to_next_facility']] as const) {
+      expect(yanwenStatus(wording)?.stage, wording).toBe(stage);
+      expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);
+      expect(scanTemplate('yanwen', { description: wording, stage })?.id, wording).toBe(text);
+    }
   });
 
   it("reads China Post's flight in Yanwen's own English, and China Post's and Correios' rows as 17TRACK translates them, as those posts' maps do", () => {

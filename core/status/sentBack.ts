@@ -20,7 +20,7 @@ const NEVER_SAY: readonly string[] = [
 
 /** No status list, public number or scan seen shows what an arrival at the sender would read. */
 const NONE_SEEN: readonly string[] = [
-  '360lion', '4sides', 'aeropost', 'ampm', 'australia-post', 'best-transport', 'buho-logistics', 'ccfs', 'ciblex',
+  '360lion', '4sides', 'aeropost', 'ampm', 'best-transport', 'buho-logistics', 'ccfs', 'ciblex',
   'colis-prive', 'correos-express', 'correos-guatemala', 'couriersplease', 'deprisa', 'dpd-cn',
   'dragon-star-curier', 'e-pick', 'emole-express', 'exelot', 'four-px', 'gaash', 'gebrueder-weiss', 'geis',
   'geodis', 'ghtk', 'gls-pl', 'go-rush', 'gofo-it', 'gofo-nl', 'gta-airskip', 'hey-couriers', 'huahan',
