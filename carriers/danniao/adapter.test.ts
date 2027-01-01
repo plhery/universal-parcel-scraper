@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { scanTemplate } from '../../core/status/templates.js';
 import { viewerText } from '../../testing/viewerText.js';
 import { adapter, LOOKUP } from './adapter.js';
 import { parseDanniaoReply } from './parser.js';
@@ -67,6 +69,19 @@ describe('Danniao Express', () => {
     expect(result.events!.map(({ provider_code, stage }) => [provider_code, stage])).toEqual(scans.map(([, action, stage]) => [action, stage]));
     expect(result.events!.find((event) => event.provider_code === 'TRUNK_ACCEPT')!.description).toBe('干线已揽收：干线司机【测试员】');
     expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+  });
+
+  it('reads a point the courier left the parcel at as ready for pickup there, in a text every reader has', () => {
+    // A synthetic sentence in the layout of a live one.
+    const desc = '您的快件已暂存至示例路店，【请凭取件码取件】，如有取件问题或找不到包裹问题，请联系快递员【测试员，13800000000】，更快解决';
+    const result = parseDanniaoReply(withRow({ logisticsStatus: 'DELIVERING', fullTraceDetail: [
+      { desc, action: 'INBOUND', city: '示例市', time: '2026-03-10 13:00:00' },
+      { desc: '丹鸟速递快递员正在为您派送', action: 'TMS_DELIVERING', city: '示例市', time: '2026-03-10 12:00:00' }] }), 'DN2026030200001');
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map', pickup_point: '示例路店', courier_name: '测试员' });
+    expect(scanTemplate('danniao', { providerCode: 'INBOUND', description: result.events![0]!.description!, stage: 'ready_for_pickup' }))
+      .toEqual({ id: 'ready_for_pickup', language: 'zh' });
+    // The code stages the parcel whatever its sentence says.
+    expect(statusMapAnswer({ carrier: 'danniao', providerCode: 'INBOUND', description: '示例' })).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
   });
 
   it("stages the courier's round as out for delivery and the delivery it signs for as delivered", () => {

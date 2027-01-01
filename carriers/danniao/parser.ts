@@ -37,8 +37,8 @@ const UNKNOWN = new Set(['mailNoError', 'mailNoNoMessage']);
 // collection (DANNIAO_ACCEPT); its sites' arrivals and departures (TMS_AC_IN, TMS_AC_OUT), the delivery station's
 // arrival (TMS_SITE_IN), loading (DIS_VEHICLE)
 // and the trunk line's collection, run and unsealing (TRUNK_*), a logistics company's collection (TMS_ACCEPT), its
-// loading (ENTRUCKING) and a station's departure (TMS_SITE_OUT). A Cainiao station taking the parcel in for
-// collection, and the recipient collecting it there. Others are staged by their wording. A parcel sent back as asked
+// loading (ENTRUCKING) and a station's departure (TMS_SITE_OUT). A Cainiao station or another point taking the parcel
+// in for collection (STA_INBOUND, INBOUND), and the recipient collecting it there. Others are staged by their wording. A parcel sent back as asked
 // (TMS_CANCEL_SUCCESSED) moves back through the hubs (INVERSE_AC_IN, INVERSE_AC_OUT) to the sender's signature
 // (INVERSE_TMS_SIGNED).
 const ACTIONS = new Map<string, Stage>([
@@ -55,6 +55,7 @@ const ACTIONS = new Map<string, Stage>([
   ['TMS_DELIVERING', 'out_for_delivery'],
   ['TMS_SIGN', 'delivered'],
   ['STA_INBOUND', 'ready_for_pickup'],
+  ['INBOUND', 'ready_for_pickup'],
   ['STA_SIGN', 'delivered'],
 ]);
 // Who a delivery was signed for by: "您的包裹已送达签收，签收地:家人/朋友". "送货上门", to the door, names nobody.

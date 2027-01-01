@@ -41,8 +41,8 @@ that fails to reach the tracker or hangs gets one more try.
   `DIS_VEHICLE`, `TRUNK_*`) are in transit. A parcel sent back as asked (`TMS_CANCEL_SUCCESSED`, then
   `INVERSE_*`) is an exception on its way back, whatever scan it gets, and returned once the sender signs. The courier's round (`TMS_DELIVERING`) is out for delivery, or an
   exception when its sentence says the parcel is being stopped (`包裹已发起拦截`), and its delivery signed for
-  (`TMS_SIGN`) delivered. A Cainiao station taking the parcel in for collection (`STA_INBOUND`) is ready for
-  pickup and the recipient collecting it there (`STA_SIGN`) delivered. The shared wording rules stage other actions. The
+  (`TMS_SIGN`) delivered. A Cainiao station or another point taking the parcel in for collection (`STA_INBOUND`,
+  `INBOUND`) is ready for pickup and the recipient collecting it there (`STA_SIGN`) delivered. The shared wording rules stage other actions. The
   parcel's `SIGN` status sets it delivered.
 - Scan times are China wall clocks without an offset, read as `+08:00` times like the other Chinese domestic
   carriers.

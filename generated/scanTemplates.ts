@@ -2391,6 +2391,14 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "your parcel is being checked by customs. we’ll let you know when it’s cleared.": ["in_customs","en"],
     },
   },
+  "danniao": {
+    codes: {
+      "INBOUND": ["ready_for_pickup","zh"],
+    },
+    patterns: {
+      "您的快件已暂存至.+": ["ready_for_pickup","zh"],
+    },
+  },
   "dao": {
     wordings: {
       "parcel arrived at dao depot": ["arrived_facility","en"],
@@ -18454,6 +18462,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "您的快件已暂存于，取件地址": ["ready_for_pickup","zh"],
   "您的快件已暂存于代收点，请凭取件码及时领取": ["ready_at_shop","zh"],
   "您的快件已暂存于菜鸟驿站，请凭取件码及时领取": ["ready_at_shop","zh"],
+  "您的快件已暂存至": ["ready_for_pickup","zh"],
   "您的快件已由揽收完成": ["picked_up","zh"],
   "您的快件已离开": ["departed_facility","zh"],
   "您的快件已离开，正发往": ["departed_facility","zh"],
