@@ -90,13 +90,16 @@ describe('bpost direct history', () => {
     }
   });
 
-  it('leaves out a scan bpost gives no words, and refuses an answer where none has any', () => {
+  it('leaves out a scan bpost gives no words, and refuses an answer where none of several has any', () => {
     const wordless = { date: '2026-01-02', time: '15:00', key: {}, irregularity: false, location: { locationName: 'Example', countryCode: 'GB' } };
     const value = payload();
     value.items[0].events.splice(3, 0, wordless);
     expect(parseBpost(value, NUMBER)).toEqual(parseBpost(payload(), NUMBER));
-    value.items[0].events = [wordless];
+    value.items[0].events = [wordless, { ...wordless, time: '16:00' }];
     expect(() => parseBpost(value, NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+    // Alone, it is a parcel bpost lists without a word on it.
+    value.items[0].events = [wordless];
+    expect(() => parseBpost(value, NUMBER)).toThrowError(expect.objectContaining({ name: 'NoHistoryError', kind: 'indeterminate', reason: 'listed' }));
     // Words missing in any other way are a changed answer, not a scan without words.
     for (const key of [undefined, null, { EN: {} }]) {
       const altered = payload();

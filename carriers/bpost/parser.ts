@@ -277,7 +277,8 @@ export function parseBpost(payload: unknown, number: string, readAt = new Date()
       ...(isReturnedToLandmark(description) ? { return_state: 'under_way' } : {}),
       ...(item.retourOrBackToSender === true ? { provider_leg: 'return' } : {}) });
   }
-  if (!events.length && item.events.length) throw new SchemaError('bpost', 'bpost returned scans without wording');
+  // One scan without words is a parcel bpost lists and says nothing of; several, and none with words, a changed answer.
+  if (!events.length && item.events.length > 1) throw new SchemaError('bpost', 'bpost returned scans without wording');
   // bpost lists the parcel, as it does once the shipper's data arrives, without a scan yet.
   if (!events.length) throw new NoHistoryError('bpost', 'bpost lists the parcel without a scan yet', { reason: 'listed' });
   // Landmark Global's announcement of a parcel from abroad can come with arrivals at the same minute, written with its
