@@ -332,7 +332,7 @@ export function fourPxStatus(code: string, description = ''): FourPxStatus | und
 }
 
 function wordedStage(wording: string): Stage | undefined {
-  return WORDING.get(wording) ?? (LABEL_FOR.test(wording) ? 'registered' : undefined);
+  return listed(WORDING, wording) ?? (LABEL_FOR.test(wording) ? 'registered' : undefined);
 }
 
 /**

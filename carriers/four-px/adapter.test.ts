@@ -922,6 +922,8 @@ describe('4PX result projection', () => {
       ['FPX_D_SD', 'in transit.']] as const) expect(statusMap.stage(code, wording), `${code}: ${wording}`).toBe('in_transit');
     expect(fourPxStatus('FPX_O_TD', 'The shipment is in transit to dhl.')).toMatchObject({ stage: 'in_transit', source: 'carrier_map' });
     expect(statusMap.stage('FPX_D_SD', 'synthetic round.')).toBe('out_for_delivery');
+    for (const [description, stage] of [['Parcel arrival notified.', 'registered'], ['Order processed by shipper.', 'registered'], ['Order submitted', 'registered'],
+      ['Picked up by shipping partner.', 'in_transit']] as const) expect(fourPxStatus('FPX_O_IR', description), description).toMatchObject({ stage, source: 'carrier_map' });
     expect(statusMap.stage('FPX_O_TD', 'synthetic partner step')).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'four-px', providerCode: null, description: 'Customs data received – Shipment on route to destination country' }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
