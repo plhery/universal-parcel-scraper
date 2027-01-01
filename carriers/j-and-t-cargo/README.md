@@ -1,7 +1,9 @@
 # J&T Cargo
 
 Tracks J&T Cargo Indonesia masters and individual pieces, a separate freight network
-and tracking system from [J&T Express](../j-and-t/README.md).
+and tracking system from [J&T Express](../j-and-t/README.md). The adapter and parser take
+the network they read: [J&T Cargo Philippines](../j-and-t-cargo-ph/README.md) runs the
+same software on a host of its own.
 
 ## Retrieval
 

@@ -1842,6 +1842,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"j-and-t-br":"https://www.jtexpress.com.br/trajectoryQuery"',
   '"j-and-t-cargo":"https://www.jtcargo.id/"',
   '"j-and-t-cargo-br":"https://www.jtcargo.com.br/networkQuery"',
+  '"j-and-t-cargo-ph":"https://www.jtcargo.ph/"',
   '"j-and-t-cn":"https://www.jtexpress.com.cn/"',
   '"j-and-t-co":"https://www.jtexpress.co/tracking"',
   '"j-and-t-de":"https://www.jtexpress.de/tracking"',

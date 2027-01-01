@@ -7658,6 +7658,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'j-and-t': 'the Philippine page the link opens asks for a Tencent CAPTCHA before it looks a waybill up, and the adapter reads the Indonesian network instead',
   'j-and-t-my': 'the tracker looks a waybill up only after its Tencent puzzle is solved, which the daily link check does not do; native retrieval solves it in a scoped browser helper',
   'j-and-t-cargo': 'headless Chrome receives the page frame without the tracking form, which a regular browser shows with the waybill filled in',
+  'j-and-t-cargo-ph': 'the page runs the same software as J&T Cargo Indonesia\'s, whose frame headless Chrome receives without the tracking form, and no public Philippine waybill is known to check it against',
   'j-and-t-cn': 'the tracker asks for the last four digits of the recipient\'s or sender\'s phone before it looks a waybill up, so only a real parcel and its digits verify the link',
   'j-and-t-co': 'the tracker asks for the last four digits of the recipient\'s or sender\'s phone before it looks a waybill up, so only a real parcel and its digits verify the link',
   'j-and-t-eg': 'the tracker asks for the last four digits of the recipient\'s or sender\'s phone before it looks a waybill up, so only a real parcel and its digits verify the link',

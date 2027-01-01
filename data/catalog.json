@@ -75539,6 +75539,40 @@
     "linkRules": [],
     "detectionRules": []
   },
+  "j-and-t-cargo-ph": {
+    "displayName": "J&T Cargo Philippines",
+    "color": "#00b075",
+    "aliases": [
+      "J&T Cargo PH",
+      "JNT Cargo Philippines"
+    ],
+    "countries": [
+      "PH"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Manila",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "j-and-t-cargo-ph",
+      "localClocks": true
+    },
+    "canaryUrl": "https://www.jtcargo.ph/",
+    "trackingUrlTemplate": "https://www.jtcargo.ph/networkQuery?waybillNo={trackingNumber}&type=0",
+    "trackingSearchUrl": "https://www.jtcargo.ph/networkQuery",
+    "helpUrl": "https://www.jtcargo.ph/problem/qa",
+    "linkRules": [
+      {
+        "domains": [
+          "jtcargo.ph"
+        ],
+        "pathPattern": "^/networkQuery/?$",
+        "params": [
+          "waybillNo"
+        ]
+      }
+    ],
+    "detectionRules": []
+  },
   "j-and-t-cn": {
     "displayName": "J&T Express China",
     "color": "#e62019",

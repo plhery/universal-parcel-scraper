@@ -1,0 +1,13 @@
+{
+  "carrier": "j-and-t-cargo-ph",
+  "entries": [
+    { "code": "10", "stage": "accepted", "confirmedBy": "prior-art", "note": "The pickup scan, as J&T Cargo Indonesia's feed on the same platform gives it." },
+    { "code": "50", "stage": "in_transit", "confirmedBy": "prior-art", "note": "The departure scan, as J&T Cargo Indonesia's feed gives it." },
+    { "code": "90", "stage": "in_transit", "confirmedBy": "prior-art", "note": "Arrival at an operations centre, as J&T Cargo Indonesia's feed gives it." },
+    { "code": "92", "stage": "in_transit", "confirmedBy": "prior-art", "note": "Arrival at an outlet, as J&T Cargo Indonesia's feed gives it." },
+    { "code": "94", "stage": "out_for_delivery", "confirmedBy": "prior-art", "note": "The scan that hands the parcel to its courier, as J&T Cargo Indonesia's feed gives it." },
+    { "code": "100", "stage": "delivered", "confirmedBy": "prior-art", "note": "The signature scan, as J&T Cargo Indonesia's feed gives it." },
+    { "code": "110", "stage": "exception", "confirmedBy": "official-doc", "note": "J&T's problem scan (问题件扫描), by the scan codes J&T publishes for its networks." },
+    { "code": "172", "stage": "exception", "confirmedBy": "official-doc", "note": "J&T's return scan (退回件扫描): on its way back to the sender, by the same list." }
+  ]
+}

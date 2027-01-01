@@ -1,0 +1,60 @@
+{
+  "code": 1,
+  "msg": "请求成功",
+  "fail": false,
+  "succ": true,
+  "data": [{
+    "keyword": "800000000002",
+    "expressTypeName": "Example Service",
+    "packageNumber": 1,
+    "packageTotalWeight": 40,
+    "receiverName": "Example Recipient",
+    "receiverMobilePhone": "00000000000",
+    "receiverCityName": "Example City",
+    "details": [
+      {
+        "billCode": "800000000002",
+        "scanTime": "2026-01-03 15:45:00",
+        "code": 100,
+        "status": "Delivered",
+        "scanTypeName": "Signature scan",
+        "scanNetworkCity": "Example City",
+        "scanNetworkProvince": "Example Province",
+        "customerTracking": "Received by Example Recipient; contact 00000000000",
+        "staffName": "Example Staff",
+        "picUrl": "https://example.invalid/private-proof"
+      },
+      {
+        "billCode": "800000000002",
+        "scanTime": "2026-01-03 08:00:00",
+        "code": 94,
+        "status": "Out for delivery",
+        "scanTypeName": "Delivery scan",
+        "scanNetworkCity": "Example City",
+        "scanNetworkProvince": "Example Province",
+        "customerTracking": "Example Courier (00000000000) is delivering the parcel",
+        "staffName": "Example Courier",
+        "staffContact": "00000000000"
+      },
+      {
+        "billCode": "800000000002",
+        "scanTime": "2026-01-02 10:00:00",
+        "code": 90,
+        "status": "In transit",
+        "scanTypeName": "Arrival scan",
+        "scanNetworkCity": "Example Hub",
+        "scanNetworkProvince": "Example Province"
+      },
+      {
+        "billCode": "800000000002",
+        "scanTime": "2026-01-01 09:00:00",
+        "code": 10,
+        "status": "Picked up",
+        "scanTypeName": "Pickup scan",
+        "scanNetworkCity": "Example Origin",
+        "scanNetworkProvince": "Example Origin Province",
+        "customerTracking": "Example Courier (00000000000) picked up the parcel"
+      }
+    ]
+  }]
+}

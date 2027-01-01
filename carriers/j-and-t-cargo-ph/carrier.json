@@ -1,0 +1,80 @@
+{
+  "id": "j-and-t-cargo-ph",
+  "displayName": "J&T Cargo Philippines",
+  "aliases": [
+    "J&T Cargo PH",
+    "JNT Cargo Philippines"
+  ],
+  "region": {
+    "countries": [
+      "PH"
+    ]
+  },
+  "brand": {
+    "color": "#00b075"
+  },
+  "selectable": true,
+  "timezone": "Asia/Manila",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "j-and-t-cargo-ph",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "service_name",
+    "receiver_address",
+    "courier_name",
+    "courier_phone"
+  ],
+  "portal": {
+    "url": "https://www.jtcargo.ph/networkQuery?waybillNo={trackingNumber}&type=0",
+    "searchUrl": "https://www.jtcargo.ph/networkQuery",
+    "helpUrl": "https://www.jtcargo.ph/problem/qa",
+    "canaryUrl": "https://www.jtcargo.ph/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "service_name",
+      "driver_name",
+      "driver_phone",
+      "recipient_address"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "service_name",
+      "recipient_address",
+      "driver_name",
+      "driver_phone"
+    ],
+    "discarded": [
+      "customer_messages",
+      "recipient_details",
+      "proof_images",
+      "consignment_totals",
+      "progress_rail"
+    ],
+    "unavailable": []
+  },
+  "links": [
+    {
+      "domains": [
+        "jtcargo.ph"
+      ],
+      "pathPattern": "^/networkQuery/?$",
+      "params": [
+        "waybillNo"
+      ]
+    }
+  ],
+  "detection": []
+}
