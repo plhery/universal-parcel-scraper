@@ -1886,21 +1886,21 @@ function austrianPostcodePlace(text: string, { carriers = [], countries = [] }: 
   return found ? { latitude: found[1], longitude: found[2], precision: 'city', country: 'AT', name: found[0] } : null;
 }
 
-// The country of a DPD partner's network as BRT writes it, in Italian or by its code: "DPD-ROV-GERMANIA (190)".
-const DPD_PARTNERS: Readonly<Record<string, string>> = {
-  GERMANIA: 'DE', SPAGNA: 'ES', PORTOGALLO: 'PT', SVIZZERA: 'CH', AUSTRIA: 'AT', BE: 'BE', DE: 'DE', AT: 'AT', FR: 'FR', NL: 'NL', CHR: 'FR',
-};
+// The country of a DPD partner's network as BRT writes it, in Italian, "DPD-ROV-GERMANIA (190)", or by its code, "DPD-NL (378)".
+const DPD_PARTNERS: Readonly<Record<string, string>> = { GERMANIA: 'DE', SPAGNA: 'ES', PORTOGALLO: 'PT', SVIZZERA: 'CH', AUSTRIA: 'AT', CHR: 'FR' };
+const DPD_PARTNER_CODES: Readonly<Record<string, string>> = { BE: 'BE', DE: 'DE', AT: 'AT', FR: 'FR', NL: 'NL' };
 
 /**
  * The country of a foreign partner's network that BRT and DPD name with a depot's number, never a depot in Italy:
  * "DPD-GE-SPAGNA (194)" is Spain, and "CHR-…" Chronopost's France. Null for one that names several
  * ("DPD-ROV-EST EUROPA (294)"); undefined for other texts, a depot of its own ("DPD Hamburg (123)") and an import depot
- * in Italy ("DPD-IMPORT VERONA (192)") among them.
+ * in Italy ("DPD-IMPORT VERONA (192)") among them. A code is one on BRT's parcels only: "DPD DE MEERN (0520)" is a Dutch depot.
  */
 function dpdPartner(text: string, carriers: readonly string[]): string | null | undefined {
   const [, network, words] = /^(DPD|CHR)\b[\s-]*(.*?)\s*\(\d+\)$/.exec(text) ?? [];
   if (!network || /\bIMPORT\b/.test(words!) || !carriers.some((carrier) => carrier === 'brt' || carrier.startsWith('dpd'))) return undefined;
-  const countries = new Set([network, ...words!.split(/[\s/-]+/)].map((word) => DPD_PARTNERS[word]).filter(Boolean));
+  const named = carriers.includes('brt') ? { ...DPD_PARTNERS, ...DPD_PARTNER_CODES } : DPD_PARTNERS;
+  const countries = new Set([network, ...words!.split(/[\s/-]+/)].map((word) => named[word]).filter(Boolean));
   return countries.size > 1 || /\bEUROPA\b/.test(words!) ? null : [...countries][0];
 }
 

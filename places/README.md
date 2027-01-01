@@ -206,7 +206,7 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   word ("Latvian sorting center"), places that country, when the text's code or the parcel
   puts the parcel there. A country's name with a depot's number in brackets, as BRT names a
   partner's depot abroad ("SPAIN (12)"), is that country. So is a DPD partner's network that BRT and DPD
-  write in Italian or by its code before a depot's number ("DPD-GE-SPAGNA (194)"), and Chronopost's, "CHR-…",
+  write in Italian, and BRT also by its code, before a depot's number ("DPD-GE-SPAGNA (194)"), and Chronopost's, "CHR-…",
   is in France; one that names several countries ("DPD-ROV-EST EUROPA") is none, and an import depot
   ("DPD-IMPORT VERONA") is in Italy. DPD France writes a partner's depot as its country in French and its
   town ("ALLEMAGNE / Lübbenau/Spreewald (03222)"): the town in that country, or the country alone.
