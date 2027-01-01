@@ -1205,6 +1205,14 @@
       "template": "handed_to_airline"
     },
     {
+      "wording": "Package in transit to destination country",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2027-01-01",
+      "note": "The flight on its way, after the hand-over to the airline."
+    },
+    {
       "wording": "Delivery service provider awaits scanning",
       "language": "en",
       "stage": "in_transit",

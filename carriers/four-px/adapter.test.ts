@@ -917,6 +917,11 @@ describe('4PX result projection', () => {
     }
     expect(statusMap.stage(null, 'your shipment delivery attempt failed')).toBeUndefined();
     expect(statusMap.stage('FPX_O_TD', 'the shipment is in transit to dhl')).toBe('in_transit');
+    // The closing full stop comes and goes, under a code and without one; a code's own meaning still counts for other words.
+    for (const [code, wording] of [['FPX_O_TD', 'the shipment is in transit to dhl.'], ['FPX_O_MSCAN', 'the shipment is in transit to dhl.'], [null, 'the shipment is in transit to dhl.'],
+      ['FPX_D_SD', 'in transit.']] as const) expect(statusMap.stage(code, wording), `${code}: ${wording}`).toBe('in_transit');
+    expect(fourPxStatus('FPX_O_TD', 'The shipment is in transit to dhl.')).toMatchObject({ stage: 'in_transit', source: 'carrier_map' });
+    expect(statusMap.stage('FPX_D_SD', 'synthetic round.')).toBe('out_for_delivery');
     expect(statusMap.stage('FPX_O_TD', 'synthetic partner step')).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'four-px', providerCode: null, description: 'Customs data received – Shipment on route to destination country' }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });

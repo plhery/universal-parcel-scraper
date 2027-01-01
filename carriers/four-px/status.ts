@@ -108,6 +108,10 @@ const CODES = new Map<string, ClassifiedStatus>([
   // A powder found in the parcel at the origin warehouse: held there, as a restricted category.
   ['FPX_C_CRPW', { status: 'exception', stage: 'exception' }],
 ]);
+// The same sentence comes with its closing full stop or without it, as a partner's row is copied: an entry for either reads both.
+const listed = (rows: ReadonlyMap<string, Stage>, wording: string): Stage | undefined =>
+  rows.get(wording) ?? rows.get(wording.endsWith('.') ? wording.slice(0, -1) : `${wording}.`);
+
 // A partner's step filed under a code that says otherwise, or under a code no source documents, by code and
 // `normalizeStatusWording` wording: a partner can word a move between its sorting centre and the office that
 // delivers as "In transit" under 4PX's delivery code, days before the round. Sagawa's round in Japan, "配達中"
@@ -296,7 +300,7 @@ const PRE_ADVICE = /^shipment received in \S+ systems \(not arrive in [^)]+\)$/;
 const FAILED_ATTEMPT = /^your shipment delivery attempt failed \[[^\]]+\]$/;
 // On a line China Post flies, its rows come in Chinese and mostly without a code: they read as China Post's own map
 // reads them, the exchange office sending the item back ("【…】退回") as a problem.
-const uncodedStage = (wording: string): Stage | undefined => UNCODED.get(wording)
+const uncodedStage = (wording: string): Stage | undefined => listed(UNCODED, wording)
   ?? (PRE_ADVICE.test(wording) ? 'registered' : JT_TRANSFER.test(wording) ? 'in_transit' : FAILED_ATTEMPT.test(wording) ? 'failed_attempt' : chinaPostRelayedStage(wording));
 // iMile's rows after its station's name, "【Sample Station】": the parcel back at the station after a run, as iMile's own
 // map reads it (`readImileStationReturns` settles it against the row before), and its driver being given the parcel the
@@ -314,7 +318,7 @@ export interface FourPxStatus extends ClassifiedStatus {
 }
 
 export function fourPxStatus(code: string, description = ''): FourPxStatus | undefined {
-  const restaged = RESTAGED.get(`${code}\u0000${normalizeStatusWording(description)}`) ?? codedPattern(code, normalizeStatusWording(description));
+  const restaged = listed(RESTAGED, `${code}\u0000${normalizeStatusWording(description)}`) ?? codedPattern(code, normalizeStatusWording(description));
   if (restaged) return { status: languageStageStatus(restaged), stage: restaged, source: 'carrier_map' };
   const mapped = CODES.get(code);
   if (mapped) return { ...mapped, source: 'carrier_map' };
@@ -339,7 +343,7 @@ function wordedStage(wording: string): Stage | undefined {
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
     if (!code) return uncodedStage(wording);
-    return RESTAGED.get(`${code}\u0000${wording}`) ?? codedPattern(code, wording) ?? CODES.get(code)?.stage ?? (WORDED.has(code) ? wordedStage(wording) : undefined);
+    return listed(RESTAGED, `${code}\u0000${wording}`) ?? codedPattern(code, wording) ?? CODES.get(code)?.stage ?? (WORDED.has(code) ? wordedStage(wording) : undefined);
   },
   gaps: NOTICES,
   gapNote: (code, wording) => {
