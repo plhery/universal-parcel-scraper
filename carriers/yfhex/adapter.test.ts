@@ -119,7 +119,7 @@ describe('YFHEX replies', () => {
   });
 
   it('reads an empty list as inconclusive, another number as inconclusive, a bot check as such and other replies as schema errors', () => {
-    expect(() => parseYfhexReply('[]', NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'express_not_found' }));
+    expect(() => parseYfhexReply('[]', NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'portal_not_found' }));
     expect(() => parseYfhexReply(rows([['2026-04-16 15:46:00', '已送达']], '261000000000'), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseYfhexReply(rows([['2026-04-16', '已送达']]), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseYfhexReply('<title>Just a moment...</title>', NUMBER)).toThrow(expect.objectContaining({ kind: 'challenge' }));
@@ -144,7 +144,7 @@ describe('YFHEX tracker', () => {
   it('asks the express lookup as the home page does and reads its answers', async () => {
     expect(yfhexLookup(NUMBER)).toBe(`https://api.yfhex.com:8443/getTracking?firstbillid=${NUMBER}`);
     await expect(tracker(json(fedex)).tracker.fetch(NUMBER)).resolves.toMatchObject({ status: 'delivered' });
-    await expect(tracker(json('[]')).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'express_not_found' });
+    await expect(tracker(json('[]')).tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
     const { fetcher } = tracker(json(fedex));
     await expect(adapter(environment(fetcher)).track({ number: NUMBER })).resolves.toMatchObject({ status: 'delivered' });
   });

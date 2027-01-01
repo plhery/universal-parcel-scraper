@@ -118,8 +118,8 @@ export function parseYfhexReply(body: string, raw: string, readAt = Date.now()):
     throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid tracking response`);
   }
   if (!Array.isArray(payload)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid tracking response`);
-  // An empty list for a number the express lookup does not list, which its small-parcel tracker may.
-  if (!payload.length) throw new IndeterminateError(PROVIDER, `${PROVIDER}'s express lookup does not list the number`, { reason: 'express_not_found' });
+  // An empty list for a number the express lookup does not list: its answer, though the small-parcel tracker may know it.
+  if (!payload.length) throw new IndeterminateError(PROVIDER, `${PROVIDER}'s express lookup does not list the number`, { reason: 'portal_not_found' });
   if (payload.length > MAX_ROWS) throw new SchemaError(PROVIDER, `${PROVIDER} returned too many rows`);
   const rows = (payload as unknown[]).filter((row): row is Row => typeof row === 'object' && row !== null && !Array.isArray(row));
   if (rows.length !== payload.length) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row`);

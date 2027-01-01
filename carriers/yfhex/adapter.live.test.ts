@@ -15,6 +15,6 @@ describe('YFHEX live retrieval', () => {
 
   it('reads a number its express lookup does not list as inconclusive', async () => {
     const unknown = process.env.YFHEX_UNKNOWN_NUMBER ?? '261000000000';
-    await expect(tracker.fetch(unknown, { budgetMs: 20_000 })).rejects.toMatchObject({ kind: 'indeterminate', reason: 'express_not_found' });
+    await expect(tracker.fetch(unknown, { budgetMs: 20_000 })).rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
   }, 30_000);
 });

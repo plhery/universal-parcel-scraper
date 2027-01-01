@@ -20,8 +20,9 @@ Cainiao's answered it, so detection suggests AliExpress for them.
 2. `retry`: the same request once more after a network failure.
 
 The answer is a JSON list served as `text/html`: the waybill's rows, or an empty list. The empty list is
-inconclusive (`express_not_found`), not a missing parcel: the home page sends small-parcel numbers to another
-tracker, below. Rows for another number are inconclusive too.
+inconclusive, not a missing parcel: the home page sends small-parcel numbers to another tracker, below. It is
+still the lookup's answer about the number (`portal_not_found`), not an outage. Rows for another number are
+inconclusive too.
 
 The home page sends small-parcel and line numbers to `https://toms.yfhex.com:6055/track_query_c.aspx` and import
 parcels to the same page on port 6010 over plain HTTP. The page needs no account: it opens an ASP.NET session, and a
