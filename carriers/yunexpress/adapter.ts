@@ -616,9 +616,10 @@ function localBrowser(number: string, executablePath: string, signal: AbortSigna
       } catch (error) { fail(error instanceof SyntaxError ? new SchemaError('YunExpress', 'YunExpress returned unreadable tracking JSON', { cause: error }) : error); }
     });
     // A firewall that refuses the browser's preflight leaves the call without a response: the page shows nothing and sends
-    // no other, so waiting on would only keep the next lookups from the browser they share.
+    // no other, so waiting on would only keep the next lookups from the browser they share. A call the page takes back
+    // itself, to send it anew, is no refusal.
     page.on('requestfailed', (request: BrowserRequest) => {
-      if (request.url() === API && request.method() === 'POST') fail(new TransportError('YunExpress', 'The browser\'s tracking request to YunExpress failed'));
+      if (request.url() === API && request.method() === 'POST' && request.failure()?.errorText !== 'net::ERR_ABORTED') fail(new TransportError('YunExpress', 'The browser\'s tracking request to YunExpress failed'));
     });
     const navigation = page.goto(yunExpressTrackingUrl(number), { waitUntil: 'domcontentloaded', timeout: remainingMs() }).then((response) => {
       if (!response || response.status() !== 200) throw new TransportError('YunExpress', 'YunExpress tracking page is unavailable');

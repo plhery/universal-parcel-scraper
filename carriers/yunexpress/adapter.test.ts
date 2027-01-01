@@ -1420,7 +1420,7 @@ describe('YunExpress browser execution', () => {
   it('ends at once when the browser\'s own request to the tracker fails, without a second browser', async () => {
     const launch = vi.spyOn(chromium, 'launch').mockImplementation(async () => {
       let failed: ((request: unknown) => unknown) | undefined;
-      const request = (url: string, method: string) => ({ url: () => url, method: () => method });
+      const request = (url: string, method: string, errorText = 'net::ERR_FAILED') => ({ url: () => url, method: () => method, failure: () => ({ errorText }) });
       return { close: async () => {}, newPage: async () => ({ on: (event: string, listener: (request: unknown) => unknown) => { if (event === 'requestfailed') failed = listener; },
         goto: async () => {
           failed!(request('https://region1.analytics.example/collect', 'POST'));
@@ -1434,6 +1434,23 @@ describe('YunExpress browser execution', () => {
       await expect(new YunExpressTracker({ executablePath: '/synthetic/refused-chromium' }).fetch(NUMBER))
         .rejects.toMatchObject({ kind: 'transport', message: 'The browser\'s tracking request to YunExpress failed' });
       expect(Date.now() - started).toBeLessThan(5_000);
+      expect(launch).toHaveBeenCalledOnce();
+    } finally { launch.mockRestore(); }
+  });
+
+  it('waits on when the page takes its request back to send it anew', async () => {
+    const launch = vi.spyOn(chromium, 'launch').mockImplementation(async () => {
+      const heard: Record<string, (value: unknown) => unknown> = {};
+      const request = { url: () => API, method: () => 'POST', failure: () => ({ errorText: 'net::ERR_ABORTED' }), postDataJSON: () => ({ NumberList: [NUMBER] }) };
+      return { close: async () => {}, newPage: async () => ({ on: (event: string, listener: (value: unknown) => unknown) => { heard[event] = listener; },
+        goto: async () => {
+          heard.requestfailed!(request);
+          setTimeout(() => void heard.response!({ url: () => API, status: () => 200, headers: () => ({}), request: () => request, body: async () => Buffer.from(JSON.stringify(fixture())) }), 5);
+          return { status: () => 200 };
+        } }) } as never;
+    });
+    try {
+      await expect(new YunExpressTracker({ executablePath: '/synthetic/page-sends-again' }).fetch(NUMBER)).resolves.toMatchObject({ status: 'in_transit' });
       expect(launch).toHaveBeenCalledOnce();
     } finally { launch.mockRestore(); }
   });
