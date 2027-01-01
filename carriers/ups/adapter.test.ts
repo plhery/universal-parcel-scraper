@@ -603,9 +603,11 @@ describe('UPS structured response', () => {
     // A labor dispute outside UPS delays the parcel by a day, as the weather does.
     expect(statusMapAnswer({ carrier: 'ups', providerCode: 'RY', description: 'a non-ups labor dispute has delayed delivery by one business day.' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
-    // And a day's delay UPS gives no reason for, after an export scan.
-    expect(statusMapAnswer({ carrier: 'ups', providerCode: '08', description: 'delivery will be delayed by one business day.' }))
-      .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    // And a day's delay UPS gives no reason for, under each of its codes.
+    for (const code of ['08', 'C6', '3T']) {
+      expect(statusMapAnswer({ carrier: 'ups', providerCode: code, description: 'delivery will be delayed by one business day.' }), code)
+        .toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
     // And a late UPS trailer, minutes after an arrival scan.
     expect(statusMapAnswer({ carrier: 'ups', providerCode: '17', description: "a late ups trailer arrival has delayed delivery. we're adjusting plans to deliver your package as quickly as possible." }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
