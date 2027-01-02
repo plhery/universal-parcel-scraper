@@ -21,6 +21,7 @@ import { classifyPosteItalianeStatus, posteItalianeRelayedStage, statusMap } fro
 import { sameInstantIdentityPolicy } from './identity.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { withReturnTrip } from '../../providers/shared/returnTrip.js';
+import { CHROME_USER_AGENT } from '../../core/transport/index.js';
 import { TrawlClient, type TrawlCapturedResponse } from '../../core/transport/trawl.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { fetchPosteItalianeInBrowser } from './browser.js';
@@ -900,6 +901,20 @@ describe('PosteItalianeTracker fetch', () => {
     expect(fetchPosteItalianeInBrowser).toHaveBeenCalledOnce();
     expect(step.mock.calls.map(([event]) => event.step)).toEqual(['direct', 'trawl', 'browser']);
     expect(vi.mocked(fetchPosteItalianeInBrowser).mock.calls[0]?.[3]).toBeLessThanOrEqual(15000);
+  });
+
+  it("names Chrome, and reads the official page when the firewall refuses the client, never through the browser at another address", async () => {
+    vi.mocked(fetchPosteItalianeInBrowser).mockClear();
+    const blocked = vi.fn<typeof fetch>(async () => new Response('<h2>The request is blocked.</h2>', { status: 403, headers: { 'content-type': 'text/html' } }));
+    const service = browser([capture(parcel())]);
+    const step = vi.fn();
+    const options = { fetcher: blocked, browserWsEndpoint: 'ws://browser.test/private-path', recorder: { lookup() {}, step } };
+    await expect(new PosteItalianeTracker({ ...options, trawl: service.trawl }).fetch(TRACKING_NUMBER)).resolves.toMatchObject({ status: 'delivered' });
+    expect(new Headers(blocked.mock.calls[0]![1]?.headers).get('user-agent')).toBe(CHROME_USER_AGENT);
+    expect(step.mock.calls.map(([event]) => [event.step, event.outcome])).toEqual([['direct', 'challenge'], ['trawl', 'ok']]);
+    await expect(new PosteItalianeTracker({ ...options, trawl: browser([]).trawl }).fetch(TRACKING_NUMBER))
+      .rejects.toMatchObject({ kind: 'challenge', status: 403 });
+    expect(fetchPosteItalianeInBrowser).not.toHaveBeenCalled();
   });
 
   it('never spends the private browser on HTTP recognition or a paced search', async () => {

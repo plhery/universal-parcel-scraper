@@ -9,7 +9,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, R
 import type { CarrierEvent, CarrierResult, ImportCharges } from '../../core/result/index.js';
 import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
-import { clean, EgressPacer, egressesOf, fetchBounded, parseJsonBytes, UpstreamHttpError, userAgentOf, type Egress } from '../../core/transport/index.js';
+import { CHROME_USER_AGENT, clean, EgressPacer, egressesOf, fetchBounded, parseJsonBytes, UpstreamHttpError, type Egress } from '../../core/transport/index.js';
 import { countryTimeZone } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
 import { dayHours, pickupHours, type DayHours, type PickupHours } from '../../core/result/pickupHours.js';
@@ -499,12 +499,16 @@ function letterPostUnknown(payload: unknown): boolean {
   return isRecord(payload) && payload.tipoSpedizione === 'C' && ['1', '2'].includes(clean(payload.esitoRicerca, 8));
 }
 
+/** poste.it's firewall answers a client it takes for a program with an HTML HTTP 403, from any address. */
+function refusesClient(error: unknown): boolean {
+  return error instanceof UpstreamHttpError && error.kind === 'challenge';
+}
+
 export class PosteItalianeTracker {
   readonly timeoutMs: number;
   readonly fetcher: typeof fetch | undefined;
-  private readonly userAgent: string;
 
-  constructor(private readonly options: { timeoutMs?: number; fetcher?: typeof fetch; userAgent?: string; trawl?: TrawlClient | null; recorder?: StepRecorder; browserWsEndpoint?: string | null;
+  constructor(private readonly options: { timeoutMs?: number; fetcher?: typeof fetch; trawl?: TrawlClient | null; recorder?: StepRecorder; browserWsEndpoint?: string | null;
     /** Other egresses the searches spread over once the host's own one has no turn. */
     egressPool?: readonly Egress[];
     /** SENGI Express's lookup, asked about a code of its line Poste does not know yet. */
@@ -519,7 +523,6 @@ export class PosteItalianeTracker {
     if (!Number.isFinite(this.timeoutMs) || this.timeoutMs <= 0) {
       throw new TypeError('Poste Italiane tracking timeout must be positive');
     }
-    this.userAgent = userAgentOf(options.userAgent);
   }
 
   async fetch(rawTrackingNumber: string, context: TrackingContext = {}): Promise<CarrierResult> {
@@ -527,10 +530,15 @@ export class PosteItalianeTracker {
     return runSteps({ carrier: 'poste-italiane', signal: context.signal, recorder: this.options.recorder,
       budgetMs: context.budgetMs ?? ((this.options.trawl || this.options.browserWsEndpoint) ? 45_000 : 2 * this.timeoutMs + TRANSIENT_RETRY_DELAY_MS) }, [
       { id: 'direct', run: ({ signal, remainingMs }) => this.direct(trackingNumber, { signal, budgetMs: remainingMs }) },
-      { id: 'trawl', enabled: !!this.options.trawl, recovers: error => error instanceof ChallengeError,
-        run: ({ signal, remainingMs, previousError }) => {
+      { id: 'trawl', enabled: !!this.options.trawl, recovers: error => error instanceof ChallengeError || refusesClient(error),
+        run: async ({ signal, remainingMs, previousError }) => {
           if (remainingMs < 8000) throw previousError;
-          return this.browser(trackingNumber, signal, remainingMs);
+          try {
+            return await this.browser(trackingNumber, signal, remainingMs);
+          } catch (error) {
+            // The firewall refuses the client whatever its address, so the browser at another address is not asked.
+            throw refusesClient(previousError) && error instanceof ChallengeError ? previousError : error;
+          }
         } },
       { id: 'browser', enabled: !!this.options.browserWsEndpoint, recovers: error => error instanceof ChallengeError,
         run: async ({ signal, remainingMs, previousError }) => {
@@ -609,7 +617,7 @@ export class PosteItalianeTracker {
         'Content-Type': 'application/json',
         Origin: 'https://www.poste.it',
         Referer: 'https://www.poste.it/',
-        'User-Agent': this.userAgent,
+        'User-Agent': CHROME_USER_AGENT,
       },
       body: JSON.stringify({ codiceSpedizione: trackingNumber, tipoRichiedente: 'APP', periodoRicerca: 1 }),
     }, {
@@ -653,7 +661,7 @@ export class PosteItalianeTracker {
 }
 
 export const adapter: AdapterFactory = (environment) => {
-  const options = { fetcher: environment.fetcher, userAgent: environment.userAgent, recorder: environment.recorder,
+  const options = { fetcher: environment.fetcher, recorder: environment.recorder,
     egressPool: environment.egressPools?.datacenter };
   const endpoint = environment.env.POSTE_ITALIANE_BROWSER_WS_ENDPOINT?.trim() || null;
   const sengi = new SengiExpressTracker({ fetcher: environment.fetcher, userAgent: environment.userAgent });

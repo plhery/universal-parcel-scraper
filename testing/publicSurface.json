@@ -236,6 +236,7 @@
   "./node": {
     "values": [
       "AdapterRegistry",
+      "CHROME_USER_AGENT",
       "DEFAULT_USER_AGENT",
       "EgressPacer",
       "METRICS",

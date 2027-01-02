@@ -8,6 +8,6 @@ export { scrapeUniversalPage } from './browser.js';
 export type { UniversalBrowserOptions } from './browser.js';
 export { withLocalBrowser } from './localBrowser.js';
 export type { LocalBrowserOptions, LocalBrowserSession } from './localBrowser.js';
-export { DEFAULT_USER_AGENT, userAgentOf } from './userAgent.js';
+export { CHROME_USER_AGENT, DEFAULT_USER_AGENT, userAgentOf } from './userAgent.js';
 export { EgressPacer, egressesOf } from './egress.js';
 export type { Egress, EgressChoice, EgressLimit } from './egress.js';

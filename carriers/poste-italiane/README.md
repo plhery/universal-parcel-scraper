@@ -31,6 +31,8 @@ it is its receipt from that post and reads as transit.
 1. `direct`: one `POST https://www.poste.it/online/dovequando/DQ-REST-TRUSTED/ricercasemplice` with
    `{ codiceSpedizione, tipoRichiedente: "APP", periodoRicerca: 1 }` and `poste.it`
    `Origin`/`Referer`. No cookies, token or account. The echoed `idTracciatura` must match.
+   The site's firewall reads the `User-Agent` and answers every client but a browser with an HTML
+   HTTP 403, from any address, so the search names Chrome (`CHROME_USER_AGENT`).
    The envelope decides the outcome, not the HTTP status (unknown numbers answer 200):
    - `esitoRicerca` `1` or `2`: not-found. Poste's tracker answers letter post (`tipoSpedizione` `C`) it knows
      that way in about half its searches, for seconds at a time, so a search sent at once mostly gets the same
@@ -56,7 +58,7 @@ it is its receipt from that post and reads as transit.
      turn for fails as rate-limited without a request, with the wait and the reason
      `self_paced`, and the browser step does not run.
    - Missing or unusable history is a schema failure. Unrecognized empty envelopes remain inconclusive.
-2. `trawl`, only after a challenge: the official page opens in a fresh browser context.
+2. `trawl`, only after a challenge or the firewall's 403: the official page opens in a fresh browser context.
    TRAWL solves its reCAPTCHA checkbox/audio challenge and observes the page retrying the
    same lookup with its issued token. The final response must name the whole requested
    identifier and passes through the same history parser. An unsolved or rejected challenge
@@ -242,7 +244,8 @@ it is its receipt from that post and reads as transit.
   tokens. It needs the Poste Italiane helper in the optional TRAWL image.
 
 `POSTE_ITALIANE_BROWSER_WS_ENDPOINT` optionally adds a fresh private Playwright browser
-session after the existing recovery path is challenged. It opens the current guest tracker
+session after the existing recovery path is challenged by a CAPTCHA, which goes by the address; the
+firewall's 403 does not, and never opens it. It opens the current guest tracker
 and accepts only the whole-number-bound API reply, under the original lookup deadline.
 This path solves no interactive CAPTCHA and retains no browser state between lookups.
 HTTP recognition and the direct-search pacing remain unchanged. Keep the endpoint private.
